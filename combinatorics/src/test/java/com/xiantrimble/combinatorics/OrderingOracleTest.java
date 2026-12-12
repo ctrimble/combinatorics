@@ -50,6 +50,8 @@ public class OrderingOracleTest {
     REVOLVING_DOOR,
     /** The reflected order, from {@link GrayCodeOracle#reflected}. */
     REFLECTED,
+    /** Steinhaus–Johnson–Trotter order, from {@link SteinhausJohnsonTrotterOracle#order}. */
+    STEINHAUS_JOHNSON_TROTTER,
     /** Only the set of elements is checked. */
     ANY
   }
@@ -83,22 +85,26 @@ public class OrderingOracleTest {
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(0, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(0, abc), false, Expected.REVOLVING_DOOR, true);
     add(parameters, "reflected", new ReflectedPermutations<Integer>(0, abc), true, Expected.REFLECTED, true);
+    add(parameters, "sjt", new SteinhausJohnsonTrotterPermutations<Integer>(0, abc), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     // more elements than the domain holds.
     add(parameters, "colex", new ColexicographicCombinations<Integer>(4, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(4, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(4, abc), false, Expected.REVOLVING_DOOR, true);
     add(parameters, "reflected", new ReflectedPermutations<Integer>(4, abc), true, Expected.REFLECTED, true);
+    add(parameters, "sjt", new SteinhausJohnsonTrotterPermutations<Integer>(4, abc), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     return parameters;
   }
 
   private static void addAll(List<Object[]> parameters, Domain<Integer> domain, int k) {
     add(parameters, "lex", CombinatoricFactory.createCombinations(CombinationOrder.LEXICOGRAPHIC, k, domain), false, Expected.LEXICOGRAPHIC, false);
     add(parameters, "colex", CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, k, domain), false, Expected.COLEXICOGRAPHIC, true);
-    add(parameters, "transposition", CombinatoricFactory.createPermutations(PermutationOrder.TRANSPOSITION, k, domain), true, Expected.ANY, false);
     add(parameters, "lexPerm", CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, k, domain), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, k, domain), false, Expected.REVOLVING_DOOR, true);
     if(ReflectedPermutations.supports(k, domain)) {
       add(parameters, "reflected", CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, k, domain), true, Expected.REFLECTED, true);
+    }
+    if(SteinhausJohnsonTrotterPermutations.supports(k, domain)) {
+      add(parameters, "sjt", CombinatoricFactory.createPermutations(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, k, domain), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     }
   }
 
@@ -122,6 +128,9 @@ public class OrderingOracleTest {
     }
     else if(order == Expected.REFLECTED) {
       this.expected = GrayCodeOracle.reflected(combinatoric.getDomain(), combinatoric.getK());
+    }
+    else if(order == Expected.STEINHAUS_JOHNSON_TROTTER) {
+      this.expected = SteinhausJohnsonTrotterOracle.order(combinatoric.getDomain(), combinatoric.getK());
     }
     else {
       this.expected = enumerate(combinatoric.getDomain(), combinatoric.getK(), permutation);

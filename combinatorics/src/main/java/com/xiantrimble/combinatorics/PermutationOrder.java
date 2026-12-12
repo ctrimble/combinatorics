@@ -17,19 +17,12 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
- * except {@link #REFLECTED} supports any like elements in the domain.
+ * except {@link #REFLECTED} and {@link #STEINHAUS_JOHNSON_TROTTER} supports any like
+ * elements in the domain.
  *
  * @author Christian Trimble
  */
 public enum PermutationOrder {
-  /**
-   * The order of {@link IndexBasedPermutations}.  Permutations are
-   * grouped by the combination of values they use, with the groups in lexicographic
-   * order of their combinations.  Within a group, each permutation differs from the one
-   * before it by swapping two positions.
-   */
-  TRANSPOSITION,
-
   /**
    * Permutations are ordered by their first element, then by their second element, and
    * so on, where values compare in domain order.  This is the order of
@@ -44,5 +37,14 @@ public enum PermutationOrder {
    * elements or when every value can repeat {@code k} times.  Other domains throw
    * {@link UnsupportedOperationException}.
    */
-  REFLECTED
+  REFLECTED,
+
+  /**
+   * Steinhaus–Johnson–Trotter order, or plain changes.  This is the order of
+   * {@link SteinhausJohnsonTrotterPermutations}: each permutation differs from the one
+   * before it by swapping two adjacent positions, or, when {@code k} is smaller than the
+   * domain, by changing the value in one position.  Domains with like elements throw
+   * {@link UnsupportedOperationException}.
+   */
+  STEINHAUS_JOHNSON_TROTTER
 }
