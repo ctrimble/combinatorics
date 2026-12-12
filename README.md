@@ -12,8 +12,9 @@ of a domain, with a focus on fast iteration.
   materializing them.
 - Every collection is a **bijection with the natural numbers**: `get(long)`
   unranks and `longIndexOf` ranks, in the collection's order.
-- Supports several **orders**: lexicographic and colexicographic combinations,
-  and lexicographic or transposition-ordered permutations.
+- Supports several **orders**: lexicographic, colexicographic and revolving
+  door (Gray code) combinations, and lexicographic, reflected (Gray code) or
+  transposition-ordered permutations.
 - Works with **Java streams**: `stream()` is sized with the exact `long` size
   and `parallelStream()` splits by rank range.
 
@@ -115,7 +116,38 @@ Combinatoric<Integer> lex =
 |-------|--------------|--------------|
 | `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` (default) |
 | `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
+| `REVOLVING_DOOR` | `RevolvingDoorCombinations`: each combination differs from the one before it by exchanging one element for another | |
+| `REFLECTED` | | `ReflectedPermutations`: a Gray code when the domain has no like elements or repetition is unrestricted, see below |
 | `TRANSPOSITION` | | `IndexBasedPermutations`: grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
+
+### Gray Codes
+
+The Gray code orders list each element so that it differs from the one before it
+by a minimal change, and they rank, unrank and stream like every other order.
+
+`CombinationOrder.REVOLVING_DOOR` extends Knuth's revolving door order (TAOCP
+7.2.1.3) to domains with like elements. Each combination differs from the one
+before it by exchanging one element for another, whatever the multiplicities:
+
+```java
+// [1, 2], [2, 3], [1, 3], [3, 4], [2, 4], [1, 4]
+Combinatoric<Integer> door =
+    CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, 2, 1, 2, 3, 4);
+
+// [1, 1], [1, 2], [2, 2], [2, 3], [1, 3], [3, 3]
+Combinatoric<Integer> multiset = CombinatoricFactory.createCombinations(
+    CombinationOrder.REVOLVING_DOOR, 2, Domain.of(1, 2, 3).withMultiplicity(2));
+```
+
+`PermutationOrder.REFLECTED` reflects lexicographic order: permutations are
+grouped by their first element, and every second group is listed in reverse,
+with the same rule applied to the rest of each permutation. With unrestricted
+repetition this is the reflected Gray code (TAOCP 7.2.1.1), where each step
+changes one position to a neighbouring value. For a domain without like
+elements each step changes one position or swaps two. With restricted
+repetition, for example `{1, 1, 2, 2, 3}`, the order is still a bijection with
+fast ranking, but consecutive permutations can differ in more than two
+positions.
 
 ### Repetition
 

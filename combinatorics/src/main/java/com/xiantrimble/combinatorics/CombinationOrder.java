@@ -32,5 +32,12 @@ public enum CombinationOrder {
    * Combinations are ordered by their last element, then by their next to last element,
    * and so on.  This is the order of {@link ColexicographicCombinations}.
    */
-  COLEXICOGRAPHIC
+  COLEXICOGRAPHIC,
+
+  /**
+   * A Gray code in which each combination differs from the one before it by exchanging
+   * one element for another, including for domains with like elements.  This is the order
+   * of {@link RevolvingDoorCombinations}.
+   */
+  REVOLVING_DOOR
 }
