@@ -17,7 +17,7 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
- * supports like elements in the domain.
+ * except {@link #REFLECTED} supports any like elements in the domain.
  *
  * @author Christian Trimble
  */
@@ -41,7 +41,8 @@ public enum PermutationOrder {
   /**
    * The Gray code order that reflects lexicographic order.  This is the order of
    * {@link ReflectedPermutations}: a minimal change order when the domain has no like
-   * elements or when every value can repeat {@code k} times.
+   * elements or when every value can repeat {@code k} times.  Other domains throw
+   * {@link UnsupportedOperationException}.
    */
   REFLECTED
 }

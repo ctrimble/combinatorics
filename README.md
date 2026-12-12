@@ -94,8 +94,8 @@ for (Integer[] permutation : permutations) {
 The two-argument factory methods list combinations and permutations in
 lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to choose another order. Every order
-supports repeated elements in the domain, and `get(long)` and `longIndexOf`
-rank and unrank in that order:
+except `REFLECTED` supports any repeated elements in the domain, and
+`get(long)` and `longIndexOf` rank and unrank in that order:
 
 ```java
 import com.xiantrimble.combinatorics.CombinationOrder;
@@ -117,7 +117,7 @@ Combinatoric<Integer> lex =
 | `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` (default) |
 | `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
 | `REVOLVING_DOOR` | `RevolvingDoorCombinations`: each combination differs from the one before it by exchanging one element for another | |
-| `REFLECTED` | | `ReflectedPermutations`: a Gray code when the domain has no like elements or repetition is unrestricted, see below |
+| `REFLECTED` | | `ReflectedPermutations`: a Gray code for domains without like elements or with unrestricted repetition, see below |
 | `TRANSPOSITION` | | `IndexBasedPermutations`: grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
 
 ### Gray Codes
@@ -144,10 +144,11 @@ grouped by their first element, and every second group is listed in reverse,
 with the same rule applied to the rest of each permutation. With unrestricted
 repetition this is the reflected Gray code (TAOCP 7.2.1.1), where each step
 changes one position to a neighbouring value. For a domain without like
-elements each step changes one position or swaps two. With restricted
-repetition, for example `{1, 1, 2, 2, 3}`, the order is still a bijection with
-fast ranking, but consecutive permutations can differ in more than two
-positions.
+elements each step changes one position or swaps two. Reflected order is not a
+Gray code when some value can repeat more than once but fewer than `k` times,
+for example the 3-permutations of `{1, 1, 2, 2, 3}`, so those domains throw
+`UnsupportedOperationException` for now. `ReflectedPermutations.supports(k,
+domain)` checks a domain first.
 
 ### Repetition
 

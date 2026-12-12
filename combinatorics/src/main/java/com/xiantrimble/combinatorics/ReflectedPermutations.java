@@ -23,7 +23,7 @@ package com.xiantrimble.combinatorics;
  * each permutation within its group.
  *
  * <p>
- * Two kinds of domain give a minimal change order:
+ * Two kinds of domain are supported, and both give a minimal change order:
  * <ul>
  * <li>When every value can repeat {@code k} times, for example with
  * {@link Domain#withMultiplicity(int)}, this is the reflected {@code n}-ary Gray code of
@@ -32,14 +32,12 @@ package com.xiantrimble.combinatorics;
  * <li>When the domain has no like elements, each permutation differs from the one before
  * it in one position or by swapping the elements of two positions.</li>
  * </ul>
- * Other domains with like elements are supported and the order is still a bijection with
- * efficient ranking, but consecutive permutations can differ in more than two positions.
+ * For other domains, where some value can repeat more than once but fewer than
+ * {@code k} times, reflected order is not a Gray code and the constructor throws
+ * {@link UnsupportedOperationException}.
  *
  * <p>
- * Like elements in the domain are supported: each unique value is used at most as many
- * times as it occurs in the domain, and permutations that only differ by exchanging like
- * elements are listed once.  Ranking and unranking cost the same as
- * {@link LexicographicPermutations}.
+ * Ranking and unranking cost the same as {@link LexicographicPermutations}.
  *
  * @author Christian Trimble
  *
@@ -56,10 +54,16 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
+   * @throws UnsupportedOperationException if the domain has like elements and some value
+   *     can repeat fewer than {@code k} times.
    */
   public ReflectedPermutations(int k, Domain<T> domain) {
     super(k, domain);
     this.m = domainMultiplicity;
+    if(!isSupported(k, m)) {
+      throw new UnsupportedOperationException(
+          "Reflected permutations are only a Gray code when the domain has no like elements or every value can repeat k times");
+    }
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {
       binomial[n] = new long[n + 1];
@@ -75,9 +79,34 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
+   * @throws UnsupportedOperationException if the domain has like elements and some value
+   *     can repeat fewer than {@code k} times.
    */
   public ReflectedPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
+  }
+
+  /**
+   * Returns true if reflected order is a Gray code for the permutations of length
+   * {@code k} over the domain, so the constructor accepts it: every value occurs once, or
+   * every value can repeat {@code k} times.
+   *
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return true if {@link ReflectedPermutations} supports the domain.
+   */
+  public static boolean supports(int k, Domain<?> domain) {
+    return isSupported(k, domain.toMultiplicity());
+  }
+
+  private static boolean isSupported(int k, int[] multiplicity) {
+    boolean set = true;
+    boolean unrestricted = true;
+    for(int count : multiplicity) {
+      set &= count == 1;
+      unrestricted &= count >= k;
+    }
+    return set || unrestricted;
   }
 
   @Override
