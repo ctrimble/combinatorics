@@ -17,8 +17,8 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list combinations.  Every order
- * lists each combination in domain order, and every order except {@link #COOL_LEX}
- * supports any like elements in the domain.
+ * lists each combination in domain order, and every order except {@link #COOL_LEX},
+ * {@link #CHASE} and {@link #EADES_MCKAY} supports any like elements in the domain.
  *
  * @author Christian Trimble
  */
@@ -49,5 +49,20 @@ public enum CombinationOrder {
    * every value can repeat {@code k} times.  Other domains throw
    * {@link UnsupportedOperationException}.
    */
-  COOL_LEX
+  COOL_LEX,
+
+  /**
+   * Chase's sequence, a Gray code in which each step moves one element to a neighbouring
+   * value or two values away over a value that is not in the combination.  This is the
+   * order of {@link ChaseCombinations}.  Domains with restricted repetition are not
+   * supported.
+   */
+  CHASE,
+
+  /**
+   * The Eades–McKay order, a Gray code in which each step exchanges one element for another
+   * and no element of the combination lies between the two.  This is the order of
+   * {@link EadesMcKayCombinations}.  Domains with restricted repetition are not supported.
+   */
+  EADES_MCKAY
 }

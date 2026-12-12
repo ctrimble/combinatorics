@@ -94,8 +94,8 @@ for (Integer[] permutation : permutations) {
 The two-argument factory methods list combinations and permutations in
 lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to choose another order. Every order
-except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP`, `STEINHAUS_JOHNSON_TROTTER` and `COOL_LEX`
-supports any repeated elements in the domain and any length, and
+except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP`, `STEINHAUS_JOHNSON_TROTTER`, `COOL_LEX`, `CHASE`
+and `EADES_MCKAY` supports any repeated elements in the domain and any length, and
 `get(long)` and `longIndexOf` rank and unrank in that order:
 
 ```java
@@ -118,6 +118,8 @@ Combinatoric<Integer> lex =
 | `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` (default) |
 | `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
 | `REVOLVING_DOOR` | `RevolvingDoorCombinations`: each combination differs from the one before it by exchanging one element for another | |
+| `CHASE` | `ChaseCombinations`: Chase's sequence, each step moves one element by one or two values, for domains without like elements or with unrestricted repetition, see below | |
+| `EADES_MCKAY` | `EadesMcKayCombinations`: each step exchanges one element for another with no element between them, for domains without like elements or with unrestricted repetition, see below | |
 | `REFLECTED` | | `ReflectedPermutations`: a Gray code for domains without like elements or with unrestricted repetition, see below |
 | `SWAP` | | `SwapPermutations`: a Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
 | `MYRVOLD_RUSKEY` | | `MyrvoldRuskeyPermutations`: linear-time ranking and unranking for domains without like elements, see below |
@@ -142,6 +144,32 @@ Combinatoric<Integer> door =
 Combinatoric<Integer> multiset = CombinatoricFactory.createCombinations(
     CombinationOrder.REVOLVING_DOOR, 2, Domain.of(1, 2, 3).withMultiplicity(2));
 ```
+
+`CombinationOrder.EADES_MCKAY` is the Eades–McKay order (Eades and McKay
+1984; TAOCP 7.2.1.3), and `CombinationOrder.CHASE` is Chase's sequence (Chase
+1989; TAOCP 7.2.1.3, Algorithm C). Both are strong minimal change orders for
+combinations of a set. In Eades–McKay order each step exchanges one element for
+another and no element of the combination lies between the two. In Chase's
+sequence each step moves one element to a neighbouring value, or two values away
+over a value that is not in the combination:
+
+```java
+// [1, 2], [1, 3], [2, 3], [2, 4], [1, 4], [3, 4]
+Combinatoric<Integer> eadesMcKay =
+    CombinatoricFactory.createCombinations(CombinationOrder.EADES_MCKAY, 2, 1, 2, 3, 4);
+
+// [3, 4], [1, 4], [2, 4], [2, 3], [1, 3], [1, 2]
+Combinatoric<Integer> chase =
+    CombinatoricFactory.createCombinations(CombinationOrder.CHASE, 2, 1, 2, 3, 4);
+```
+
+With unrestricted repetition, both orders list the combinations through the
+usual correspondence with combinations of a set (`x[i] = c[i] + i`), so each
+step changes one element without passing another. Neither order is defined for
+restricted repetition, where some value can repeat more than once but fewer
+than `k` times, so those domains throw `UnsupportedOperationException`.
+`ChaseCombinations.supports(k, domain)` and
+`EadesMcKayCombinations.supports(k, domain)` check a domain first.
 
 `PermutationOrder.REFLECTED` reflects lexicographic order: permutations are
 grouped by their first element, and every second group is listed in reverse,
