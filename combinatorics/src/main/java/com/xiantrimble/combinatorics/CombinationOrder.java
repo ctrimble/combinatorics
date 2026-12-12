@@ -17,7 +17,8 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list combinations.  Every order
- * lists each combination in domain order and supports like elements in the domain.
+ * lists each combination in domain order, and every order except {@link #COOL_LEX}
+ * supports any like elements in the domain.
  *
  * @author Christian Trimble
  */
@@ -39,5 +40,14 @@ public enum CombinationOrder {
    * one element for another, including for domains with like elements.  This is the order
    * of {@link RevolvingDoorCombinations}.
    */
-  REVOLVING_DOOR
+  REVOLVING_DOOR,
+
+  /**
+   * The prefix shift order of Ruskey and Williams, in which each combination differs from
+   * the one before it by one or two elements.  This is the order of
+   * {@link CoolLexCombinations}: it is defined when the domain has no like elements or when
+   * every value can repeat {@code k} times.  Other domains throw
+   * {@link UnsupportedOperationException}.
+   */
+  COOL_LEX
 }

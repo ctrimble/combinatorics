@@ -87,8 +87,8 @@ public class CombinatoricStreamTest {
   @Test
   public void parallelStreamsVisitEveryElement() {
     for(PermutationOrder order : PermutationOrder.values()) {
-      // swap order needs every element.
-      int k = order == PermutationOrder.SWAP ? 8 : 6;
+      // swap and cool-lex orders need every element.
+      int k = order == PermutationOrder.SWAP || order == PermutationOrder.COOL_LEX ? 8 : 6;
       Combinatoric<Integer> permutations;
       try {
         permutations = CombinatoricFactory.createPermutations(order, k, 1, 1, 2, 2, 3, 3, 4, 5);
