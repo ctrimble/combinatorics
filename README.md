@@ -10,6 +10,12 @@ of a domain, with a focus on fast iteration.
 - Handles **repeated elements** in a domain correctly (e.g. `{1,1,2,2,3}`).
 - Supports **counting** the number of combinations/permutations without
   materializing them.
+- Every collection is a **bijection with the natural numbers**: `get(long)`
+  unranks and `longIndexOf` ranks, in the collection's order.
+- Supports several **orders**: lexicographic and colexicographic combinations,
+  and lexicographic or transposition-ordered permutations.
+- Works with **Java streams**: `stream()` is sized with the exact `long` size
+  and `parallelStream()` splits by rank range.
 
 ## Requirements
 
@@ -82,6 +88,86 @@ for (Integer[] permutation : permutations) {
 }
 ```
 
+### Choosing an Order
+
+The two-argument factory methods use the default orders: lexicographic for
+combinations and transposition order for permutations. Pass a
+`CombinationOrder` or `PermutationOrder` to choose another order. Every order
+supports repeated elements in the domain, and `get(long)` and `longIndexOf`
+rank and unrank in that order:
+
+```java
+import com.xiantrimble.combinatorics.CombinationOrder;
+import com.xiantrimble.combinatorics.CombinatoricFactory;
+import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.PermutationOrder;
+
+// [1, 2], [1, 3], [2, 3], [1, 4], [2, 4], [3, 4]
+Combinatoric<Integer> colex =
+    CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, 2, 1, 2, 3, 4);
+
+// [1, 1, 2], [1, 2, 1], [2, 1, 1]
+Combinatoric<Integer> lex =
+    CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, 3, 1, 1, 2);
+```
+
+| Order | Combinations | Permutations |
+|-------|--------------|--------------|
+| `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` |
+| `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
+| `TRANSPOSITION` | | `IndexBasedPermutations` (default): grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
+
+### Repetition
+
+The multiplicity of each value in the domain limits how many times it can
+repeat. `Domain.withMultiplicity` sets the same limit for every value, so
+combinations or permutations with unrestricted repetition use a multiplicity
+of `k`:
+
+```java
+Domain<Integer> domain = Domain.of(1, 2, 3).withMultiplicity(4);
+
+// the 15 combinations of length 4 with repetition
+Combinatoric<Integer> multisets = CombinatoricFactory.createCombinations(4, domain);
+
+// the 81 sequences of length 4 over {1, 2, 3}
+Combinatoric<Integer> sequences =
+    CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, 4, domain);
+```
+
+### Streams
+
+`Combinatoric` collections return a spliterator that is `ORDERED`, `SIZED`,
+`SUBSIZED`, `IMMUTABLE` and `NONNULL`, reports the exact `long` size, and
+splits by rank range. Streams visit elements in rank order, `count()` does not
+iterate, and parallel streams start each split at its rank without buffering:
+
+```java
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(6, domain);
+
+long total = combinations.stream().count();
+
+List<List<Integer>> matches = combinations.parallelStream()
+    .filter(c -> c[0] + c[1] > 4)
+    .map(Arrays::asList)
+    .collect(Collectors.toList());
+
+// stream a range of ranks
+combinations.subList(1_000L, 2_000L).stream().forEach(c -> System.out.println(Arrays.toString(c)));
+```
+
+A domain can also be collected from a stream:
+
+```java
+import java.util.stream.Stream;
+
+Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(String.class));
+```
+
 ### Indexing and Sub-ranges
 
 Because `Combinatoric` extends `List`, collections can be indexed and sliced by
@@ -108,6 +194,9 @@ System.out.println(Arrays.toString(combinations.get(1_000_000L)));
 for (Integer[] combination : combinations.subList(100L, 500L)) {
   System.out.println(Arrays.toString(combination));
 }
+
+// membership is found by rank, not by scanning
+boolean present = combinations.contains(new Integer[] {1, 2, 3, 4, 5, 6});
 ```
 
 ### Counting Combinations and Permutations
