@@ -87,7 +87,9 @@ public class CombinatoricStreamTest {
   @Test
   public void parallelStreamsVisitEveryElement() {
     for(PermutationOrder order : PermutationOrder.values()) {
-      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(order, 6, 1, 1, 2, 2, 3, 3, 4, 5);
+      // reflected order needs a domain without like elements.
+      Integer[] domain = order == PermutationOrder.REFLECTED ? new Integer[]{1, 2, 3, 4, 5, 6, 7, 8} : new Integer[]{1, 1, 2, 2, 3, 3, 4, 5};
+      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(order, 6, domain);
       AtomicLong count = new AtomicLong();
       long distinct = permutations.parallelStream().peek(e -> count.incrementAndGet()).map(Arrays::asList).distinct().count();
       assertEquals(permutations.longSize(), distinct);
