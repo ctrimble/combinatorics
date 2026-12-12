@@ -46,6 +46,10 @@ public class OrderingOracleTest {
   enum Expected {
     LEXICOGRAPHIC,
     COLEXICOGRAPHIC,
+    /** The revolving door order, from {@link GrayCodeOracle#revolvingDoor}. */
+    REVOLVING_DOOR,
+    /** The reflected order, from {@link GrayCodeOracle#reflected}. */
+    REFLECTED,
     /** Only the set of elements is checked. */
     ANY
   }
@@ -77,9 +81,13 @@ public class OrderingOracleTest {
     // the empty combination and permutation.
     add(parameters, "colex", new ColexicographicCombinations<Integer>(0, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(0, abc), true, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(0, abc), false, Expected.REVOLVING_DOOR, true);
+    add(parameters, "reflected", new ReflectedPermutations<Integer>(0, abc), true, Expected.REFLECTED, true);
     // more elements than the domain holds.
     add(parameters, "colex", new ColexicographicCombinations<Integer>(4, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(4, abc), true, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(4, abc), false, Expected.REVOLVING_DOOR, true);
+    add(parameters, "reflected", new ReflectedPermutations<Integer>(4, abc), true, Expected.REFLECTED, true);
     return parameters;
   }
 
@@ -88,6 +96,8 @@ public class OrderingOracleTest {
     add(parameters, "colex", CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, k, domain), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "transposition", CombinatoricFactory.createPermutations(PermutationOrder.TRANSPOSITION, k, domain), true, Expected.ANY, false);
     add(parameters, "lexPerm", CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, k, domain), true, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "revolvingDoor", CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, k, domain), false, Expected.REVOLVING_DOOR, true);
+    add(parameters, "reflected", CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, k, domain), true, Expected.REFLECTED, true);
   }
 
   private static void add(List<Object[]> parameters, String name, Combinatoric<Integer> combinatoric, boolean permutation, Expected expected, boolean reversible) {
@@ -105,7 +115,15 @@ public class OrderingOracleTest {
     this.combinatoric = combinatoric;
     this.order = order;
     this.reversible = reversible;
-    this.expected = enumerate(combinatoric.getDomain(), combinatoric.getK(), permutation);
+    if(order == Expected.REVOLVING_DOOR) {
+      this.expected = GrayCodeOracle.revolvingDoor(combinatoric.getDomain(), combinatoric.getK());
+    }
+    else if(order == Expected.REFLECTED) {
+      this.expected = GrayCodeOracle.reflected(combinatoric.getDomain(), combinatoric.getK());
+    }
+    else {
+      this.expected = enumerate(combinatoric.getDomain(), combinatoric.getK(), permutation);
+    }
     if(order == Expected.COLEXICOGRAPHIC) {
       expected.sort(COLEX);
     }

@@ -1,0 +1,291 @@
+/**
+ * Copyright (C) 2012 Christian Trimble (xiantrimble@gmail.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.xiantrimble.combinatorics;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Random;
+
+import org.junit.Test;
+
+/**
+ * Checks the minimal change property of the Gray code orders, and their ranking on domains
+ * too large to enumerate.
+ */
+public class GrayCodeTest {
+
+  /** Every multiplicity vector over up to {@code n} values, with multiplicities up to {@code max}. */
+  private static List<int[]> multiplicities(int n, int max) {
+    List<int[]> result = new ArrayList<int[]>();
+    for(int size = 1; size <= n; size++) {
+      int[] m = new int[size];
+      Arrays.fill(m, 1);
+      while(true) {
+        result.add(m.clone());
+        int i = 0;
+        while(i < size && m[i] == max) {
+          m[i++] = 1;
+        }
+        if(i == size) {
+          break;
+        }
+        m[i]++;
+      }
+    }
+    return result;
+  }
+
+  private static Domain<Integer> domain(int[] m) {
+    List<Integer> elements = new ArrayList<Integer>();
+    for(int v = 0; v < m.length; v++) {
+      for(int c = 0; c < m[v]; c++) {
+        elements.add(v);
+      }
+    }
+    return Domain.of(elements.toArray(new Integer[0]));
+  }
+
+  private static List<Integer[]> list(Combinatoric<Integer> combinatoric) {
+    List<Integer[]> result = new ArrayList<Integer[]>();
+    for(Integer[] element : combinatoric) {
+      result.add(element);
+    }
+    return result;
+  }
+
+  /** True if b is a with one element exchanged for another. */
+  private static boolean oneExchange(Integer[] a, Integer[] b, int distinct) {
+    int[] difference = new int[distinct];
+    for(Integer v : a) {
+      difference[v]--;
+    }
+    for(Integer v : b) {
+      difference[v]++;
+    }
+    int added = 0;
+    int removed = 0;
+    for(int d : difference) {
+      if(d == 1) {
+        added++;
+      }
+      else if(d == -1) {
+        removed++;
+      }
+      else if(d != 0) {
+        return false;
+      }
+    }
+    return added == 1 && removed == 1;
+  }
+
+  @Test
+  public void revolvingDoorExchangesOneElement() {
+    for(int[] m : multiplicities(5, 3)) {
+      Domain<Integer> domain = domain(m);
+      int total = Arrays.stream(m).sum();
+      for(int k = 0; k <= total; k++) {
+        Combinatoric<Integer> combinations = new RevolvingDoorCombinations<Integer>(k, domain);
+        List<Integer[]> elements = list(combinations);
+        assertEquals(combinations.longSize(), elements.size());
+        for(int i = 1; i < elements.size(); i++) {
+          assertTrue(Arrays.toString(m) + " k=" + k + " at " + i,
+              oneExchange(elements.get(i - 1), elements.get(i), m.length));
+        }
+      }
+    }
+  }
+
+  @Test
+  public void revolvingDoorMatchesTheRecursiveDefinition() {
+    for(int[] m : multiplicities(4, 4)) {
+      Domain<Integer> domain = domain(m);
+      int total = Arrays.stream(m).sum();
+      for(int k = 0; k <= total; k++) {
+        List<List<Integer>> expected = GrayCodeOracle.revolvingDoor(domain, k);
+        Combinatoric<Integer> combinations = new RevolvingDoorCombinations<Integer>(k, domain);
+        List<List<Integer>> actual = new ArrayList<List<Integer>>();
+        for(Integer[] element : combinations) {
+          actual.add(Arrays.asList(element));
+        }
+        assertEquals(Arrays.toString(m) + " k=" + k, expected, actual);
+      }
+    }
+  }
+
+  @Test
+  public void revolvingDoorOnASetIsKnuthsRevolvingDoor() {
+    // TAOCP 7.2.1.3, the revolving door order of the 3-combinations of {0, 1, 2, 3, 4}.
+    int[][] expected = {
+        {0, 1, 2}, {0, 2, 3}, {1, 2, 3}, {0, 1, 3}, {0, 3, 4},
+        {1, 3, 4}, {2, 3, 4}, {0, 2, 4}, {1, 2, 4}, {0, 1, 4}};
+    Combinatoric<Integer> combinations = new RevolvingDoorCombinations<Integer>(3, Domain.of(0, 1, 2, 3, 4));
+    List<Integer[]> actual = list(combinations);
+    assertEquals(expected.length, actual.size());
+    for(int i = 0; i < expected.length; i++) {
+      assertEquals(Arrays.toString(expected[i]), Arrays.toString(actual.get(i)));
+    }
+  }
+
+  /** True if b is a with one position changed, or with the elements of two positions swapped. */
+  private static boolean oneChangeOrSwap(Integer[] a, Integer[] b) {
+    int first = -1;
+    int second = -1;
+    for(int i = 0; i < a.length; i++) {
+      if(!a[i].equals(b[i])) {
+        if(first < 0) {
+          first = i;
+        }
+        else if(second < 0) {
+          second = i;
+        }
+        else {
+          return false;
+        }
+      }
+    }
+    if(first < 0) {
+      return false;
+    }
+    return second < 0 || (a[first].equals(b[second]) && a[second].equals(b[first]));
+  }
+
+  @Test
+  public void reflectedPermutationsOfASetChangeOneElementOrSwap() {
+    for(int n = 1; n <= 6; n++) {
+      Integer[] values = new Integer[n];
+      for(int i = 0; i < n; i++) {
+        values[i] = i;
+      }
+      for(int k = 0; k <= n; k++) {
+        List<Integer[]> elements = list(new ReflectedPermutations<Integer>(k, values));
+        for(int i = 1; i < elements.size(); i++) {
+          assertTrue("n=" + n + " k=" + k + " at " + i, oneChangeOrSwap(elements.get(i - 1), elements.get(i)));
+        }
+      }
+    }
+  }
+
+  @Test
+  public void reflectedSequencesChangeOnePositionByOne() {
+    for(int n = 1; n <= 5; n++) {
+      Integer[] values = new Integer[n];
+      for(int i = 0; i < n; i++) {
+        values[i] = i;
+      }
+      for(int k = 0; k <= 5; k++) {
+        Domain<Integer> domain = Domain.of(values).withMultiplicity(Math.max(k, 1));
+        List<Integer[]> elements = list(new ReflectedPermutations<Integer>(k, domain));
+        assertEquals(Math.round(Math.pow(n, k)), elements.size());
+        for(int i = 1; i < elements.size(); i++) {
+          Integer[] a = elements.get(i - 1);
+          Integer[] b = elements.get(i);
+          int changed = 0;
+          for(int p = 0; p < k; p++) {
+            if(!a[p].equals(b[p])) {
+              changed++;
+              assertEquals(1, Math.abs(a[p] - b[p]));
+            }
+          }
+          assertEquals(1, changed);
+        }
+      }
+    }
+  }
+
+  @Test
+  public void reflectedMatchesTheRecursiveDefinitionWithRepetition() {
+    for(int[] m : multiplicities(4, 3)) {
+      Domain<Integer> domain = domain(m);
+      int total = Arrays.stream(m).sum();
+      for(int k = 0; k <= Math.min(total, 6); k++) {
+        List<List<Integer>> expected = GrayCodeOracle.reflected(domain, k);
+        List<List<Integer>> actual = new ArrayList<List<Integer>>();
+        for(Integer[] element : new ReflectedPermutations<Integer>(k, domain)) {
+          actual.add(Arrays.asList(element));
+        }
+        assertEquals(Arrays.toString(m) + " k=" + k, expected, actual);
+      }
+    }
+  }
+
+  /** Ranks and steps agree with unranking at random ranks of large collections. */
+  private static void checkLargeRanks(Combinatoric<Integer> combinatoric, long seed) {
+    Random random = new Random(seed);
+    long size = combinatoric.longSize();
+    for(int sample = 0; sample < 200; sample++) {
+      long rank = Math.floorMod(random.nextLong(), size);
+      Integer[] element = combinatoric.get(rank);
+      assertEquals(rank, combinatoric.longIndexOf(element));
+      ListIterator<Integer[]> iterator = combinatoric.subList(rank, Math.min(size, rank + 3)).listIterator();
+      for(long r = rank; iterator.hasNext(); r++) {
+        assertEquals(Arrays.toString(combinatoric.get(r)), Arrays.toString(iterator.next()));
+      }
+      while(iterator.hasPrevious()) {
+        int index = iterator.previousIndex();
+        assertEquals(Arrays.toString(combinatoric.get(rank + index)), Arrays.toString(iterator.previous()));
+      }
+    }
+  }
+
+  @Test
+  public void largeRevolvingDoorRanks() {
+    Integer[] values = new Integer[40];
+    for(int i = 0; i < values.length; i++) {
+      values[i] = i % 13;
+    }
+    checkLargeRanks(new RevolvingDoorCombinations<Integer>(17, values), 1);
+    checkLargeRanks(new RevolvingDoorCombinations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(20)), 2);
+  }
+
+  @Test
+  public void largeReflectedRanks() {
+    Integer[] values = new Integer[30];
+    for(int i = 0; i < values.length; i++) {
+      values[i] = i % 7;
+    }
+    checkLargeRanks(new ReflectedPermutations<Integer>(12, values), 3);
+    checkLargeRanks(new ReflectedPermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(15)), 4);
+  }
+
+  @Test
+  public void reflectedWithMoreThan64ValuesMatchesTheRecursiveDefinition() {
+    Integer[] values = new Integer[140];
+    for(int i = 0; i < values.length; i++) {
+      values[i] = i / 2;
+    }
+    Domain<Integer> domain = Domain.of(values);
+    for(int k = 1; k <= 3; k++) {
+      Combinatoric<Integer> permutations = new ReflectedPermutations<Integer>(k, domain);
+      List<List<Integer>> expected = GrayCodeOracle.reflected(domain, k);
+      List<List<Integer>> forward = new ArrayList<List<Integer>>();
+      for(Integer[] element : permutations) {
+        forward.add(Arrays.asList(element));
+      }
+      assertEquals(expected, forward);
+      List<List<Integer>> backward = new ArrayList<List<Integer>>();
+      ListIterator<Integer[]> iterator = permutations.listIterator(expected.size());
+      while(iterator.hasPrevious()) {
+        backward.add(0, Arrays.asList(iterator.previous()));
+      }
+      assertEquals(expected, backward);
+    }
+  }
+}
