@@ -18,8 +18,11 @@ package com.xiantrimble.combinatorics;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import net.karneim.pojobuilder.GeneratePojoBuilder;
 
@@ -126,6 +129,39 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
   }
 
   /**
+   * Creates a domain from the elements of a collection, treating each as a single
+   * occurrence.  Like elements are grouped, as in {@link #of(Object...)}.
+   *
+   * @param <E> the element type.
+   * @param componentType the class of the elements, used for the arrays that
+   *     combinatorics over this domain return.
+   * @param elements the elements that make up this domain.
+   * @return a new Domain.
+   */
+  public static <E> Domain<E> of(final Class<E> componentType, final Collection<? extends E> elements) {
+    final E[] array = Utils.newArray(componentType, elements.size());
+    int i = 0;
+    for(E element : elements) {
+      array[i++] = componentType.cast(element);
+    }
+    return new Domain<E>(array);
+  }
+
+  /**
+   * Returns a collector that builds a domain from the elements of a stream, treating
+   * each as a single occurrence.  For example,
+   * {@code Stream.of(1, 1, 2, 3).collect(Domain.toDomain(Integer.class))}.
+   *
+   * @param <E> the element type.
+   * @param componentType the class of the elements, used for the arrays that
+   *     combinatorics over the domain return.
+   * @return a collector that builds a domain.
+   */
+  public static <E> Collector<E, ?, Domain<E>> toDomain(final Class<E> componentType) {
+    return Collectors.collectingAndThen(Collectors.<E>toList(), list -> of(componentType, list));
+  }
+
+  /**
    * Returns the number of unique elements in this domain.
    *
    * @return the number of unique elements in this domain.
@@ -162,6 +198,28 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
    */
   public Domain<E> restrictRank(final int maxRank) {
     return new Domain<E>(this, maxRank);
+  }
+
+  /**
+   * Returns a new domain with the same unique elements as this domain, where every
+   * unique element has the specified multiplicity.  This expresses repetition: the
+   * combinations of length {@code k} over {@code Domain.of(a, b, c).withMultiplicity(k)}
+   * are the combinations with unrestricted repetition, and a smaller multiplicity limits
+   * how many times each value can repeat.
+   *
+   * @param multiplicity the multiplicity of every unique element.
+   * @return a new domain where every unique element has the specified multiplicity.
+   * @throws IllegalArgumentException if the multiplicity is less than one.
+   */
+  public Domain<E> withMultiplicity(final int multiplicity) {
+    if(multiplicity < 1) {
+      throw new IllegalArgumentException("multiplicity must be positive, but was " + multiplicity);
+    }
+    final List<Domain.Element<E>> repeated = new ArrayList<Domain.Element<E>>(elements.size());
+    for(Domain.Element<E> group : elements) {
+      repeated.add(Domain.Element.of(group.getValue(), multiplicity));
+    }
+    return new Domain<E>(repeated, componentType);
   }
 
   /**

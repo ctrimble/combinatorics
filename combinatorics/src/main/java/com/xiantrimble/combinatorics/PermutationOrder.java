@@ -1,0 +1,40 @@
+/**
+ * Copyright (C) 2012 Christian Trimble (xiantrimble@gmail.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.xiantrimble.combinatorics;
+
+/**
+ * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
+ * supports like elements in the domain.
+ *
+ * @author Christian Trimble
+ */
+public enum PermutationOrder {
+  /**
+   * The order of {@link IndexBasedPermutations}, and the default order of
+   * {@link CombinatoricFactory#createPermutations(int, Object...)}.  Permutations are
+   * grouped by the combination of values they use, with the groups in lexicographic
+   * order of their combinations.  Within a group, each permutation differs from the one
+   * before it by swapping two positions.
+   */
+  TRANSPOSITION,
+
+  /**
+   * Permutations are ordered by their first element, then by their second element, and
+   * so on, where values compare in domain order.  This is the order of
+   * {@link LexicographicPermutations}.
+   */
+  LEXICOGRAPHIC
+}
