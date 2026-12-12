@@ -50,6 +50,8 @@ public class OrderingOracleTest {
     REVOLVING_DOOR,
     /** The reflected order, from {@link GrayCodeOracle#reflected}. */
     REFLECTED,
+    /** The Myrvold and Ruskey order, from {@link MyrvoldRuskeyPermutationsTest#oracle}. */
+    MYRVOLD_RUSKEY,
     /** Only the set of elements is checked. */
     ANY
   }
@@ -83,11 +85,13 @@ public class OrderingOracleTest {
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(0, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(0, abc), false, Expected.REVOLVING_DOOR, true);
     add(parameters, "reflected", new ReflectedPermutations<Integer>(0, abc), true, Expected.REFLECTED, true);
+    add(parameters, "myrvoldRuskey", new MyrvoldRuskeyPermutations<Integer>(0, abc), true, Expected.MYRVOLD_RUSKEY, true);
     // more elements than the domain holds.
     add(parameters, "colex", new ColexicographicCombinations<Integer>(4, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(4, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(4, abc), false, Expected.REVOLVING_DOOR, true);
     add(parameters, "reflected", new ReflectedPermutations<Integer>(4, abc), true, Expected.REFLECTED, true);
+    add(parameters, "myrvoldRuskey", new MyrvoldRuskeyPermutations<Integer>(4, abc), true, Expected.MYRVOLD_RUSKEY, true);
     return parameters;
   }
 
@@ -99,6 +103,9 @@ public class OrderingOracleTest {
     add(parameters, "revolvingDoor", CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, k, domain), false, Expected.REVOLVING_DOOR, true);
     if(ReflectedPermutations.supports(k, domain)) {
       add(parameters, "reflected", CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, k, domain), true, Expected.REFLECTED, true);
+    }
+    if(MyrvoldRuskeyPermutations.supports(k, domain)) {
+      add(parameters, "myrvoldRuskey", CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, k, domain), true, Expected.MYRVOLD_RUSKEY, true);
     }
   }
 
@@ -122,6 +129,9 @@ public class OrderingOracleTest {
     }
     else if(order == Expected.REFLECTED) {
       this.expected = GrayCodeOracle.reflected(combinatoric.getDomain(), combinatoric.getK());
+    }
+    else if(order == Expected.MYRVOLD_RUSKEY) {
+      this.expected = MyrvoldRuskeyPermutationsTest.oracle(combinatoric.getDomain(), combinatoric.getK());
     }
     else {
       this.expected = enumerate(combinatoric.getDomain(), combinatoric.getK(), permutation);
