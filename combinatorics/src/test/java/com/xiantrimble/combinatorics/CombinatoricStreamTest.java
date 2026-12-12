@@ -87,9 +87,10 @@ public class CombinatoricStreamTest {
   @Test
   public void parallelStreamsVisitEveryElement() {
     for(PermutationOrder order : PermutationOrder.values()) {
-      // reflected and Myrvold-Ruskey orders need a domain without like elements.
+      // reflected and Myrvold-Ruskey orders need a domain without like elements, and swap order
+      // needs every element.
       Integer[] domain = order == PermutationOrder.REFLECTED || order == PermutationOrder.MYRVOLD_RUSKEY ? new Integer[]{1, 2, 3, 4, 5, 6, 7, 8} : new Integer[]{1, 1, 2, 2, 3, 3, 4, 5};
-      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(order, 6, domain);
+      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(order, order == PermutationOrder.SWAP ? 8 : 6, domain);
       AtomicLong count = new AtomicLong();
       long distinct = permutations.parallelStream().peek(e -> count.incrementAndGet()).map(Arrays::asList).distinct().count();
       assertEquals(permutations.longSize(), distinct);
@@ -142,8 +143,9 @@ public class CombinatoricStreamTest {
     assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), CombinatoricFactory.createCombinations(4, Domain.of(1, 2, 3).withMultiplicity(4)).longSize());
     // permutations with unrestricted repetition: n^k.
     for(PermutationOrder order : PermutationOrder.values()) {
-      if(order == PermutationOrder.MYRVOLD_RUSKEY) {
-        // Myrvold-Ruskey order needs a domain without like elements.
+      if(order == PermutationOrder.MYRVOLD_RUSKEY || order == PermutationOrder.SWAP) {
+        // Myrvold-Ruskey order needs a domain without like elements, and swap order only lists
+        // permutations of every element.
         continue;
       }
       assertEquals(81, CombinatoricFactory.createPermutations(order, 4, Domain.of(1, 2, 3).withMultiplicity(4)).longSize());

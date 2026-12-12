@@ -94,7 +94,8 @@ for (Integer[] permutation : permutations) {
 The two-argument factory methods list combinations and permutations in
 lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to choose another order. Every order
-except `REFLECTED` and `MYRVOLD_RUSKEY` supports any repeated elements in the domain, and
+except `REFLECTED`, `MYRVOLD_RUSKEY` and `SWAP` supports any repeated elements in the
+domain and any length, and
 `get(long)` and `longIndexOf` rank and unrank in that order:
 
 ```java
@@ -118,6 +119,7 @@ Combinatoric<Integer> lex =
 | `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
 | `REVOLVING_DOOR` | `RevolvingDoorCombinations`: each combination differs from the one before it by exchanging one element for another | |
 | `REFLECTED` | | `ReflectedPermutations`: a Gray code for domains without like elements or with unrestricted repetition, see below |
+| `SWAP` | | `SwapPermutations`: a Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
 | `TRANSPOSITION` | | `IndexBasedPermutations`: grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
 | `MYRVOLD_RUSKEY` | | `MyrvoldRuskeyPermutations`: linear-time ranking and unranking for domains without like elements, see below |
 
@@ -145,11 +147,66 @@ grouped by their first element, and every second group is listed in reverse,
 with the same rule applied to the rest of each permutation. With unrestricted
 repetition this is the reflected Gray code (TAOCP 7.2.1.1), where each step
 changes one position to a neighbouring value. For a domain without like
-elements each step changes one position or swaps two. Reflected order is not a
-Gray code when some value can repeat more than once but fewer than `k` times,
-for example the 3-permutations of `{1, 1, 2, 2, 3}`, so those domains throw
-`UnsupportedOperationException` for now. `ReflectedPermutations.supports(k,
+elements each step changes one position or swaps two. Reflected order is not
+always a Gray code when some value can repeat more than once but fewer than `k`
+times, for example the 3-permutations of `{1, 2, 2, 3, 3}`, so those
+domains throw `UnsupportedOperationException` for now.
+`ReflectedPermutations.supports(k, domain)` checks a domain first.
+
+`PermutationOrder.SWAP` lists the permutations of every element of a domain, with
+any like elements, so that each permutation differs from the one before it by
+swapping two positions. It ranks and unranks in `O(n * d)` steps for `n`
+elements and `d` unique values, and iterates in `O(n)` steps per permutation:
+
+```java
+// [1, 1, 2, 2], [1, 2, 1, 2], [1, 2, 2, 1], [2, 1, 2, 1], [2, 1, 1, 2], [2, 2, 1, 1]
+Combinatoric<Integer> swaps =
+    CombinatoricFactory.createPermutations(PermutationOrder.SWAP, 4, 1, 1, 2, 2);
+```
+
+The order peels off the first value. The positions of its copies are a bit
+string, listed in the Eades-McKay order of TAOCP 7.2.1.3, where each step moves
+one bit across a run of the other bit, and the bit strings are listed in reverse
+for every second permutation of the other values. Each step then swaps a copy of
+the first value with another element, and the rank is a mixed radix number of
+the bit string ranks. We have not found this construction in the literature:
+Ko and Ruskey (1992) give a swap Gray code for multiset permutations without
+ranking. Swap order needs `k` to equal the total size of the domain, and other
+lengths throw `UnsupportedOperationException`. `SwapPermutations.supports(k,
 domain)` checks a domain first.
+
+### Gray Code Limits
+
+These are the smallest domains, by size and then by `k`, where a kind of Gray
+code fails. They come from an exhaustive search of small domains: up to 9
+elements and 4 unique values, each repeated at most 3 times.
+
+- **Adjacent swaps:** the 4-permutations of `{1, 1, 2, 2}` have no Gray code
+  where each step changes one position or swaps two neighbouring positions.
+  Four of the six permutations (`1122`, `1221`, `2112`, `2211`) have an even
+  number of inversions and two (`1212`, `2121`) have an odd number. An adjacent
+  swap changes the parity, so a listing alternates between the two groups and
+  can include at most five permutations. Stachowiak (1992) characterizes the
+  multisets whose permutations have an adjacent swap Gray code; the same parity
+  count rules out most multisets where fewer than two values have an odd
+  multiplicity. `SWAP` swaps any two positions, which avoids the problem.
+- **Changing one position:** the 3-permutations of `{1, 1, 1, 2}` (`111`,
+  `112`, `121`, `211`) have no Gray code where each step only changes the value
+  of one position, because `112`, `121` and `211` each differ from the others in
+  two positions. Swaps are needed too.
+- **Reflected order:** in the 3-permutations of `{1, 2, 2, 3, 3}`, `[1, 3, 2]`
+  is followed by `[2, 3, 3]`, which changes two positions without swapping them.
+  Every domain with 4 or fewer elements gives a Gray code in reflected order, and
+  whether a larger domain does depends on the order of its values.
+- **Shorter lengths with swap order:** no rankable Gray code is known when `k`
+  is less than the size of a domain with restricted repetition. No order built
+  like `SWAP`, one value at a time, gives one for the 4-permutations of
+  `{1, 1, 2, 2, 3, 3}` (54 permutations), even though a search finds a Gray
+  code for them. A rankable order where a few steps make two changes does
+  exist: in our tests, about 0.2% of its steps make two changes, and the
+  smallest domain where it uses one is the 2-permutations of `{1, 2, 3, 3}`. No
+  domain we tested, up to 10 elements, needed more than two changes. It is not
+  in the library yet.
 
 ### Linear-Time Ranking
 

@@ -17,8 +17,8 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
- * except {@link #REFLECTED} and {@link #MYRVOLD_RUSKEY} supports any like elements in the
- * domain.
+ * except {@link #REFLECTED}, {@link #MYRVOLD_RUSKEY} and {@link #SWAP} supports any like
+ * elements in the domain and any length.
  *
  * @author Christian Trimble
  */
@@ -52,5 +52,13 @@ public enum PermutationOrder {
    * is the order of {@link MyrvoldRuskeyPermutations}.  Only domains without like elements
    * are supported; others throw {@link UnsupportedOperationException}.
    */
-  MYRVOLD_RUSKEY
+  MYRVOLD_RUSKEY,
+
+  /**
+   * A Gray code order where each permutation differs from the one before it by swapping
+   * two positions.  This is the order of {@link SwapPermutations}: it supports any like
+   * elements, including restricted repetition, but only permutations of every element of
+   * the domain.  Shorter lengths throw {@link UnsupportedOperationException}.
+   */
+  SWAP
 }
