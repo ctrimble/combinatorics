@@ -23,8 +23,7 @@ package com.xiantrimble.combinatorics;
  */
 public enum PermutationOrder {
   /**
-   * The order of {@link IndexBasedPermutations}, and the default order of
-   * {@link CombinatoricFactory#createPermutations(int, Object...)}.  Permutations are
+   * The order of {@link IndexBasedPermutations}.  Permutations are
    * grouped by the combination of values they use, with the groups in lexicographic
    * order of their combinations.  Within a group, each permutation differs from the one
    * before it by swapping two positions.
@@ -34,7 +33,8 @@ public enum PermutationOrder {
   /**
    * Permutations are ordered by their first element, then by their second element, and
    * so on, where values compare in domain order.  This is the order of
-   * {@link LexicographicPermutations}.
+   * {@link LexicographicPermutations}, and the default order of
+   * {@link CombinatoricFactory#createPermutations(int, Object...)}.
    */
   LEXICOGRAPHIC
 }

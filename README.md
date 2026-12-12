@@ -71,7 +71,7 @@ for (Integer[] combination : combinations) {
 ### Iterating Permutations
 
 Permutations work the same way as combinations. Each permutation is a `T[]` of
-length `k`:
+length `k`, and permutations are listed in lexicographic order:
 
 ```java
 import com.xiantrimble.combinatorics.CombinatoricFactory;
@@ -90,8 +90,8 @@ for (Integer[] permutation : permutations) {
 
 ### Choosing an Order
 
-The two-argument factory methods use the default orders: lexicographic for
-combinations and transposition order for permutations. Pass a
+The two-argument factory methods list combinations and permutations in
+lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to choose another order. Every order
 supports repeated elements in the domain, and `get(long)` and `longIndexOf`
 rank and unrank in that order:
@@ -113,9 +113,9 @@ Combinatoric<Integer> lex =
 
 | Order | Combinations | Permutations |
 |-------|--------------|--------------|
-| `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` |
+| `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` (default) |
 | `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
-| `TRANSPOSITION` | | `IndexBasedPermutations` (default): grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
+| `TRANSPOSITION` | | `IndexBasedPermutations`: grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
 
 ### Repetition
 

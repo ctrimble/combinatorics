@@ -34,13 +34,33 @@ public final class CombinatoricFactory {
     return new Combinations<T>(k, domain);
   }
 
+  /**
+   * Creates the permutations of length {@code k} over the domain, in lexicographic
+   * order.  Use {@link #createPermutations(PermutationOrder, int, Object...)} for other
+   * orders.
+   *
+   * @param <T> the element type.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the permutations, in lexicographic order.
+   */
   @SuppressWarnings("unchecked")
-  public static <T> IndexBasedPermutations<T> createPermutations(int k, T... domain) {
-    return new IndexBasedPermutations<T>(k, domain);
+  public static <T> LexicographicPermutations<T> createPermutations(int k, T... domain) {
+    return new LexicographicPermutations<T>(k, domain);
   }
 
-  public static <T> IndexBasedPermutations<T> createPermutations(int k, Domain<T> domain) {
-    return new IndexBasedPermutations<T>(k, domain);
+  /**
+   * Creates the permutations of length {@code k} over the domain, in lexicographic
+   * order.  Use {@link #createPermutations(PermutationOrder, int, Domain)} for other
+   * orders.
+   *
+   * @param <T> the element type.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the permutations, in lexicographic order.
+   */
+  public static <T> LexicographicPermutations<T> createPermutations(int k, Domain<T> domain) {
+    return new LexicographicPermutations<T>(k, domain);
   }
 
   public static <T> DomainBuilder<T> domainBuilder() {
