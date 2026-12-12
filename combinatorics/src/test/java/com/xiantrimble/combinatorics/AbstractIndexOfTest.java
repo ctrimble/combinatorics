@@ -60,7 +60,6 @@ public abstract class AbstractIndexOfTest {
 
   @SafeVarargs
   public static <E> Combinatoric<E> permutaitons(int k, E... domain) {
-    //return CombinatoricFactory.createPermutations(k, domain);
-    return new IndexBasedPermutations<E>(k, domain);
+    return CombinatoricFactory.createPermutations(k, domain);
   }
 }

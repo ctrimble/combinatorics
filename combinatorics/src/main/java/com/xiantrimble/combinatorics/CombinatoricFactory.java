@@ -122,8 +122,6 @@ public final class CombinatoricFactory {
    */
   public static <T> Combinatoric<T> createPermutations(PermutationOrder order, int k, Domain<T> domain) {
     switch (order) {
-      case TRANSPOSITION:
-        return new IndexBasedPermutations<T>(k, domain);
       case LEXICOGRAPHIC:
         return new LexicographicPermutations<T>(k, domain);
       case REFLECTED:
@@ -132,6 +130,8 @@ public final class CombinatoricFactory {
         return new MyrvoldRuskeyPermutations<T>(k, domain);
       case SWAP:
         return new SwapPermutations<T>(k, domain);
+      case STEINHAUS_JOHNSON_TROTTER:
+        return new SteinhausJohnsonTrotterPermutations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported permutation order " + order);
     }
