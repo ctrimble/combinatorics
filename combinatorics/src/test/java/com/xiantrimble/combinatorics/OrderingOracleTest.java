@@ -52,6 +52,8 @@ public class OrderingOracleTest {
     REFLECTED,
     /** The Myrvold and Ruskey order, from {@link MyrvoldRuskeyPermutationsTest#oracle}. */
     MYRVOLD_RUSKEY,
+    /** The swap order, from {@link GrayCodeOracle#swap}. */
+    SWAP,
     /** Only the set of elements is checked. */
     ANY
   }
@@ -107,6 +109,9 @@ public class OrderingOracleTest {
     if(MyrvoldRuskeyPermutations.supports(k, domain)) {
       add(parameters, "myrvoldRuskey", CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, k, domain), true, Expected.MYRVOLD_RUSKEY, true);
     }
+    if(SwapPermutations.supports(k, domain)) {
+      add(parameters, "swap", CombinatoricFactory.createPermutations(PermutationOrder.SWAP, k, domain), true, Expected.SWAP, true);
+    }
   }
 
   private static void add(List<Object[]> parameters, String name, Combinatoric<Integer> combinatoric, boolean permutation, Expected expected, boolean reversible) {
@@ -132,6 +137,9 @@ public class OrderingOracleTest {
     }
     else if(order == Expected.MYRVOLD_RUSKEY) {
       this.expected = MyrvoldRuskeyPermutationsTest.oracle(combinatoric.getDomain(), combinatoric.getK());
+    }
+    else if(order == Expected.SWAP) {
+      this.expected = GrayCodeOracle.swap(combinatoric.getDomain());
     }
     else {
       this.expected = enumerate(combinatoric.getDomain(), combinatoric.getK(), permutation);

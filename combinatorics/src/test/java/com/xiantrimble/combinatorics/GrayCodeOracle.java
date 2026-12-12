@@ -111,4 +111,79 @@ final class GrayCodeOracle {
     }
     return result;
   }
+
+  /**
+   * The permutations of every element of the domain in swap order: peel the first unique
+   * value, list the permutations of the other elements in swap order, and for each of them
+   * list the Eades-McKay bit strings that place the peeled value, in reverse for every
+   * second permutation of the other elements.
+   */
+  static List<List<Integer>> swap(Domain<Integer> domain) {
+    List<Integer> values = domain.uniqueElements();
+    int[] m = domain.toMultiplicity();
+    List<List<Integer>> result = new ArrayList<List<Integer>>();
+    for(List<Integer> indices : swap(m, 0)) {
+      List<Integer> permutation = new ArrayList<Integer>();
+      for(int index : indices) {
+        permutation.add(values.get(index));
+      }
+      result.add(permutation);
+    }
+    return result;
+  }
+
+  private static List<List<Integer>> swap(int[] m, int first) {
+    List<List<Integer>> result = new ArrayList<List<Integer>>();
+    if(first == m.length - 1) {
+      result.add(new ArrayList<Integer>(Collections.nCopies(m[first], first)));
+      return result;
+    }
+    int others = 0;
+    for(int v = first + 1; v < m.length; v++) {
+      others += m[v];
+    }
+    List<String> bitStrings = eadesMcKay(m[first], others);
+    int group = 0;
+    for(List<Integer> rest : swap(m, first + 1)) {
+      List<String> inner = new ArrayList<String>(bitStrings);
+      if(group++ % 2 == 1) {
+        Collections.reverse(inner);
+      }
+      for(String bits : inner) {
+        List<Integer> permutation = new ArrayList<Integer>();
+        int next = 0;
+        for(char bit : bits.toCharArray()) {
+          permutation.add(bit == '0' ? first : rest.get(next++));
+        }
+        result.add(permutation);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * The bit strings with s 0s and t 1s in the homogeneous order of Eades and McKay:
+   * 0E(s-1, t), then 10E(s-1, t-1) in reverse, then 11E(s, t-2).
+   */
+  static List<String> eadesMcKay(int s, int t) {
+    List<String> result = new ArrayList<String>();
+    if(s == 0 || t == 0) {
+      result.add(String.join("", Collections.nCopies(s, "0")) + String.join("", Collections.nCopies(t, "1")));
+      return result;
+    }
+    for(String bits : eadesMcKay(s - 1, t)) {
+      result.add("0" + bits);
+    }
+    List<String> middle = eadesMcKay(s - 1, t - 1);
+    Collections.reverse(middle);
+    for(String bits : middle) {
+      result.add("10" + bits);
+    }
+    if(t >= 2) {
+      for(String bits : eadesMcKay(s, t - 2)) {
+        result.add("11" + bits);
+      }
+    }
+    return result;
+  }
 }

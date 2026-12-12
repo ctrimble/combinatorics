@@ -130,6 +130,8 @@ public final class CombinatoricFactory {
         return new ReflectedPermutations<T>(k, domain);
       case MYRVOLD_RUSKEY:
         return new MyrvoldRuskeyPermutations<T>(k, domain);
+      case SWAP:
+        return new SwapPermutations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported permutation order " + order);
     }

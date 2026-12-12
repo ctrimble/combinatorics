@@ -312,4 +312,120 @@ public class GrayCodeTest {
       assertEquals(expected, backward);
     }
   }
+
+  /** True if b is a with the elements of two positions swapped. */
+  private static boolean oneSwap(Integer[] a, Integer[] b) {
+    int first = -1;
+    int second = -1;
+    for(int i = 0; i < a.length; i++) {
+      if(!a[i].equals(b[i])) {
+        if(first < 0) {
+          first = i;
+        }
+        else if(second < 0) {
+          second = i;
+        }
+        else {
+          return false;
+        }
+      }
+    }
+    return second >= 0 && a[first].equals(b[second]) && a[second].equals(b[first]);
+  }
+
+  @Test
+  public void swapPermutationsSwapTwoPositions() {
+    for(int[] m : multiplicities(4, 3)) {
+      int total = Arrays.stream(m).sum();
+      if(total > 9) {
+        continue;
+      }
+      Domain<Integer> domain = domain(m);
+      Combinatoric<Integer> permutations = new SwapPermutations<Integer>(total, domain);
+      List<Integer[]> elements = list(permutations);
+      assertEquals(CombMathUtils.p(total, m), permutations.longSize());
+      assertEquals(permutations.longSize(), elements.size());
+      List<List<Integer>> distinct = new ArrayList<List<Integer>>();
+      for(Integer[] element : elements) {
+        distinct.add(Arrays.asList(element));
+      }
+      assertEquals(elements.size(), new java.util.HashSet<List<Integer>>(distinct).size());
+      for(int i = 0; i < elements.size(); i++) {
+        assertEquals(i, permutations.longIndexOf(elements.get(i)));
+        if(i > 0) {
+          assertTrue(Arrays.toString(m) + " at " + i, oneSwap(elements.get(i - 1), elements.get(i)));
+        }
+      }
+    }
+  }
+
+  @Test
+  public void swapMatchesTheRecursiveDefinition() {
+    for(int[] m : multiplicities(4, 3)) {
+      int total = Arrays.stream(m).sum();
+      if(total > 8) {
+        continue;
+      }
+      Domain<Integer> domain = domain(m);
+      List<List<Integer>> expected = GrayCodeOracle.swap(domain);
+      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.SWAP, total, domain);
+      List<List<Integer>> forward = new ArrayList<List<Integer>>();
+      for(Integer[] element : permutations) {
+        forward.add(Arrays.asList(element));
+      }
+      assertEquals(Arrays.toString(m), expected, forward);
+      List<List<Integer>> backward = new ArrayList<List<Integer>>();
+      ListIterator<Integer[]> iterator = permutations.listIterator(expected.size());
+      while(iterator.hasPrevious()) {
+        backward.add(0, Arrays.asList(iterator.previous()));
+      }
+      assertEquals(Arrays.toString(m), expected, backward);
+    }
+  }
+
+  @Test
+  public void swapOrderStartsInDomainOrder() {
+    // the Eades-McKay order of the positions of 1, then the positions of 2.
+    Combinatoric<Integer> permutations = new SwapPermutations<Integer>(4, Domain.of(1, 1, 2, 3));
+    assertEquals("[1, 1, 2, 3]", Arrays.toString(permutations.get(0L)));
+    assertEquals(12, permutations.longSize());
+  }
+
+  @Test
+  public void swapRejectsShorterLengths() {
+    Domain<Integer> domain = Domain.of(1, 1, 2, 2, 3, 3);
+    assertTrue(SwapPermutations.supports(6, domain));
+    assertFalse(SwapPermutations.supports(5, domain));
+    assertFalse(SwapPermutations.supports(7, domain));
+    try {
+      CombinatoricFactory.createPermutations(PermutationOrder.SWAP, 5, domain);
+      fail("expected UnsupportedOperationException");
+    }
+    catch (UnsupportedOperationException expected) {
+      // no rankable swap order is known for shorter lengths.
+    }
+  }
+
+  @Test
+  public void largeSwapRanks() {
+    checkLargeRanks(new SwapPermutations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(2)), 5);
+    checkLargeRanks(new SwapPermutations<Integer>(15, Domain.of(1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5)), 6);
+    Integer[] values = new Integer[20];
+    for(int i = 0; i < values.length; i++) {
+      values[i] = i;
+    }
+    checkLargeRanks(new SwapPermutations<Integer>(20, values), 7);
+    // one value with many copies.
+    Integer[] skewed = new Integer[5003];
+    Arrays.fill(skewed, 0);
+    skewed[5000] = 1;
+    skewed[5001] = 2;
+    skewed[5002] = 3;
+    checkLargeRanks(new SwapPermutations<Integer>(skewed.length, skewed), 8);
+  }
+
+  @Test(expected = ArithmeticException.class)
+  public void swapRejectsMoreThanLongMaxValuePermutations() {
+    new SwapPermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).withMultiplicity(2));
+  }
 }
