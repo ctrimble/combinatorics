@@ -17,7 +17,8 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
- * except {@link #REFLECTED} supports any like elements in the domain.
+ * except {@link #REFLECTED} and {@link #MYRVOLD_RUSKEY} supports any like elements in the
+ * domain.
  *
  * @author Christian Trimble
  */
@@ -44,5 +45,12 @@ public enum PermutationOrder {
    * elements or when every value can repeat {@code k} times.  Other domains throw
    * {@link UnsupportedOperationException}.
    */
-  REFLECTED
+  REFLECTED,
+
+  /**
+   * The order of Myrvold and Ruskey, built for ranking and unranking in linear time.  This
+   * is the order of {@link MyrvoldRuskeyPermutations}.  Only domains without like elements
+   * are supported; others throw {@link UnsupportedOperationException}.
+   */
+  MYRVOLD_RUSKEY
 }
