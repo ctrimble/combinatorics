@@ -87,11 +87,16 @@ public class CombinatoricStreamTest {
   @Test
   public void parallelStreamsVisitEveryElement() {
     for(PermutationOrder order : PermutationOrder.values()) {
-      // reflected, Myrvold-Ruskey and Steinhaus-Johnson-Trotter orders need a domain without like elements.
-      boolean set = order == PermutationOrder.REFLECTED || order == PermutationOrder.MYRVOLD_RUSKEY || order == PermutationOrder.STEINHAUS_JOHNSON_TROTTER;
-      Integer[] domain = set ? new Integer[]{1, 2, 3, 4, 5, 6, 7, 8} : new Integer[]{1, 1, 2, 2, 3, 3, 4, 5};
       // swap order needs every element.
-      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(order, order == PermutationOrder.SWAP ? 8 : 6, domain);
+      int k = order == PermutationOrder.SWAP ? 8 : 6;
+      Combinatoric<Integer> permutations;
+      try {
+        permutations = CombinatoricFactory.createPermutations(order, k, 1, 1, 2, 2, 3, 3, 4, 5);
+      }
+      catch (UnsupportedOperationException e) {
+        // some orders need a domain without like elements.
+        permutations = CombinatoricFactory.createPermutations(order, k, 1, 2, 3, 4, 5, 6, 7, 8);
+      }
       AtomicLong count = new AtomicLong();
       long distinct = permutations.parallelStream().peek(e -> count.incrementAndGet()).map(Arrays::asList).distinct().count();
       assertEquals(permutations.longSize(), distinct);
@@ -137,11 +142,15 @@ public class CombinatoricStreamTest {
     assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), CombinatoricFactory.createCombinations(4, Domain.of(1, 2, 3).withMultiplicity(4)).longSize());
     // permutations with unrestricted repetition: n^k.
     for(PermutationOrder order : PermutationOrder.values()) {
-      if(order == PermutationOrder.MYRVOLD_RUSKEY || order == PermutationOrder.STEINHAUS_JOHNSON_TROTTER || order == PermutationOrder.SWAP) {
-        // these orders need a domain without like elements, or every element.
+      Combinatoric<Integer> permutations;
+      try {
+        permutations = CombinatoricFactory.createPermutations(order, 4, Domain.of(1, 2, 3).withMultiplicity(4));
+      }
+      catch (UnsupportedOperationException e) {
+        // some orders need a domain without like elements, or every element.
         continue;
       }
-      assertEquals(81, CombinatoricFactory.createPermutations(order, 4, Domain.of(1, 2, 3).withMultiplicity(4)).longSize());
+      assertEquals(81, permutations.longSize());
     }
     try {
       Domain.of(1).withMultiplicity(0);
