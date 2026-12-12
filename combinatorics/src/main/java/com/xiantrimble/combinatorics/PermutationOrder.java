@@ -17,8 +17,9 @@ package com.xiantrimble.combinatorics;
 
 /**
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
- * except {@link #REFLECTED}, {@link #MYRVOLD_RUSKEY}, {@link #SWAP} and
- * {@link #STEINHAUS_JOHNSON_TROTTER} supports any like elements in the domain and any length.
+ * except {@link #REFLECTED}, {@link #MYRVOLD_RUSKEY}, {@link #SWAP},
+ * {@link #STEINHAUS_JOHNSON_TROTTER} and {@link #HEAP} supports any like elements in the domain
+ * and any length.
  *
  * @author Christian Trimble
  */
@@ -61,5 +62,13 @@ public enum PermutationOrder {
    * domain, by changing the value in one position.  Domains with like elements throw
    * {@link UnsupportedOperationException}.
    */
-  STEINHAUS_JOHNSON_TROTTER
+  STEINHAUS_JOHNSON_TROTTER,
+
+  /**
+   * The order of Heap's algorithm, where each permutation differs from the one before it
+   * by swapping two positions.  This is the order of {@link HeapPermutations}.  Shorter
+   * permutations differ by a swap or by replacing one value.  Domains with like elements
+   * throw {@link UnsupportedOperationException}.
+   */
+  HEAP
 }

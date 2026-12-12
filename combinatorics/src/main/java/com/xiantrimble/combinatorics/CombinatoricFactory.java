@@ -132,6 +132,8 @@ public final class CombinatoricFactory {
         return new SwapPermutations<T>(k, domain);
       case STEINHAUS_JOHNSON_TROTTER:
         return new SteinhausJohnsonTrotterPermutations<T>(k, domain);
+      case HEAP:
+        return new HeapPermutations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported permutation order " + order);
     }
