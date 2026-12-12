@@ -28,6 +28,9 @@ import java.util.NoSuchElementException;
 public class Combinations<T>
     extends AbstractCombinatoric<T>
 {
+  /** The ranking table, built on first use.  See {@link #above()}. */
+  private volatile long[][] above;
+
   /**
    * Creates a new Combinations object over the domain.
    * 
@@ -48,14 +51,6 @@ public class Combinations<T>
     super(k, domain);
   }
 
-  @Override
-  public T[] get(int index) {
-    return get((long)index);
-  }
-
-  public T[] get(long index) {
-    return iterator(index, index + 1, 0).next();
-  }
 
   /**
    * Returns an iterator over this collection.
@@ -82,46 +77,84 @@ public class Combinations<T>
     return CombMathUtils.c(k, domain.toMultiplicity());
   }
 
+  /**
+   * Returns the lexicographic rank of the combination, or -1 if it is not a combination
+   * of this collection.  Combinations must list their elements in domain order.
+   */
   @Override
   public long longIndexOf(T[] element) {
-    // build a multiplicity array for the input, with zeros for elements not present.
-    int[] elementMultiplicity = new int[domainValues.length];
-    for(int i = 0, elementIndex = 0; i < domainValues.length; i++) {
-      elementMultiplicity[i] = 0;
-      for(; elementIndex < element.length && element[elementIndex].equals(domainValues[i][0]); elementIndex++) {
-        elementMultiplicity[i]++;
-      }
+    if(element == null || element.length != k) {
+      return -1;
     }
-
-    // use the multiplicities to abstractly roll the index up.
-    // for each element type, compute the number of combinations that are not in the input elements.
-    int[] domainMultiplicity = this.domainMultiplicity.clone();
+    long[][] above = above();
+    int distinct = domainValues.length;
     long index = 0;
-    int remaining = k;
-    for(int i = 0; i < domainValues.length - 1 && remaining > 0; i++) {
-      // for empty elements.
-      int emptyElementStart = i;
-      int passedElements = 0;
-      while(elementMultiplicity[i] == 0) {
-        i++;
-        passedElements += domainMultiplicity[i];
+    int v = 0; // the value index of the previous position.
+    int used = 0; // the number of times value v has been used.
+    for(int pos = 0; pos < k; pos++) {
+      // find the value of this position, which is at or after the previous value.
+      int value = v;
+      while(value < distinct && !domainValues[value][0].equals(element[pos])) {
+        value++;
       }
-      if(emptyElementStart != i) {
-        for(int j = 1; j <= Math.min(remaining, passedElements); j++) {
-          index += CombMathUtils.c(j, Arrays.copyOfRange(domainMultiplicity, emptyElementStart, i)) * CombMathUtils.c(remaining - j, Arrays.copyOfRange(domainMultiplicity, i, domainMultiplicity.length));
+      if(value == distinct) {
+        return -1;
+      }
+      int remaining = k - pos - 1;
+      // count the combinations that place a smaller value at this position.
+      for(int smaller = v; smaller < value; smaller++) {
+        int cap = domainMultiplicity[smaller] - (smaller == v ? used : 0) - 1;
+        for(int t = 0; t <= cap && t <= remaining; t++) {
+          index += above[remaining - t][smaller + 1];
         }
       }
-      for(int w = emptyElementStart; w <= i; w++) {
-        domainMultiplicity[w] = 0;
+      if(value != v) {
+        used = 0;
       }
-      // domainMultiplicity[i] = 0;
-      for(int j = domainValues[i].length; j > 0 && elementMultiplicity[i] < j; j--) {
-        index += CombMathUtils.c(remaining - j, domainMultiplicity);
+      if(++used > domainMultiplicity[value]) {
+        return -1;
       }
-      remaining -= elementMultiplicity[i];
+      v = value;
     }
-
     return index;
+  }
+
+  /**
+   * Returns the table where {@code above[j][v]} is the number of combinations of length
+   * {@code j} that only use the unique values with indices {@code v} and greater.
+   */
+  private long[][] above() {
+    long[][] table = above;
+    if(table == null) {
+      int distinct = domainMultiplicity.length;
+      table = new long[k + 1][distinct + 1];
+      for(int v = 0; v <= distinct; v++) {
+        table[0][v] = 1;
+      }
+      for(int v = distinct - 1; v >= 0; v--) {
+        for(int j = 1; j <= k; j++) {
+          long count = 0;
+          for(int t = 0; t <= domainMultiplicity[v] && t <= j; t++) {
+            count += table[j - t][v + 1];
+          }
+          table[j][v] = count;
+        }
+      }
+      above = table;
+    }
+    return table;
+  }
+
+  /**
+   * Validates candidates by ranking them, without unranking.
+   */
+  @SuppressWarnings("unchecked")
+  @Override
+  protected long locate(Object o) {
+    if(!(o instanceof Object[])) {
+      return -1;
+    }
+    return longIndexOf((T[])o);
   }
 
   /**
