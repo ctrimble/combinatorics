@@ -17,10 +17,9 @@ package com.xiantrimble.combinatorics;
 
 import java.lang.reflect.Array;
 import java.util.AbstractList;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
+import java.util.Arrays;
 import java.util.ListIterator;
+import java.util.Spliterator;
 
 /**
  * An abstract base class for combinatoric implementations.
@@ -105,7 +104,12 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     return get((long)arg0);
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public T[] get(long index) {
+    checkElementIndex(index, size);
     return iterator(index, index + 1, 0).next();
   }
 
@@ -125,19 +129,54 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
    */
   @Override
   public int indexOf(T[] element) {
-    long longIndex = longIndexOf(element);
-    if(longIndex >= Integer.MAX_VALUE) {
-      return Integer.MAX_VALUE;
-    }
-    return (int)longIndex;
+    return clampIndex(locate(element));
   }
 
+  /**
+   * Returns the index of the object, or -1 if it is not an element of this collection.
+   * Elements are found by rank, not by scanning the collection.
+   */
+  @Override
+  public int indexOf(Object o) {
+    return clampIndex(locate(o));
+  }
+
+  /**
+   * Returns the index of the object, or -1 if it is not an element of this collection.
+   * Each element occurs once, so this is the same as {@link #indexOf(Object)}.
+   */
+  @Override
+  public int lastIndexOf(Object o) {
+    return clampIndex(locate(o));
+  }
+
+  /**
+   * Returns true if the object is an element of this collection.  Elements are compared
+   * with {@link Arrays#equals(Object[], Object[])}, and found by rank, not by scanning the
+   * collection.  Combinations are elements only when they are in domain order.
+   */
+  @Override
+  public boolean contains(Object o) {
+    return locate(o) >= 0;
+  }
+
+  @Override
   public Combinatoric<T> subList(int fromIndex, int toIndex) {
     return subList((long)fromIndex, (long)toIndex);
   }
 
+  @Override
   public Combinatoric<T> subList(final long fromIndex, final long toIndex) {
+    checkRange(fromIndex, toIndex, size);
     return new SubCombinatoric(fromIndex, toIndex);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public Spliterator<T[]> spliterator() {
+    return Combinatoric.super.spliterator();
   }
 
   /**
@@ -259,9 +298,12 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     }
   }
 
-  protected class SubCombinatoric implements Combinatoric<T> {
-    private long fromIndex;
-    private long toIndex;
+  /**
+   * A view of a range of ranks in the enclosing combinatoric collection.
+   */
+  protected class SubCombinatoric extends AbstractList<T[]> implements Combinatoric<T> {
+    private final long fromIndex;
+    private final long toIndex;
 
     public SubCombinatoric(long fromIndex, long toIndex) {
       this.fromIndex = fromIndex;
@@ -269,43 +311,26 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     }
 
     @Override
-    public boolean add(T[] element) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void add(int arg0, T[] arg1) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean addAll(Collection<? extends T[]> arg0) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean addAll(int arg0, Collection<? extends T[]> arg1) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void clear() {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
     public boolean contains(Object o) {
-      long index = AbstractCombinatoric.this.longIndexOf((T[])o);
-      return index >= fromIndex && index < toIndex;
+      return indexOfObject(o) >= 0;
     }
 
     @Override
-    public boolean containsAll(Collection<?> col) {
-      for(Object o : col) {
-        if(!contains(o)) return false;
+    public int indexOf(Object o) {
+      return clampIndex(indexOfObject(o));
+    }
+
+    @Override
+    public int lastIndexOf(Object o) {
+      return clampIndex(indexOfObject(o));
+    }
+
+    private long indexOfObject(Object o) {
+      long index = AbstractCombinatoric.this.locate(o);
+      if(index < fromIndex || index >= toIndex) {
+        return -1;
       }
-      return true;
+      return index - fromIndex;
     }
 
     @Override
@@ -314,58 +339,23 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public int indexOf(Object o) {
-      long result = longIndexOf((T[])o);
-      return result < Integer.MAX_VALUE ? (int)result : Integer.MAX_VALUE;
-    }
-
-    @Override
     public boolean isEmpty() {
       return fromIndex == toIndex;
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public int lastIndexOf(Object o) {
-      long result = longIndexOf((T[])o);
-      if(result < fromIndex || result >= toIndex) return -1;
-      return result - fromIndex < Integer.MAX_VALUE ? (int)(result - fromIndex) : Integer.MAX_VALUE;
-    }
-
-    @Override
     public ListIterator<T[]> listIterator() {
-      return AbstractCombinatoric.this.iterator(fromIndex, toIndex, fromIndex);
+      return listIterator(0);
     }
 
     @Override
     public ListIterator<T[]> listIterator(int startIndex) {
-      return AbstractCombinatoric.this.iterator(fromIndex, toIndex, startIndex);
-    }
-
-    @Override
-    public boolean remove(Object arg0) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public T[] remove(int arg0) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean removeAll(Collection<?> arg0) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean retainAll(Collection<?> arg0) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public T[] set(int arg0, T[] arg1) {
-      throw new UnsupportedOperationException();
+      checkPositionIndex(startIndex, longSize());
+      if(startIndex == 0) {
+        return AbstractCombinatoric.this.iterator(fromIndex, toIndex, 0);
+      }
+      // not every combinatoric iterator can move backwards from an arbitrary start.
+      return super.listIterator(startIndex);
     }
 
     @Override
@@ -375,24 +365,8 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     }
 
     @Override
-    public List<T[]> subList(int fromIndex, int toIndex) {
+    public Combinatoric<T> subList(int fromIndex, int toIndex) {
       return subList((long)fromIndex, (long)toIndex);
-    }
-
-    @Override
-    public Object[] toArray() {
-      long length = toIndex - fromIndex;
-      Object[] result = new Object[length < Integer.MAX_VALUE ? (int)length : Integer.MAX_VALUE];
-      Iterator<T[]> iterator = iterator();
-      for(int i = 0; i < result.length; i++) {
-        result[i] = iterator.next();
-      }
-      return result;
-    }
-
-    @Override
-    public <T> T[] toArray(T[] array) {
-      throw new UnsupportedOperationException("Not yet implemented.");
     }
 
     @Override
@@ -412,8 +386,7 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
 
     @Override
     public int indexOf(T[] element) {
-      long result = longIndexOf(element);
-      return result < Integer.MAX_VALUE ? (int)result : Integer.MAX_VALUE;
+      return clampIndex(indexOfObject(element));
     }
 
     @Override
@@ -428,12 +401,72 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
 
     @Override
     public T[] get(long index) {
+      checkElementIndex(index, longSize());
       return AbstractCombinatoric.this.get(index + fromIndex);
     }
 
     @Override
     public Combinatoric<T> subList(long fromIndex, long toIndex) {
+      checkRange(fromIndex, toIndex, longSize());
       return new SubCombinatoric(this.fromIndex + fromIndex, this.fromIndex + toIndex);
+    }
+
+    @Override
+    public Spliterator<T[]> spliterator() {
+      return Combinatoric.super.spliterator();
+    }
+  }
+
+  /**
+   * Returns the index of an object in this collection, or -1 if the object is not an
+   * element of this collection.  This implementation computes the rank of the candidate
+   * with {@link #longIndexOf(Object[])} and confirms it with {@link #get(long)};
+   * subclasses that can validate candidates directly may override it.
+   *
+   * @param o the object to find.
+   * @return the index of the object, or -1 if it is not in this collection.
+   */
+  @SuppressWarnings("unchecked")
+  protected long locate(Object o) {
+    if(!(o instanceof Object[])) {
+      return -1;
+    }
+    Object[] candidate = (Object[])o;
+    if(candidate.length != k || !componentType.isAssignableFrom(candidate.getClass().getComponentType())) {
+      return -1;
+    }
+    long index;
+    try {
+      index = longIndexOf((T[])candidate);
+    }
+    catch (RuntimeException e) {
+      return -1;
+    }
+    if(index < 0 || index >= size || !Arrays.equals(get(index), candidate)) {
+      return -1;
+    }
+    return index;
+  }
+
+  static int clampIndex(long index) {
+    return index > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int)index;
+  }
+
+  static void checkElementIndex(long index, long size) {
+    if(index < 0 || index >= size) {
+      throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+    }
+  }
+
+  static void checkPositionIndex(long index, long size) {
+    if(index < 0 || index > size) {
+      throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+    }
+  }
+
+  static void checkRange(long fromIndex, long toIndex, long size) {
+    if(fromIndex < 0 || toIndex > size || fromIndex > toIndex) {
+      throw new IndexOutOfBoundsException("fromIndex: " + fromIndex + ", toIndex: " + toIndex + ", Size: " + size);
     }
   }
 

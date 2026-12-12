@@ -17,6 +17,8 @@ package com.xiantrimble.combinatorics;
 
 import java.util.Arrays;
 import java.util.NoSuchElementException;
+import java.util.Spliterator;
+import java.util.Spliterators;
 
 /**
  * A collection class that contains the permutations of a set of elements.  This implementation accounts for duplicate elements in the domain.
@@ -42,6 +44,16 @@ public class Permutations<T>
   @Override
   public CombinatoricIterator<T> iterator() {
     return new PermutationIterator(0);
+  }
+
+  /**
+   * Returns a sequential spliterator over these permutations.  This implementation
+   * cannot start iteration at an arbitrary rank, so the spliterator does not split by
+   * rank range.
+   */
+  @Override
+  public Spliterator<T[]> spliterator() {
+    return Spliterators.spliterator(iterator(), size, CombinatoricSpliterator.CHARACTERISTICS);
   }
 
   /**

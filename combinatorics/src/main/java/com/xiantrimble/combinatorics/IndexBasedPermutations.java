@@ -30,15 +30,6 @@ public class IndexBasedPermutations<T>
 
 
   @Override
-  public T[] get(int index) {
-    return get((long)index);
-  }
-
-  public T[] get(long index) {
-    return iterator(index, index + 1, 0).next();
-  }
-
-  @Override
   public long longIndexOf(T[] element) {
     long index = 0;
 
