@@ -94,8 +94,8 @@ for (Integer[] permutation : permutations) {
 The two-argument factory methods list combinations and permutations in
 lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to choose another order. Every order
-except `REFLECTED`, `MYRVOLD_RUSKEY` and `SWAP` supports any repeated elements in the
-domain and any length, and
+except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP` and `STEINHAUS_JOHNSON_TROTTER` supports any
+repeated elements in the domain and any length, and
 `get(long)` and `longIndexOf` rank and unrank in that order:
 
 ```java
@@ -120,8 +120,8 @@ Combinatoric<Integer> lex =
 | `REVOLVING_DOOR` | `RevolvingDoorCombinations`: each combination differs from the one before it by exchanging one element for another | |
 | `REFLECTED` | | `ReflectedPermutations`: a Gray code for domains without like elements or with unrestricted repetition, see below |
 | `SWAP` | | `SwapPermutations`: a Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
-| `TRANSPOSITION` | | `IndexBasedPermutations`: grouped by combination, and each permutation in a group differs from the one before it by a swap of two positions |
 | `MYRVOLD_RUSKEY` | | `MyrvoldRuskeyPermutations`: linear-time ranking and unranking for domains without like elements, see below |
+| `STEINHAUS_JOHNSON_TROTTER` | | `SteinhausJohnsonTrotterPermutations`: plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
 
 ### Gray Codes
 
@@ -174,6 +174,28 @@ Ko and Ruskey (1992) give a swap Gray code for multiset permutations without
 ranking. Swap order needs `k` to equal the total size of the domain, and other
 lengths throw `UnsupportedOperationException`. `SwapPermutations.supports(k,
 domain)` checks a domain first.
+
+`PermutationOrder.STEINHAUS_JOHNSON_TROTTER` is plain changes (Trotter 1962,
+Johnson 1963; Algorithm P in TAOCP 7.2.1.2). Each permutation differs from the
+one before it by swapping two adjacent positions:
+
+```java
+// [1, 2, 3], [1, 3, 2], [3, 1, 2], [3, 2, 1], [2, 3, 1], [2, 1, 3]
+Combinatoric<Integer> plain = CombinatoricFactory.createPermutations(
+    PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 3, 1, 2, 3);
+```
+
+When `k` is smaller than the domain, permutations are grouped by the set of
+values they use, with the sets in Eades–McKay order (TAOCP 7.2.1.3), and plain
+changes order the values within each group, reversed in every second group.
+Each step then swaps two adjacent positions or, between groups, changes one
+position to a value that no other value of the permutation lies between.
+Adjacent transpositions cannot list the permutations of most domains with like
+elements: each swap changes the parity of the number of inversions, and four
+of the six arrangements of `1, 1, 2, 2` are even, so no list can alternate. Those
+domains
+throw `UnsupportedOperationException`. Use
+`SteinhausJohnsonTrotterPermutations.supports(k, domain)` to check a domain.
 
 ### Gray Code Limits
 
