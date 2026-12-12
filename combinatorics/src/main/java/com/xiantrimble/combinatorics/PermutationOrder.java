@@ -36,5 +36,12 @@ public enum PermutationOrder {
    * {@link LexicographicPermutations}, and the default order of
    * {@link CombinatoricFactory#createPermutations(int, Object...)}.
    */
-  LEXICOGRAPHIC
+  LEXICOGRAPHIC,
+
+  /**
+   * The Gray code order that reflects lexicographic order.  This is the order of
+   * {@link ReflectedPermutations}: a minimal change order when the domain has no like
+   * elements or when every value can repeat {@code k} times.
+   */
+  REFLECTED
 }
