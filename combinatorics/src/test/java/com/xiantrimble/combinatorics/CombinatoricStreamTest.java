@@ -113,6 +113,16 @@ public class CombinatoricStreamTest {
   }
 
   @Test
+  public void defaultPermutationOrderIsLexicographic() {
+    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(3, 1, 1, 2, 3);
+    assertTrue(permutations instanceof LexicographicPermutations);
+    assertEquals(
+        Arrays.asList(Arrays.asList(1, 1, 2), Arrays.asList(1, 1, 3), Arrays.asList(1, 2, 1)),
+        permutations.stream().limit(3).map(Arrays::asList).collect(Collectors.toList()));
+    assertTrue(CombinatoricFactory.createPermutations(2, Domain.of(1, 2)) instanceof LexicographicPermutations);
+  }
+
+  @Test
   public void domainCollector() {
     Domain<Integer> domain = Stream.of(3, 1, 2, 1).collect(Domain.toDomain(Integer.class));
     assertEquals(Domain.of(1, 1, 2, 3), domain);
