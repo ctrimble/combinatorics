@@ -94,8 +94,8 @@ for (Integer[] permutation : permutations) {
 The two-argument factory methods list combinations and permutations in
 lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to choose another order. Every order
-except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP` and `STEINHAUS_JOHNSON_TROTTER` supports any
-repeated elements in the domain and any length, and
+except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP`, `STEINHAUS_JOHNSON_TROTTER` and `COOL_LEX`
+supports any repeated elements in the domain and any length, and
 `get(long)` and `longIndexOf` rank and unrank in that order:
 
 ```java
@@ -122,6 +122,7 @@ Combinatoric<Integer> lex =
 | `SWAP` | | `SwapPermutations`: a Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
 | `MYRVOLD_RUSKEY` | | `MyrvoldRuskeyPermutations`: linear-time ranking and unranking for domains without like elements, see below |
 | `STEINHAUS_JOHNSON_TROTTER` | | `SteinhausJohnsonTrotterPermutations`: plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
+| `COOL_LEX` | `CoolLexCombinations`: each combination rotates a prefix of the one before it, see below | `CoolLexPermutations`: each permutation moves one element of the one before it to the front, see below |
 
 ### Gray Codes
 
@@ -248,6 +249,33 @@ checks a domain first.
 Combinatoric<String> fast =
     CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, 3, "a", "b", "c");
 ```
+
+### Cool-lex
+
+`COOL_LEX` is the prefix shift order of Ruskey and Williams ("The coolest way
+to generate combinations", Discrete Mathematics, 2009) and Williams ("Loopless
+generation of multiset permutations using a constant number of variables by
+prefix shifts", SODA 2009). Each step only changes a prefix of the previous
+element, which makes iteration cheap.
+
+```java
+// [1, 2], [2, 3], [1, 3], [2, 4], [3, 4], [1, 4]
+Combinatoric<Integer> cool =
+    CombinatoricFactory.createCombinations(CombinationOrder.COOL_LEX, 2, 1, 2, 3, 4);
+
+// [2, 1, 1], [1, 2, 1], [1, 1, 2]
+Combinatoric<Integer> shifts =
+    CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, 3, 1, 1, 2);
+```
+
+Cool-lex combinations are defined for domains without like elements and for
+unrestricted repetition, and they rank in `O(k)` steps.
+Cool-lex permutations support any like elements, but only as permutations of
+the whole domain, so `k` must be the size of the domain. Other domains and
+lengths throw `UnsupportedOperationException`; `CoolLexCombinations.supports`
+and `CoolLexPermutations.supports` check them first. Ranking cool-lex
+permutations takes up to `O(n^2 d)` steps for `n` elements with `d` unique
+values, because no faster ranking is published.
 
 ### Repetition
 

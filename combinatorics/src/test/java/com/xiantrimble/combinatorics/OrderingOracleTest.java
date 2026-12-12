@@ -100,6 +100,10 @@ public class OrderingOracleTest {
     add(parameters, "reflected", new ReflectedPermutations<Integer>(4, abc), true, Expected.REFLECTED, true);
     add(parameters, "myrvoldRuskey", new MyrvoldRuskeyPermutations<Integer>(4, abc), true, Expected.MYRVOLD_RUSKEY, true);
     add(parameters, "sjt", new SteinhausJohnsonTrotterPermutations<Integer>(4, abc), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
+    add(parameters, "coolLex", new CoolLexCombinations<Integer>(0, abc), false, Expected.ANY, true);
+    add(parameters, "coolLex", new CoolLexCombinations<Integer>(4, abc), false, Expected.ANY, true);
+    add(parameters, "coolLexPerm", new CoolLexPermutations<Integer>(0, abc), true, Expected.ANY, true);
+    add(parameters, "coolLexPerm", new CoolLexPermutations<Integer>(4, abc), true, Expected.ANY, true);
     return parameters;
   }
 
@@ -119,6 +123,13 @@ public class OrderingOracleTest {
     }
     if(SteinhausJohnsonTrotterPermutations.supports(k, domain)) {
       add(parameters, "sjt", CombinatoricFactory.createPermutations(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, k, domain), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
+    }
+    // CoolLexTest checks the cool-lex orders themselves.
+    if(CoolLexCombinations.supports(k, domain)) {
+      add(parameters, "coolLex", CombinatoricFactory.createCombinations(CombinationOrder.COOL_LEX, k, domain), false, Expected.ANY, true);
+    }
+    if(CoolLexPermutations.supports(k, domain)) {
+      add(parameters, "coolLexPerm", CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, k, domain), true, Expected.ANY, true);
     }
   }
 

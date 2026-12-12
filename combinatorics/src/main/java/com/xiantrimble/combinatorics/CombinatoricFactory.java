@@ -92,6 +92,8 @@ public final class CombinatoricFactory {
         return new ColexicographicCombinations<T>(k, domain);
       case REVOLVING_DOOR:
         return new RevolvingDoorCombinations<T>(k, domain);
+      case COOL_LEX:
+        return new CoolLexCombinations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported combination order " + order);
     }
@@ -134,6 +136,8 @@ public final class CombinatoricFactory {
         return new SteinhausJohnsonTrotterPermutations<T>(k, domain);
       case HEAP:
         return new HeapPermutations<T>(k, domain);
+      case COOL_LEX:
+        return new CoolLexPermutations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported permutation order " + order);
     }

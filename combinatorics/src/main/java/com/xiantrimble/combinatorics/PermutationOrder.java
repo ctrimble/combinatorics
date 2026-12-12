@@ -18,8 +18,8 @@ package com.xiantrimble.combinatorics;
 /**
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
  * except {@link #REFLECTED}, {@link #MYRVOLD_RUSKEY}, {@link #SWAP},
- * {@link #STEINHAUS_JOHNSON_TROTTER} and {@link #HEAP} supports any like elements in the domain
- * and any length.
+ * {@link #STEINHAUS_JOHNSON_TROTTER}, {@link #HEAP} and {@link #COOL_LEX} supports any like
+ * elements in the domain and any length.
  *
  * @author Christian Trimble
  */
@@ -70,5 +70,14 @@ public enum PermutationOrder {
    * permutations differ by a swap or by replacing one value.  Domains with like elements
    * throw {@link UnsupportedOperationException}.
    */
-  HEAP
+  HEAP,
+
+  /**
+   * The prefix shift order of Williams, in which each permutation moves one element to the
+   * front of the one before it.  This is the order of {@link CoolLexPermutations}: it
+   * supports any like elements, but only permutations of the whole domain, so {@code k}
+   * must be the size of the domain.  Other lengths throw
+   * {@link UnsupportedOperationException}.
+   */
+  COOL_LEX
 }
