@@ -90,6 +90,8 @@ public final class CombinatoricFactory {
         return new Combinations<T>(k, domain);
       case COLEXICOGRAPHIC:
         return new ColexicographicCombinations<T>(k, domain);
+      case REVOLVING_DOOR:
+        return new RevolvingDoorCombinations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported combination order " + order);
     }
@@ -124,6 +126,8 @@ public final class CombinatoricFactory {
         return new IndexBasedPermutations<T>(k, domain);
       case LEXICOGRAPHIC:
         return new LexicographicPermutations<T>(k, domain);
+      case REFLECTED:
+        return new ReflectedPermutations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported permutation order " + order);
     }
