@@ -97,7 +97,9 @@ public class OrderingOracleTest {
     add(parameters, "transposition", CombinatoricFactory.createPermutations(PermutationOrder.TRANSPOSITION, k, domain), true, Expected.ANY, false);
     add(parameters, "lexPerm", CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, k, domain), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, k, domain), false, Expected.REVOLVING_DOOR, true);
-    add(parameters, "reflected", CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, k, domain), true, Expected.REFLECTED, true);
+    if(ReflectedPermutations.supports(k, domain)) {
+      add(parameters, "reflected", CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, k, domain), true, Expected.REFLECTED, true);
+    }
   }
 
   private static void add(List<Object[]> parameters, String name, Combinatoric<Integer> combinatoric, boolean permutation, Expected expected, boolean reversible) {

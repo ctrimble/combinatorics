@@ -16,7 +16,9 @@
 package com.xiantrimble.combinatorics;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -211,11 +213,14 @@ public class GrayCodeTest {
   }
 
   @Test
-  public void reflectedMatchesTheRecursiveDefinitionWithRepetition() {
+  public void reflectedMatchesTheRecursiveDefinition() {
     for(int[] m : multiplicities(4, 3)) {
       Domain<Integer> domain = domain(m);
       int total = Arrays.stream(m).sum();
       for(int k = 0; k <= Math.min(total, 6); k++) {
+        if(!ReflectedPermutations.supports(k, domain)) {
+          continue;
+        }
         List<List<Integer>> expected = GrayCodeOracle.reflected(domain, k);
         List<List<Integer>> actual = new ArrayList<List<Integer>>();
         for(Integer[] element : new ReflectedPermutations<Integer>(k, domain)) {
@@ -223,6 +228,24 @@ public class GrayCodeTest {
         }
         assertEquals(Arrays.toString(m) + " k=" + k, expected, actual);
       }
+    }
+  }
+
+  @Test
+  public void reflectedRejectsRestrictedRepetition() {
+    // 2 copies of each value, so a value can repeat more than once but fewer than 3 times.
+    Domain<Integer> domain = Domain.of(1, 1, 2, 2, 3, 3);
+    assertTrue(ReflectedPermutations.supports(2, domain));
+    assertFalse(ReflectedPermutations.supports(3, domain));
+    assertFalse(ReflectedPermutations.supports(2, Domain.of(1, 2, 2)));
+    assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3)));
+    assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3).withMultiplicity(3)));
+    try {
+      CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, 3, domain);
+      fail("expected UnsupportedOperationException");
+    }
+    catch (UnsupportedOperationException expected) {
+      // restricted repetition has no reflected Gray code yet.
     }
   }
 
@@ -259,20 +282,21 @@ public class GrayCodeTest {
   public void largeReflectedRanks() {
     Integer[] values = new Integer[30];
     for(int i = 0; i < values.length; i++) {
-      values[i] = i % 7;
+      values[i] = i;
     }
-    checkLargeRanks(new ReflectedPermutations<Integer>(12, values), 3);
+    checkLargeRanks(new ReflectedPermutations<Integer>(9, values), 3);
     checkLargeRanks(new ReflectedPermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(15)), 4);
   }
 
   @Test
   public void reflectedWithMoreThan64ValuesMatchesTheRecursiveDefinition() {
-    Integer[] values = new Integer[140];
+    Integer[] values = new Integer[70];
     for(int i = 0; i < values.length; i++) {
-      values[i] = i / 2;
+      values[i] = i;
     }
-    Domain<Integer> domain = Domain.of(values);
     for(int k = 1; k <= 3; k++) {
+      // a set, and unrestricted repetition.
+      Domain<Integer> domain = k == 3 ? Domain.of(values).withMultiplicity(3) : Domain.of(values);
       Combinatoric<Integer> permutations = new ReflectedPermutations<Integer>(k, domain);
       List<List<Integer>> expected = GrayCodeOracle.reflected(domain, k);
       List<List<Integer>> forward = new ArrayList<List<Integer>>();
