@@ -55,6 +55,74 @@ public final class CombinatoricFactory {
     return Domain.of(domain).restrictRank(maxElementK);
   }
 
+  /**
+   * Creates the combinations of length {@code k} over the domain, in the specified order.
+   *
+   * @param <T> the element type.
+   * @param order the order of the combinations.
+   * @param k the length of the combinations.
+   * @param domain the elements that make up the combinations.
+   * @return the combinations, in the specified order.
+   */
+  public static <T> Combinatoric<T> createCombinations(CombinationOrder order, int k, Domain<T> domain) {
+    switch (order) {
+      case LEXICOGRAPHIC:
+        return new Combinations<T>(k, domain);
+      case COLEXICOGRAPHIC:
+        return new ColexicographicCombinations<T>(k, domain);
+      default:
+        throw new IllegalArgumentException("Unsupported combination order " + order);
+    }
+  }
+
+  /**
+   * Creates the combinations of length {@code k} over the domain, in the specified order.
+   *
+   * @param <T> the element type.
+   * @param order the order of the combinations.
+   * @param k the length of the combinations.
+   * @param domain the elements that make up the combinations.
+   * @return the combinations, in the specified order.
+   */
+  @SafeVarargs
+  public static <T> Combinatoric<T> createCombinations(CombinationOrder order, int k, T... domain) {
+    return createCombinations(order, k, Domain.of(domain));
+  }
+
+  /**
+   * Creates the permutations of length {@code k} over the domain, in the specified order.
+   *
+   * @param <T> the element type.
+   * @param order the order of the permutations.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the permutations, in the specified order.
+   */
+  public static <T> Combinatoric<T> createPermutations(PermutationOrder order, int k, Domain<T> domain) {
+    switch (order) {
+      case TRANSPOSITION:
+        return new IndexBasedPermutations<T>(k, domain);
+      case LEXICOGRAPHIC:
+        return new LexicographicPermutations<T>(k, domain);
+      default:
+        throw new IllegalArgumentException("Unsupported permutation order " + order);
+    }
+  }
+
+  /**
+   * Creates the permutations of length {@code k} over the domain, in the specified order.
+   *
+   * @param <T> the element type.
+   * @param order the order of the permutations.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the permutations, in the specified order.
+   */
+  @SafeVarargs
+  public static <T> Combinatoric<T> createPermutations(PermutationOrder order, int k, T... domain) {
+    return createPermutations(order, k, Domain.of(domain));
+  }
+
   @SuppressWarnings("unchecked")
   public static <T> CombinatoricGenerator<T> createCombinationsGenerator(int k, T... domain) {
     return new CombinationsGenerator<T>(k, domain);
