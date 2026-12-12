@@ -94,6 +94,10 @@ public final class CombinatoricFactory {
         return new RevolvingDoorCombinations<T>(k, domain);
       case COOL_LEX:
         return new CoolLexCombinations<T>(k, domain);
+      case CHASE:
+        return new ChaseCombinations<T>(k, domain);
+      case EADES_MCKAY:
+        return new EadesMcKayCombinations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported combination order " + order);
     }
