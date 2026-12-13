@@ -1,0 +1,70 @@
+name: CLI native executables
+
+# Builds the comb native executable on each supported platform. Native image
+# can't cross-compile, so each one is built on its own runner. This runs only
+# when the CLI (or the build around it) changes, and on release tags, so
+# library-only changes stay fast; the CI workflow still builds and tests the
+# CLI on the JVM for every change.
+on:
+  push:
+    branches: [develop, master]
+    tags: ['v*']
+    paths:
+      - 'combinatorics-cli/**'
+      - 'pom.xml'
+      - '.github/workflows/cli-native.yml'
+  pull_request:
+    branches-ignore: [gh-pages]
+    paths:
+      - 'combinatorics-cli/**'
+      - 'pom.xml'
+      - '.github/workflows/cli-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            os: ubuntu-latest
+          - platform: macos-x86_64
+            os: macos-15-intel
+          - platform: macos-arm64
+            os: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: maven
+
+      - name: Build the native executable
+        run: |
+          mvn -v
+          mvn -B -ntp -Pnative -pl combinatorics-cli -am package
+
+      - name: Smoke test the native executable
+        run: combinatorics-cli/smoke-test.sh combinatorics-cli/target/comb
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp combinatorics-cli/target/comb dist/comb
+          tar -C dist -czf "comb-${{ matrix.platform }}.tar.gz" comb
+          ls -l combinatorics-cli/target/comb "comb-${{ matrix.platform }}.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comb-${{ matrix.platform }}
+          path: comb-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
