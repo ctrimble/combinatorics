@@ -428,4 +428,199 @@ public class GrayCodeTest {
   public void swapRejectsMoreThanLongMaxValuePermutations() {
     new SwapPermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).withMultiplicity(2));
   }
+
+  /**
+   * The fewest changes, each replacing one element or swapping two positions, that turn
+   * {@code a} into {@code b}, or 3 for more than two.
+   */
+  static int changes(Integer[] a, Integer[] b) {
+    int[] differ = new int[4];
+    int count = 0;
+    for(int i = 0; i < a.length; i++) {
+      if(!a[i].equals(b[i])) {
+        if(count == 4) {
+          return 3;
+        }
+        differ[count++] = i;
+      }
+    }
+    switch (count) {
+      case 0:
+      case 1:
+        return count;
+      case 2:
+        return swaps(a, b, differ[0], differ[1]) ? 1 : 2;
+      case 3:
+        int i = differ[0];
+        int j = differ[1];
+        int l = differ[2];
+        // a swap and a replacement, or a cycle of three, which is two swaps.
+        if(swaps(a, b, i, j) || swaps(a, b, i, l) || swaps(a, b, j, l)) {
+          return 2;
+        }
+        if(a[i].equals(b[j]) && a[j].equals(b[l]) && a[l].equals(b[i]) || a[i].equals(b[l]) && a[l].equals(b[j]) && a[j].equals(b[i])) {
+          return 2;
+        }
+        return 3;
+      default:
+        // two disjoint swaps.
+        int[][] pairings = {{0, 1, 2, 3}, {0, 2, 1, 3}, {0, 3, 1, 2}};
+        for(int[] p : pairings) {
+          if(swaps(a, b, differ[p[0]], differ[p[1]]) && swaps(a, b, differ[p[2]], differ[p[3]])) {
+            return 2;
+          }
+        }
+        return 3;
+    }
+  }
+
+  /** True if swapping positions i and j of a gives b at those positions. */
+  private static boolean swaps(Integer[] a, Integer[] b, int i, int j) {
+    return a[i].equals(b[j]) && a[j].equals(b[i]);
+  }
+
+  @Test
+  public void changesCountsReplacementsAndSwaps() {
+    assertEquals(0, changes(new Integer[]{1, 2, 3}, new Integer[]{1, 2, 3}));
+    assertEquals(1, changes(new Integer[]{1, 2, 3}, new Integer[]{1, 2, 4}));
+    assertEquals(1, changes(new Integer[]{1, 2, 3}, new Integer[]{3, 2, 1}));
+    assertEquals(2, changes(new Integer[]{1, 2, 3}, new Integer[]{1, 4, 4}));
+    assertEquals(2, changes(new Integer[]{1, 2, 3}, new Integer[]{2, 3, 1}));
+    assertEquals(2, changes(new Integer[]{1, 2, 3}, new Integer[]{2, 1, 4}));
+    assertEquals(3, changes(new Integer[]{1, 2, 3}, new Integer[]{4, 4, 4}));
+    assertEquals(2, changes(new Integer[]{1, 2, 3, 4}, new Integer[]{2, 1, 4, 3}));
+    assertEquals(3, changes(new Integer[]{1, 2, 3, 4}, new Integer[]{2, 3, 4, 1}));
+  }
+
+  /**
+   * Every permutation once, ranks that round trip, and at most two changes per step, for
+   * every length of every domain with up to 4 unique values, each repeated up to 3 times,
+   * and at most 9 elements.  The counts of two-change steps pin the order.
+   */
+  @Test
+  public void twoChangeListsEveryPermutationWithAtMostTwoChanges() {
+    int cases = 0;
+    long steps = 0;
+    long twoChangeSteps = 0;
+    for(int[] m : multiplicities(4, 3)) {
+      int total = Arrays.stream(m).sum();
+      if(total > 9) {
+        continue;
+      }
+      Domain<Integer> domain = domain(m);
+      for(int k = 0; k <= total; k++) {
+        String label = Arrays.toString(m) + " k=" + k;
+        Combinatoric<Integer> permutations = new TwoChangePermutations<Integer>(k, domain);
+        List<Integer[]> elements = list(permutations);
+        assertEquals(label, CombMathUtils.p(k, m), permutations.longSize());
+        assertEquals(label, permutations.longSize(), elements.size());
+        java.util.Set<List<Integer>> actual = new java.util.HashSet<List<Integer>>();
+        for(Integer[] element : elements) {
+          actual.add(Arrays.asList(element));
+        }
+        assertEquals(label, new java.util.HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), actual);
+        assertEquals(label, elements.size(), actual.size());
+        for(int i = 0; i < elements.size(); i++) {
+          assertEquals(label, i, permutations.longIndexOf(elements.get(i)));
+          if(i > 0) {
+            int changes = changes(elements.get(i - 1), elements.get(i));
+            assertTrue(label + " at " + i, changes >= 1 && changes <= 2);
+            if(changes == 2) {
+              assertTrue(label + ": two changes at full length", k < total);
+              twoChangeSteps++;
+            }
+            steps++;
+          }
+        }
+        cases++;
+      }
+    }
+    assertEquals(801, cases);
+    assertEquals(403794, steps);
+    assertEquals(543, twoChangeSteps);
+  }
+
+  @Test
+  public void twoChangeIteratesBothWays() {
+    for(int[] m : multiplicities(3, 3)) {
+      int total = Arrays.stream(m).sum();
+      Domain<Integer> domain = domain(m);
+      for(int k = 0; k <= total; k++) {
+        Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, k, domain);
+        List<String> forward = new ArrayList<String>();
+        for(long i = 0; i < permutations.longSize(); i++) {
+          forward.add(Arrays.toString(permutations.get(i)));
+        }
+        List<String> iterated = new ArrayList<String>();
+        for(Integer[] element : permutations) {
+          iterated.add(Arrays.toString(element));
+        }
+        assertEquals(forward, iterated);
+        List<String> backward = new ArrayList<String>();
+        ListIterator<Integer[]> iterator = permutations.listIterator(forward.size());
+        while(iterator.hasPrevious()) {
+          backward.add(0, Arrays.toString(iterator.previous()));
+        }
+        assertEquals(forward, backward);
+      }
+    }
+  }
+
+  private static String digits(Combinatoric<Integer> combinatoric) {
+    StringBuilder result = new StringBuilder();
+    for(Integer[] element : combinatoric) {
+      if(result.length() > 0) {
+        result.append(' ');
+      }
+      for(Integer value : element) {
+        result.append(value);
+      }
+    }
+    return result.toString();
+  }
+
+  @Test
+  public void twoChangeOrderOfSmallDomains() {
+    // 02 -> 20 and 12 -> 21 swap two positions, and the other steps replace one element.
+    assertEquals("01 02 20 10 12 21 22", digits(new TwoChangePermutations<Integer>(2, domain(new int[]{1, 1, 2}))));
+    // the smallest domain with a two-change step: 01 -> 12 replaces both elements.
+    assertEquals("00 10 20 02 01 12 21", digits(new TwoChangePermutations<Integer>(2, domain(new int[]{2, 1, 1}))));
+    assertEquals(
+        "0011 0021 0201 0101 0110 0210 2010 1010 1001 2001 1002 1020 0120 0102 0012 0022 0202 0220 2020 2002 2200 1200 2100 1100 1120 1210 2110 "
+            + "2210 2120 1220 1202 1022 0122 0212 2012 2102 2201 2021 0221 0211 2011 2101 1201 1021 0121 0112 1012 1102 1122 1212 1221 2121 2112 2211",
+        digits(new TwoChangePermutations<Integer>(4, domain(new int[]{2, 2, 2}))));
+  }
+
+  @Test
+  public void twoChangeOrderStartsInDomainOrder() {
+    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, 5, Domain.of(1, 1, 2, 2, 3, 3));
+    assertTrue(permutations instanceof TwoChangePermutations);
+    assertEquals("[1, 1, 2, 2, 3]", Arrays.toString(permutations.get(0L)));
+    assertEquals(CombMathUtils.p(5, 2, 2, 2), permutations.longSize());
+  }
+
+  @Test
+  public void largeTwoChangeRanks() {
+    checkLargeRanks(new TwoChangePermutations<Integer>(20, Domain.of(0, 1, 2, 3, 4).withMultiplicity(5)), 9);
+    checkLargeRanks(new TwoChangePermutations<Integer>(12, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(2)), 10);
+    checkLargeRanks(new TwoChangePermutations<Integer>(15, Domain.of(1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5)), 11);
+    checkLargeRanks(new TwoChangePermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(15)), 12);
+    Integer[] values = new Integer[20];
+    for(int i = 0; i < values.length; i++) {
+      values[i] = i;
+    }
+    checkLargeRanks(new TwoChangePermutations<Integer>(9, values), 13);
+    // one value with many copies.
+    Integer[] skewed = new Integer[5003];
+    Arrays.fill(skewed, 0);
+    skewed[5000] = 1;
+    skewed[5001] = 2;
+    skewed[5002] = 3;
+    checkLargeRanks(new TwoChangePermutations<Integer>(5000, skewed), 14);
+  }
+
+  @Test(expected = ArithmeticException.class)
+  public void twoChangeRejectsMoreThanLongMaxValuePermutations() {
+    new TwoChangePermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).withMultiplicity(2));
+  }
 }

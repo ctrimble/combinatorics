@@ -92,6 +92,7 @@ public class OrderingOracleTest {
     add(parameters, "reflected", new ReflectedPermutations<Integer>(0, abc), true, Expected.REFLECTED, true);
     add(parameters, "myrvoldRuskey", new MyrvoldRuskeyPermutations<Integer>(0, abc), true, Expected.MYRVOLD_RUSKEY, true);
     add(parameters, "sjt", new SteinhausJohnsonTrotterPermutations<Integer>(0, abc), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
+    add(parameters, "twoChange", new TwoChangePermutations<Integer>(0, abc), true, Expected.ANY, true);
     // more elements than the domain holds.
     add(parameters, "lex", new Combinations<Integer>(4, abc), false, Expected.LEXICOGRAPHIC, true);
     add(parameters, "colex", new ColexicographicCombinations<Integer>(4, abc), false, Expected.COLEXICOGRAPHIC, true);
@@ -104,6 +105,7 @@ public class OrderingOracleTest {
     add(parameters, "coolLex", new CoolLexCombinations<Integer>(4, abc), false, Expected.ANY, true);
     add(parameters, "coolLexPerm", new CoolLexPermutations<Integer>(0, abc), true, Expected.ANY, true);
     add(parameters, "coolLexPerm", new CoolLexPermutations<Integer>(4, abc), true, Expected.ANY, true);
+    add(parameters, "twoChange", new TwoChangePermutations<Integer>(4, abc), true, Expected.ANY, true);
     return parameters;
   }
 
@@ -131,6 +133,7 @@ public class OrderingOracleTest {
     if(CoolLexPermutations.supports(k, domain)) {
       add(parameters, "coolLexPerm", CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, k, domain), true, Expected.ANY, true);
     }
+    add(parameters, "twoChange", CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, k, domain), true, Expected.ANY, true);
   }
 
   private static void add(List<Object[]> parameters, String name, Combinatoric<Integer> combinatoric, boolean permutation, Expected expected, boolean reversible) {
