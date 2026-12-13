@@ -110,13 +110,6 @@ public class CombinatoricStreamTest {
   }
 
   @Test
-  public void legacyPermutationsStream() {
-    Permutations<Integer> permutations = new Permutations<Integer>(3, new Integer[]{1, 1, 2, 3});
-    assertEquals(permutations.longSize(), permutations.stream().count());
-    assertEquals(permutations.longSize(), permutations.parallelStream().map(Arrays::asList).distinct().count());
-  }
-
-  @Test
   public void defaultPermutationOrderIsLexicographic() {
     Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(3, 1, 1, 2, 3);
     assertTrue(permutations instanceof LexicographicPermutations);

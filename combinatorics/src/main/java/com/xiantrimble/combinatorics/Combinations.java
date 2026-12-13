@@ -15,21 +15,26 @@
  */
 package com.xiantrimble.combinatorics;
 
-import java.util.Arrays;
-import java.util.NoSuchElementException;
-
 /**
- * A collection class that contains the combinations of a set of elements.  This implementation accounts for duplicate elements in the domain.
+ * A collection class that contains the combinations of a set of elements, in lexicographic
+ * order.  This implementation accounts for duplicate elements in the domain.
  * 
  * @author Christian Trimble
  *
  * @param <T> The type of element being combined.
  */
 public class Combinations<T>
-    extends AbstractCombinatoric<T>
+    extends AbstractIndexedCombinatoric<T>
 {
-  /** The ranking table, built on first use.  See {@link #above()}. */
-  private volatile long[][] above;
+  /** The multiplicity of each unique value. */
+  private final int[] m;
+  /**
+   * {@code above[j][v]} is the number of combinations of length {@code j} that only use
+   * the unique values with indices {@code v} and greater.
+   */
+  private final long[][] above;
+  /** {@code suffixTotal[v]} is the number of domain elements with indices {@code v} and greater. */
+  private final int[] suffixTotal;
 
   /**
    * Creates a new Combinations object over the domain.
@@ -38,7 +43,7 @@ public class Combinations<T>
    * @param domain the elements that make up the combinations.
    */
   public Combinations(int k, T[] domain) {
-    super(k, domain);
+    this(k, Domain.of(domain));
   }
 
   /**
@@ -49,21 +54,24 @@ public class Combinations<T>
    */
   public Combinations(int k, Domain<T> domain) {
     super(k, domain);
-  }
-
-
-  /**
-   * Returns an iterator over this collection.
-   */
-  @Override
-  public CombinatoricIterator<T> iterator() {
-    return new CombinationIterator(0, size, 0);
-  }
-
-
-  @Override
-  protected CombinatoricIterator<T> iterator(long fromIndex, long toIndex, long nextIndex) {
-    return new CombinationIterator(fromIndex, toIndex, nextIndex);
+    this.m = domainMultiplicity;
+    this.above = new long[k + 1][distinct + 1];
+    for(int v = 0; v <= distinct; v++) {
+      above[0][v] = 1;
+    }
+    for(int v = distinct - 1; v >= 0; v--) {
+      for(int j = 1; j <= k; j++) {
+        long count = 0;
+        for(int t = 0; t <= m[v] && t <= j; t++) {
+          count += above[j - t][v + 1];
+        }
+        above[j][v] = count;
+      }
+    }
+    this.suffixTotal = new int[distinct + 1];
+    for(int v = distinct - 1; v >= 0; v--) {
+      suffixTotal[v] = suffixTotal[v + 1] + m[v];
+    }
   }
 
   /**
@@ -78,256 +86,123 @@ public class Combinations<T>
   }
 
   /**
-   * Returns the lexicographic rank of the combination, or -1 if it is not a combination
-   * of this collection.  Combinations must list their elements in domain order.
+   * The number of combinations that put {@code value} at a position, given that the
+   * previous position holds {@code v}, which is already used {@code used} times, and that
+   * {@code remaining} positions follow.
+   */
+  private long block(int value, int v, int used, int remaining) {
+    long count = 0;
+    int cap = m[value] - (value == v ? used : 0) - 1;
+    for(int t = 0; t <= cap && t <= remaining; t++) {
+      count += above[remaining - t][value + 1];
+    }
+    return count;
+  }
+
+  /**
+   * Returns the lexicographic rank of the state, or -1 if it is not a combination of this
+   * collection.  Combinations list their values in domain order.
    */
   @Override
-  public long longIndexOf(T[] element) {
-    if(element == null || element.length != k) {
-      return -1;
-    }
-    long[][] above = above();
-    int distinct = domainValues.length;
-    long index = 0;
-    int v = 0; // the value index of the previous position.
+  protected long rank(int[] state) {
+    long rank = 0;
+    int v = 0; // the value of the previous position.
     int used = 0; // the number of times value v has been used.
     for(int pos = 0; pos < k; pos++) {
-      // find the value of this position, which is at or after the previous value.
-      int value = v;
-      while(value < distinct && !domainValues[value][0].equals(element[pos])) {
-        value++;
-      }
-      if(value == distinct) {
+      int value = state[pos];
+      if(value < v) {
         return -1;
       }
       int remaining = k - pos - 1;
       // count the combinations that place a smaller value at this position.
       for(int smaller = v; smaller < value; smaller++) {
-        int cap = domainMultiplicity[smaller] - (smaller == v ? used : 0) - 1;
-        for(int t = 0; t <= cap && t <= remaining; t++) {
-          index += above[remaining - t][smaller + 1];
-        }
+        rank += block(smaller, v, used, remaining);
       }
       if(value != v) {
         used = 0;
       }
-      if(++used > domainMultiplicity[value]) {
+      if(++used > m[value]) {
         return -1;
       }
       v = value;
     }
-    return index;
+    return rank;
   }
 
-  /**
-   * Returns the table where {@code above[j][v]} is the number of combinations of length
-   * {@code j} that only use the unique values with indices {@code v} and greater.
-   */
-  private long[][] above() {
-    long[][] table = above;
-    if(table == null) {
-      int distinct = domainMultiplicity.length;
-      table = new long[k + 1][distinct + 1];
-      for(int v = 0; v <= distinct; v++) {
-        table[0][v] = 1;
-      }
-      for(int v = distinct - 1; v >= 0; v--) {
-        for(int j = 1; j <= k; j++) {
-          long count = 0;
-          for(int t = 0; t <= domainMultiplicity[v] && t <= j; t++) {
-            count += table[j - t][v + 1];
-          }
-          table[j][v] = count;
-        }
-      }
-      above = table;
-    }
-    return table;
-  }
-
-  /**
-   * Validates candidates by ranking them, without unranking.
-   */
-  @SuppressWarnings("unchecked")
   @Override
-  protected long locate(Object o) {
-    if(!(o instanceof Object[])) {
-      return -1;
-    }
-    return longIndexOf((T[])o);
-  }
-
-  /**
-   * The iterator that produces the individual elements for this Combinations object.
-   * 
-   * @author Christian Trimble
-   *
-   */
-  protected class CombinationIterator
-      extends AbstractCombinatoric<T>.AbstractCombinatoricIterator
-  {
-    protected T[] next;
-    protected T[] previous;
-    protected int[] domainMultiplicity;
-    protected DomainPointer[] indices;
-
-    protected CombinationIterator(long startIndex, long endIndex, long nextIndex) {
-      super(startIndex, endIndex, nextIndex);
-      next = newComponentArray(k);
-      previous = newComponentArray(k);
-      domainMultiplicity = domain.toMultiplicity();
-      indices = new DomainPointer[domainMultiplicity.length];
-      indices[indices.length - 1] = new DomainPointer();
-      int toRight = domain.totalSize();
-      int ni = 0;
-      long currentCombs = 0;
-      for(int i = 0; i < domainMultiplicity.length; i++) {
-        indices[i] = new DomainPointer();
-        indices[i].toRight = toRight -= domainMultiplicity[i];
-        indices[i].index = ni;
-        for(int count = Math.min(domainMultiplicity[i], k - ni); count >= 0; count--) {
-          indices[i].count = count;
-          long combsToRight = CombMathUtils.c(k - ni - count, domainMultiplicity, i + 1, domainMultiplicity.length);
-          if(currentCombs + combsToRight <= startIndex + nextIndex) {
-            currentCombs += combsToRight;
-            continue;
-          }
-          for(int j = 0; j < indices[i].count; j++) {
-            next[ni++] = domainValues[i][j];
-          }
-          break;
-        }
+  protected void unrank(long rank, int[] state) {
+    int v = 0;
+    int used = 0;
+    for(int pos = 0; pos < k; pos++) {
+      int remaining = k - pos - 1;
+      int value = v;
+      if(used >= m[v]) {
+        value++;
       }
-    }
-
-    /**
-     * Returns the next combination of the elements.
-     * 
-     * @throws NoSuchElementException if the end of the elements has been reached.
-     */
-    @Override
-    public T[] next() {
-      if(startIndex + nextIndex >= endIndex) throw new NoSuchElementException(); // we may just want to do this in the next method.
-      
-      // reset the next array if needed.
-      if(startIndex + nextIndex == 0) {
-        for(int i = 0, used = 0; i < indices.length && used < k; used += domainMultiplicity[i++]) {
-          indices[i].index = used;
-          indices[i].count = Math.min(k - used, domainMultiplicity[i]);
-          for(int j = 0; j < indices[i].count; j++) {
-            next[indices[i].index + j] = domainValues[i][j];
-          }
-        }
+      for(long count = block(value, v, used, remaining); rank >= count; count = block(++value, v, used, remaining)) {
+        rank -= count;
       }
-
-      // set both values to the the next value.
-      for(int i = 0; i < next.length; i++) previous[i] = next[i];
-      nextIndex++;
-
-      if(startIndex + nextIndex != endIndex) {
-
-        // DIAGRAM OF INDICIES ARRAY: DOMAIN MULTIPLICITY: (3,3,1,3,2), CURRENT COMBINATION MULTIPLICITY: (3,2,0,1,1)
-        // Position  | 0 | 1 | 2 | 3 | 4
-        // Index     | 0 | 3 | 5 | 5 | 6
-        // Count     | 3 | 2 | 0 | 1 | 1
-        // ToRight   | 9 | 6 | 5 | 2 | 0
-
-        // advance the indices.
-        int cur = domainMultiplicity.length - 1;
-        int remaining = 0;
-
-        // move cur backwards to find the next item to update.
-        for(; cur > 0 && (indices[cur].count == 0 || indices[cur].toRight < remaining + 1); remaining += indices[cur--].count);
-
-        // decrement the items at cur.
-        indices[cur].count--;
-        remaining++;
-
-        // move forward and update indices and next.
-        for(cur++; cur < indices.length; cur++) {
-          indices[cur].count = Math.min(remaining, domainMultiplicity[cur]);
-          indices[cur].index = indices[cur - 1].index + indices[cur - 1].count;
-          remaining -= indices[cur].count;
-          for(int i = 0; i < indices[cur].count; i++) {
-            next[indices[cur].index + i] = domainValues[cur][i];
-          }
-        }
+      if(value != v) {
+        used = 0;
       }
-      // return previous, since we advanced past the next position.
-      return Arrays.copyOf(previous, previous.length);
-    }
-
-    /**
-     * Returns the previous result.
-     * 
-     * @throws NoSuchElementException if there is no previous result to return.
-     */
-    @Override
-    public T[] previous() {
-      if(startIndex + nextIndex <= 0) throw new NoSuchElementException(); // we may just want to do this in the next method.
-      
-      // set both values to the the previous value.
-      for(int i = 0; i < previous.length; i++) next[i] = previous[i];
-      nextIndex--;
-
-      if(startIndex + nextIndex > 0) {
-
-        // DIAGRAM OF INDICIES ARRAY: DOMAIN MULTIPLICITY: (3,3,1,3,2), CURRENT COMBINATION MULTIPLICITY: (3,2,0,1,1)
-        // Position  | 0 | 1 | 2 | 3 | 4
-        // Index     | 0 | 3 | 5 | 5 | 6
-        // Count     | 3 | 2 | 0 | 1 | 1
-        // ToRight   | 9 | 6 | 5 | 2 | 0
-
-        // advance the indices.
-        int cur = domainMultiplicity.length - 1;
-        int remaining = 0;
-
-        // move cur backwards to find an item to increment.
-        for(; cur > 0 && (remaining == 0 || indices[cur].count == domainMultiplicity[cur]); remaining += indices[cur--].count);
-
-        // increment the items at cur.
-        indices[cur].count++;
-        previous[indices[cur].index + indices[cur].count - 1] = domainValues[cur][indices[cur].count - 1];
-        remaining--;
-
-        for(cur++; cur < indices.length; cur++) {
-          indices[cur].count = Math.max(remaining - indices[cur].toRight, 0);
-          indices[cur].index = indices[cur - 1].index + indices[cur - 1].count;
-          remaining -= indices[cur].count;
-          for(int i = 0; i < indices[cur].count; i++) {
-            previous[indices[cur].index + i] = domainValues[cur][i];
-          }
-        }
-      }
-
-      // return next, since we advanced past the previous position.
-      return Arrays.copyOf(next, next.length);
+      used++;
+      v = value;
+      state[pos] = value;
     }
   }
 
   /**
-   * State information for each unique type in the domain.
-   * 
-   * @author Christian Trimble
+   * Fills the state from {@code pos} to the end with the smallest values starting at
+   * {@code value}.
    */
-  private static class DomainPointer
-  {
-    /** The start index for this type in the current result. */
-    public int index = 0;
-    /** The number of elements of this type in the current result. */
-    public int count = 0;
-    /** The number of elements in the domain that are greater than this type. */
-    public int toRight = 0; // the number of items that can occur to the right.  Would be better with the rank array.
-
-    /**
-     * Returns a string representation of this object.
-     * @return a string representation of this object.
-     */
-    public String toString()
-    {
-      return "{Index:" + index + ",Count:" + count + ",ToRight:" + toRight + "}";
+  private void fillSmallest(int[] state, int pos, int value) {
+    while(pos < k) {
+      for(int c = 0; c < m[value] && pos < k; c++) {
+        state[pos++] = value;
+      }
+      value++;
     }
   }
 
+  @Override
+  protected boolean successor(int[] state, int[] scratch) {
+    // the rightmost position whose value can grow, with room for the positions after it.
+    for(int pos = k - 1; pos >= 0; pos--) {
+      int w = state[pos] + 1;
+      if(w < distinct && suffixTotal[w] >= k - pos) {
+        fillSmallest(state, pos, w);
+        return true;
+      }
+    }
+    return false;
+  }
 
+  @Override
+  protected boolean predecessor(int[] state, int[] scratch) {
+    // the rightmost position whose value can shrink by one.
+    for(int pos = k - 1; pos >= 0; pos--) {
+      int w = state[pos] - 1;
+      if(w < 0 || (pos > 0 && state[pos - 1] > w)) {
+        continue;
+      }
+      int run = 0;
+      for(int p = pos - 1; p >= 0 && state[p] == w; p--) {
+        run++;
+      }
+      if(run >= m[w]) {
+        continue;
+      }
+      state[pos] = w;
+      // the largest values after it: the top of the domain, in domain order.
+      int p = k - 1;
+      for(int value = distinct - 1; p > pos; value--) {
+        int available = value == w ? m[w] - run - 1 : m[value];
+        for(int c = 0; c < available && p > pos; c++) {
+          state[p--] = value;
+        }
+      }
+      return true;
+    }
+    return false;
+  }
 }
