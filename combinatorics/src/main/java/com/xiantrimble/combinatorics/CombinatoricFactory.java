@@ -147,21 +147,127 @@ public final class CombinatoricFactory {
     return createPermutations(order, k, Domain.of(domain));
   }
 
-  @SuppressWarnings("unchecked")
+  /**
+   * Creates a generator that reports the combinations of length {@code k} over the domain,
+   * in lexicographic order, as change events.
+   *
+   * @param <T> the element type.
+   * @param k the length of the combinations.
+   * @param domain the elements that make up the combinations.
+   * @return the generator.
+   */
+  @SafeVarargs
   public static <T> CombinatoricGenerator<T> createCombinationsGenerator(int k, T... domain) {
-    return new CombinationsGenerator<T>(k, domain);
+    return createGenerator(createCombinations(k, domain));
   }
 
+  /**
+   * Creates a generator that reports the combinations of length {@code k} over the domain,
+   * in lexicographic order, as change events.
+   *
+   * @param <T> the element type.
+   * @param k the length of the combinations.
+   * @param domain the elements that make up the combinations.
+   * @return the generator.
+   */
   public static <T> CombinatoricGenerator<T> createCombinationsGenerator(int k, Domain<T> domain) {
-    return new CombinationsGenerator<T>(k, domain);
+    return createGenerator(createCombinations(k, domain));
   }
 
-  @SuppressWarnings("unchecked")
+  /**
+   * Creates a generator that reports the combinations of length {@code k} over the domain,
+   * in the specified order, as change events.
+   *
+   * @param <T> the element type.
+   * @param order the order of the combinations.
+   * @param k the length of the combinations.
+   * @param domain the elements that make up the combinations.
+   * @return the generator.
+   */
+  public static <T> CombinatoricGenerator<T> createCombinationsGenerator(CombinationOrder order, int k, Domain<T> domain) {
+    return createGenerator(createCombinations(order, k, domain));
+  }
+
+  /**
+   * Creates a generator that reports the combinations of length {@code k} over the domain,
+   * in the specified order, as change events.
+   *
+   * @param <T> the element type.
+   * @param order the order of the combinations.
+   * @param k the length of the combinations.
+   * @param domain the elements that make up the combinations.
+   * @return the generator.
+   */
+  @SafeVarargs
+  public static <T> CombinatoricGenerator<T> createCombinationsGenerator(CombinationOrder order, int k, T... domain) {
+    return createGenerator(createCombinations(order, k, domain));
+  }
+
+  /**
+   * Creates a generator that reports the permutations of length {@code k} over the domain,
+   * in lexicographic order, as change events.
+   *
+   * @param <T> the element type.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the generator.
+   */
+  @SafeVarargs
   public static <T> CombinatoricGenerator<T> createPermutationsGenerator(int k, T... domain) {
-    return new PermutationsGenerator<T>(k, domain);
+    return createGenerator(createPermutations(k, domain));
   }
 
+  /**
+   * Creates a generator that reports the permutations of length {@code k} over the domain,
+   * in lexicographic order, as change events.
+   *
+   * @param <T> the element type.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the generator.
+   */
   public static <T> CombinatoricGenerator<T> createPermutationsGenerator(int k, Domain<T> domain) {
-    return new PermutationsGenerator<T>(k, domain);
+    return createGenerator(createPermutations(k, domain));
+  }
+
+  /**
+   * Creates a generator that reports the permutations of length {@code k} over the domain,
+   * in the specified order, as change events.
+   *
+   * @param <T> the element type.
+   * @param order the order of the permutations.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the generator.
+   */
+  public static <T> CombinatoricGenerator<T> createPermutationsGenerator(PermutationOrder order, int k, Domain<T> domain) {
+    return createGenerator(createPermutations(order, k, domain));
+  }
+
+  /**
+   * Creates a generator that reports the permutations of length {@code k} over the domain,
+   * in the specified order, as change events.
+   *
+   * @param <T> the element type.
+   * @param order the order of the permutations.
+   * @param k the length of the permutations.
+   * @param domain the elements that make up the permutations.
+   * @return the generator.
+   */
+  @SafeVarargs
+  public static <T> CombinatoricGenerator<T> createPermutationsGenerator(PermutationOrder order, int k, T... domain) {
+    return createGenerator(createPermutations(order, k, domain));
+  }
+
+  /**
+   * Creates a generator that reports the elements of a combinatoric collection, in its
+   * order, as change events.
+   *
+   * @param <T> the element type.
+   * @param combinatoric the combinations or permutations to generate.
+   * @return the generator.
+   */
+  public static <T> CombinatoricGenerator<T> createGenerator(Combinatoric<T> combinatoric) {
+    return new OrderedCombinatoricGenerator<T>(combinatoric);
   }
 }

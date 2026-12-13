@@ -81,12 +81,14 @@ public class OrderingOracleTest {
       addAll(parameters, abc.withMultiplicity(2), k);
     }
     // the empty combination and permutation.
+    add(parameters, "lex", new Combinations<Integer>(0, abc), false, Expected.LEXICOGRAPHIC, true);
     add(parameters, "colex", new ColexicographicCombinations<Integer>(0, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(0, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(0, abc), false, Expected.REVOLVING_DOOR, true);
     add(parameters, "reflected", new ReflectedPermutations<Integer>(0, abc), true, Expected.REFLECTED, true);
     add(parameters, "sjt", new SteinhausJohnsonTrotterPermutations<Integer>(0, abc), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     // more elements than the domain holds.
+    add(parameters, "lex", new Combinations<Integer>(4, abc), false, Expected.LEXICOGRAPHIC, true);
     add(parameters, "colex", new ColexicographicCombinations<Integer>(4, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(4, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(4, abc), false, Expected.REVOLVING_DOOR, true);
@@ -96,7 +98,7 @@ public class OrderingOracleTest {
   }
 
   private static void addAll(List<Object[]> parameters, Domain<Integer> domain, int k) {
-    add(parameters, "lex", CombinatoricFactory.createCombinations(CombinationOrder.LEXICOGRAPHIC, k, domain), false, Expected.LEXICOGRAPHIC, false);
+    add(parameters, "lex", CombinatoricFactory.createCombinations(CombinationOrder.LEXICOGRAPHIC, k, domain), false, Expected.LEXICOGRAPHIC, true);
     add(parameters, "colex", CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, k, domain), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, k, domain), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, k, domain), false, Expected.REVOLVING_DOOR, true);

@@ -224,6 +224,38 @@ import java.util.stream.Stream;
 Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(String.class));
 ```
 
+### Change Events
+
+A `CombinatoricGenerator` reports each element as the change from the element
+before it, instead of returning a new array. It lists elements in the same
+order as the matching collection: lexicographic by default, or any
+`CombinationOrder` or `PermutationOrder`. The handler gets `init` for the first
+element, then either one `swap` or one `replace` for each position that
+changed, and `evaluate` once per element. A permutation Gray code such as
+`STEINHAUS_JOHNSON_TROTTER` reports a single swap per element:
+
+```java
+import com.xiantrimble.combinatorics.AbstractCombinatoricHandler;
+import com.xiantrimble.combinatorics.CombinatoricFactory;
+import com.xiantrimble.combinatorics.CombinatoricGenerator;
+import com.xiantrimble.combinatorics.PermutationOrder;
+import java.util.Arrays;
+
+CombinatoricGenerator<Integer> generator = CombinatoricFactory.createPermutationsGenerator(
+    PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 4, 1, 2, 3, 4);
+generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
+  private Integer[] state;
+  public void init(Integer[] state) { this.state = state; } // updated in place
+  public void swap(Integer newA, int ai, Integer newB, int bi) { }
+  public void replace(Integer newValue, Integer oldValue, int i) { }
+  public void evaluate() { System.out.println(Arrays.toString(state)); }
+});
+generator.range(0, 12).execute(); // the first 12 of the 24 permutations
+```
+
+`CombinatoricFactory.createGenerator(combinatoric)` makes a generator for any
+`Combinatoric`, including a `subList`.
+
 ### Indexing and Sub-ranges
 
 Because `Combinatoric` extends `List`, collections can be indexed and sliced by

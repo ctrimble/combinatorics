@@ -16,10 +16,12 @@
 package com.xiantrimble.combinatorics;
 
 /**
- * Combinatoric generators provide access to the state changes that are happening while generating
- * combinations and permutations.  Although this package does not provide minimal change ordering,
- * it does try to reduce state change to improve performance.  Implementations of this class give
- * you access to that information.
+ * Combinatoric generators report the change from each combination or permutation to the next,
+ * as events sent to a {@link CombinatoricHandler}, instead of returning every element as a new
+ * array.  A generator lists its elements in the order of the {@link CombinationOrder} or
+ * {@link PermutationOrder} it was created with, so a Gray code order reports a single small
+ * change per element.  {@link CombinatoricFactory} creates generators, and
+ * {@link OrderedCombinatoricGenerator} describes the events.
  * 
  * @author Christian Trimble
  *
@@ -39,18 +41,28 @@ public interface CombinatoricGenerator<T> {
   public void setHandler(CombinatoricHandler<T> handler);
 
   /**
-   * Returns the size of the set of combinations or permutations.
+   * Returns the number of combinations or permutations that {@link #execute()} reports, or
+   * {@link Integer#MAX_VALUE} if that number is too large for an int.
    * 
-   * @return the size of the set of combinations or permutations.
+   * @return the number of combinations or permutations that {@link #execute()} reports.
    */
   int size();
 
   /**
-   * Returns the size of the set of combinations or permutations, as a long.
+   * Returns the number of combinations or permutations that {@link #execute()} reports, as a long.
    * 
-   * @return the size of the set of combinations or permutations, as a long.
+   * @return the number of combinations or permutations that {@link #execute()} reports, as a long.
    */
   long longSize();
 
-  CombinationsGenerator<T> range(long fromIndex, long toIndex);
+  /**
+   * Restricts this generator to the elements ranked {@code fromIndex}, inclusive, to
+   * {@code toIndex}, exclusive, and returns it.
+   *
+   * @param fromIndex the rank of the first element to generate.
+   * @param toIndex one past the rank of the last element to generate.
+   * @return this generator.
+   * @throws IndexOutOfBoundsException if the range is out of bounds.
+   */
+  CombinatoricGenerator<T> range(long fromIndex, long toIndex);
 }
