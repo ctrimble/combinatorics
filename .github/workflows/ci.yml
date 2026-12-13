@@ -24,3 +24,6 @@ jobs:
 
       - name: Build
         run: mvn -B -ntp clean install -Pci
+
+      - name: Smoke test the CLI jar
+        run: combinatorics-cli/smoke-test.sh java -jar combinatorics-cli/target/comb.jar
