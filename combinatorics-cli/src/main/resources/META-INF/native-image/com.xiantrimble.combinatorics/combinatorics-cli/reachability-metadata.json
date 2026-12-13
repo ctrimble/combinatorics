@@ -1,0 +1,15 @@
+{
+  "reflection": [
+    {
+      "type": "java.lang.Integer[]"
+    },
+    {
+      "type": "java.lang.Integer[][]"
+    }
+  ],
+  "resources": [
+    {
+      "glob": "comb-version.properties"
+    }
+  ]
+}
