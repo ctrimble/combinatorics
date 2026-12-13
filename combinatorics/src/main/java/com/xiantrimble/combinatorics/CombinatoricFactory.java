@@ -142,6 +142,8 @@ public final class CombinatoricFactory {
         return new HeapPermutations<T>(k, domain);
       case COOL_LEX:
         return new CoolLexPermutations<T>(k, domain);
+      case TWO_CHANGE:
+        return new TwoChangePermutations<T>(k, domain);
       default:
         throw new IllegalArgumentException("Unsupported permutation order " + order);
     }

@@ -19,7 +19,8 @@ package com.xiantrimble.combinatorics;
  * The orders in which {@link CombinatoricFactory} can list permutations.  Every order
  * except {@link #REFLECTED}, {@link #MYRVOLD_RUSKEY}, {@link #SWAP},
  * {@link #STEINHAUS_JOHNSON_TROTTER}, {@link #HEAP} and {@link #COOL_LEX} supports any like
- * elements in the domain and any length.
+ * elements in the domain and any length.  {@link #TWO_CHANGE} is the near Gray code for the
+ * domains and lengths that {@link #REFLECTED} and {@link #SWAP} reject.
  *
  * @author Christian Trimble
  */
@@ -79,5 +80,15 @@ public enum PermutationOrder {
    * must be the size of the domain.  Other lengths throw
    * {@link UnsupportedOperationException}.
    */
-  COOL_LEX
+  COOL_LEX,
+
+  /**
+   * A near Gray code order for any domain and any length, including shorter permutations
+   * with restricted repetition.  This is the order of {@link TwoChangePermutations}: most
+   * permutations differ from the one before them by one change, replacing one element or
+   * swapping two, and no step makes more than two changes in any domain we checked.  Prefer
+   * {@link #REFLECTED} or {@link #SWAP} where they apply, since every one of their steps is
+   * one change.
+   */
+  TWO_CHANGE
 }

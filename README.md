@@ -122,6 +122,7 @@ Combinatoric<Integer> lex =
 | `EADES_MCKAY` | `EadesMcKayCombinations`: each step exchanges one element for another with no element between them, for domains without like elements or with unrestricted repetition, see below | |
 | `REFLECTED` | | `ReflectedPermutations`: a Gray code for domains without like elements or with unrestricted repetition, see below |
 | `SWAP` | | `SwapPermutations`: a Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
+| `TWO_CHANGE` | | `TwoChangePermutations`: a near Gray code for any domain and any length, where each step makes one change and a few steps make two, see below |
 | `MYRVOLD_RUSKEY` | | `MyrvoldRuskeyPermutations`: linear-time ranking and unranking for domains without like elements, see below |
 | `STEINHAUS_JOHNSON_TROTTER` | | `SteinhausJohnsonTrotterPermutations`: plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
 | `COOL_LEX` | `CoolLexCombinations`: each combination rotates a prefix of the one before it, see below | `CoolLexPermutations`: each permutation moves one element of the one before it to the front, see below |
@@ -226,6 +227,45 @@ domains
 throw `UnsupportedOperationException`. Use
 `SteinhausJohnsonTrotterPermutations.supports(k, domain)` to check a domain.
 
+`PermutationOrder.TWO_CHANGE` covers the domains and lengths that `REFLECTED`
+and `SWAP` reject, including shorter permutations with restricted repetition.
+A change replaces the element of one position or swaps two positions. Most
+permutations differ from the one before them by one change, a few differ by two,
+and none by more:
+
+```java
+// [1, 1], [2, 1], [3, 1], [1, 3], [1, 2], [2, 3], [3, 2]
+// [1, 2] -> [2, 3] replaces both elements, the only two-change step.
+Combinatoric<Integer> twoChange =
+    CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, 2, 1, 1, 2, 3);
+```
+
+The order peels off the first value and groups permutations by how many copies
+of it they use, most first. Each group is a grid: the rows are the permutations
+of the other elements in the same order, one value at a time, and the columns
+are the positions of the first value as Eades-McKay bit strings. Moving to a
+neighbouring column swaps a copy of the first value with another element, and
+each group is walked by a fixed path of up to three boustrophedon pieces, so
+that one group ends next to where the next one starts. Because the path is a
+fixed pattern, ranking and unranking take `O(k * d)` steps for `d` unique values,
+and each iterator step takes `O(k)` steps.
+
+What the order guarantees comes from exhaustive checks, not a proof. Over every
+length of every domain with up to 6 unique values, each repeated up to 4 times,
+and at most 11 elements (11,116 cases and 515 million steps), every permutation
+appears once, no step makes more than two changes, and 0.012% of steps make two.
+Over the smaller domains of the Gray Code Limits below, 0.2% of the steps of
+shorter permutations make two changes, and the worst domains are the
+2-permutations of `{1, 1, 2, 3}` or `{1, 1, 1, 2, 3}`, with one step in six.
+Permutations of every element never needed two changes in our checks. Even
+domains without like elements can get a two-change step, for example `[2, 1,
+3]` to `[2, 3, 4]` in the 3-permutations of `{1, 2, 3, 4}`, so prefer
+`REFLECTED` or `SWAP` where they apply. On the 10-permutations of `{1, 1, 2, 2,
+..., 6, 6}` (4,082,400 permutations), iterating takes about 65 ns per
+permutation against 45 ns for lexicographic order, and on the 12-permutations
+of each of `{1, ..., 10}` twice (1.9 * 10^11 permutations), a rank and an unrank
+take about 1.5 µs against 42 µs.
+
 ### Gray Code Limits
 
 These are the smallest domains, by size and then by `k`, where a kind of Gray
@@ -254,10 +294,10 @@ elements and 4 unique values, each repeated at most 3 times.
   like `SWAP`, one value at a time, gives one for the 4-permutations of
   `{1, 1, 2, 2, 3, 3}` (54 permutations), even though a search finds a Gray
   code for them. A rankable order where a few steps make two changes does
-  exist: in our tests, about 0.2% of its steps make two changes, and the
-  smallest domain where it uses one is the 2-permutations of `{1, 2, 3, 3}`. No
-  domain we tested, up to 10 elements, needed more than two changes. It is not
-  in the library yet.
+  exist, and is `TWO_CHANGE`: in our tests, about 0.2% of its steps make two
+  changes, and the smallest domain where it uses one is the 2-permutations of
+  `{1, 1, 2, 3}`, where `[1, 2]` is followed by `[2, 3]`. No domain we tested,
+  up to 11 elements, needed more than two changes.
 
 ### Linear-Time Ranking
 
