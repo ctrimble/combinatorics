@@ -333,6 +333,10 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected void unrank(long rank, int[] state) {
+    if(distinct == 0) {
+      // the empty domain has one permutation, the empty one.
+      return;
+    }
     long[] ranks = new long[distinct];
     for(int level = distinct - 1; level >= 1; level--) {
       long size = levelSize[level];
