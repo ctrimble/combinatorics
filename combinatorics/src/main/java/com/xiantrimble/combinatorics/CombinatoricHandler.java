@@ -18,12 +18,16 @@ package com.xiantrimble.combinatorics;
 /**
  * An event handler for building a combination or permutation based on changes from the last combination or permutation.
  * 
+ * <p>
  * Events are fired in this order:
+ * <pre>
  * start()
- * init()
- * evaluate()
- * (( init() | swap() | replace() ) evaluate() ) *
+ * ( init() evaluate() ( ( swap() | replace()+ ) evaluate() )* )?
  * end()
+ * </pre>
+ * The {@code init()} and its {@code evaluate()} are skipped when there are no elements to
+ * report.  Between two {@code evaluate()} calls, a generator reports either one swap or one
+ * replace for each position whose value changed.
  * 
  * @author Christian Trimble
  *
