@@ -1,0 +1,75 @@
+---
+title: Java Combinatorics
+description: Combinations and permutations for Java, with fast iteration, ranking and unranking, streams, and a dozen orders including Gray codes.
+template: splash
+hero:
+  tagline: Combinations and permutations for Java. Iterate them fast, jump to any one by rank, stream them in parallel, and list them in the order your algorithm needs.
+  actions:
+    - text: Get started
+      link: /combinatorics/getting-started/
+      icon: right-arrow
+    - text: Browse the orders
+      link: /combinatorics/orders/
+      icon: list-format
+      variant: minimal
+    - text: View on GitHub
+      link: https://github.com/ctrimble/combinatorics
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import OrderExample from '../../components/OrderExample.astro';
+
+```java
+import com.xiantrimble.combinatorics.*;
+
+Combinatoric<String> pairs = Domain.of("a", "b", "c", "d").choose(2).order(CombinationOrder.CHASE);
+
+for (String[] pair : pairs) {
+  System.out.println(String.join(" ", pair));
+}
+
+pairs.longSize();        // 6
+pairs.get(3L);           // the combination with rank 3, without iterating
+pairs.parallelStream();  // splits by rank range
+```
+
+<div class="stat-row">
+  <div><strong>15</strong><span>orders: 6 for combinations and 9 for permutations</span></div>
+  <div><strong>8</strong><span>of them are minimal change orders, such as Gray codes</span></div>
+  <div><strong>2<sup>63</sup></strong><span>results per list, indexed by <code>long</code> ranks</span></div>
+  <div><strong>0</strong><span>runtime dependencies</span></div>
+</div>
+
+<CardGrid>
+  <Card title="Repeated elements, handled" icon="seti:pipeline">
+    Domains like `{1, 1, 2, 2, 3}` are multisets, so no result is listed twice. Limit how often each value repeats,
+    or let every value repeat freely.
+  </Card>
+  <Card title="Rank and unrank" icon="random">
+    Every collection is a bijection with the natural numbers. `get(long)` unranks, `longIndexOf` ranks, and
+    `subList(long, long)` slices a range, in whatever order you chose.
+  </Card>
+  <Card title="Gray codes" icon="puzzle">
+    Revolving door, Chase, Eades–McKay, Steinhaus–Johnson–Trotter, Heap, swap and more: each step makes the smallest
+    change, so you can update state incrementally.
+  </Card>
+  <Card title="Streams" icon="rocket">
+    Spliterators are sized and split by rank range, so `parallelStream()` starts each split at its rank without
+    buffering, and `count()` never iterates.
+  </Card>
+</CardGrid>
+
+## See an order at work
+
+The 3-combinations of five values in the revolving door order. Each step swaps one value out for another.
+
+<OrderExample order="combination.REVOLVING_DOOR" example="set" />
+
+<CardGrid>
+  <LinkCard title="Getting started" description="Add the dependency and list your first combinations." href="/combinatorics/getting-started/" />
+  <LinkCard title="The comb command" description="Print combinations and permutations from the shell." href="/combinatorics/cli/" />
+  <LinkCard title="Choosing an order" description="Which order fits your domain, and what each one costs." href="/combinatorics/orders/" />
+  <LinkCard title="Javadoc" description="The full API reference." href="/combinatorics/apidocs/" />
+</CardGrid>

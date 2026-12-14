@@ -1,0 +1,44 @@
+---
+title: "Steinhaus–Johnson–Trotter"
+description: "Plain changes: each permutation swaps two neighbouring positions of the one before it."
+sidebar:
+  order: 5
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.STEINHAUS_JOHNSON_TROTTER` is plain changes, the order bell ringers have used for centuries. Each permutation differs from the one before it by swapping two neighbouring positions.
+
+- **Each step:** swaps two neighbouring positions
+- **Domains:** no repeated values; any length
+- **Cost:** ranking and unranking take `O(k² + k log n)`; each step takes `O(k)` amortised
+
+## What it supports
+
+Plain changes need values that do not repeat. Neighbouring swaps cannot list the permutations of most domains with repeated values: each swap changes the parity of the number of inversions, and four of the six arrangements of `1, 1, 2, 2` are even, so no list can alternate. Those domains are rejected, unless `k` is at most one, where no value can repeat.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.STEINHAUS_JOHNSON_TROTTER" />
+
+## Examples
+
+The permutations of four values. Each step swaps two neighbours.
+
+<OrderExample order="permutation.STEINHAUS_JOHNSON_TROTTER" example="set" />
+
+Shorter permutations of four values.
+
+<OrderExample order="permutation.STEINHAUS_JOHNSON_TROTTER" example="set-short" />
+
+## How it works
+
+This is Algorithm P in TAOCP 7.2.1.2. When `k` is smaller than the domain, permutations are grouped by the set of values they use, with the sets in Eades–McKay order, and plain changes order the values within each group, reversed in every second group. Between groups, a step changes one position to a value that no other value of the permutation lies between.
+
+## Further reading
+
+- Wikipedia: [Steinhaus–Johnson–Trotter algorithm](https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm) covers the algorithm, its history in bell ringing, and how it relates to Heap's algorithm.
+- H. F. Trotter, "Algorithm 115: Perm", *Communications of the ACM* 5 (1962), 434–435.
+- Selmer M. Johnson, "Generation of permutations by adjacent transposition", *Mathematics of Computation* 17 (1963), 282–285.
+- Donald E. Knuth, *The Art of Computer Programming*, Volume 4A, section 7.2.1.2, Algorithm P.

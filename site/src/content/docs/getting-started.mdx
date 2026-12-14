@@ -1,0 +1,109 @@
+---
+title: Getting started
+description: Add Java Combinatorics to a build and list your first combinations and permutations.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Java Combinatorics needs **Java 17 or later** and has no runtime dependencies.
+
+## Add the dependency
+
+<Aside type="note">
+  The current version is `0.3.0-SNAPSHOT`. Until a release is published, build it from source with `mvn install` and
+  depend on the snapshot from your local Maven repository.
+</Aside>
+
+<Tabs syncKey="build">
+  <TabItem label="Maven">
+    ```xml
+    <dependency>
+      <groupId>com.xiantrimble.combinatorics</groupId>
+      <artifactId>combinatorics</artifactId>
+      <version>0.3.0-SNAPSHOT</version>
+    </dependency>
+    ```
+  </TabItem>
+  <TabItem label="Gradle">
+    ```kotlin
+    repositories {
+      mavenLocal()
+      mavenCentral()
+    }
+
+    dependencies {
+      implementation("com.xiantrimble.combinatorics:combinatorics:0.3.0-SNAPSHOT")
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+## Build from source
+
+<Steps>
+
+1. Clone the repository. Building it needs Maven 3.9.12 or later.
+
+   ```sh
+   git clone https://github.com/ctrimble/combinatorics.git
+   cd combinatorics
+   ```
+
+2. Build and install the library and the `comb` command line tool into your local Maven repository.
+
+   ```sh
+   mvn clean install
+   ```
+
+</Steps>
+
+## Your first combinations
+
+Everything starts from a `Domain`, the values to choose from. `choose(k)` lists the combinations of `k` values, and
+each one is a `T[]`:
+
+```java
+import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Domain;
+import java.util.Arrays;
+
+Combinatoric<Integer> combinations = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4).choose(6);
+
+System.out.println(combinations.longSize()); // 20
+
+for (Integer[] combination : combinations) {
+  System.out.println(Arrays.toString(combination));
+}
+```
+
+The domain has repeated values, and each combination is listed once: `[1, 1, 1, 1, 2, 2]` appears a single time, not
+once for every way of picking those copies.
+
+## Your first permutations
+
+`arrange(k)` lists the permutations of length `k` the same way:
+
+```java
+Combinatoric<Integer> permutations = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4).arrange(6);
+
+System.out.println(permutations.longSize()); // 1490
+```
+
+## Pick an order
+
+Without an `order()` call, results come in lexicographic order. Pass a `CombinationOrder` or a `PermutationOrder` to
+list them another way:
+
+```java
+import com.xiantrimble.combinatorics.PermutationOrder;
+
+// [1, 2, 3], [1, 3, 2], [3, 1, 2], [3, 2, 1], [2, 3, 1], [2, 1, 3]
+Combinatoric<Integer> plainChanges =
+    Domain.of(1, 2, 3).arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
+```
+
+## Where to next
+
+- [The fluent API](/combinatorics/guides/fluent-api/) covers domains, lengths, repetition and order checks.
+- [Choosing an order](/combinatorics/orders/) compares every order and what it needs from a domain.
+- [The `comb` command](/combinatorics/cli/) prints combinations and permutations from the shell.

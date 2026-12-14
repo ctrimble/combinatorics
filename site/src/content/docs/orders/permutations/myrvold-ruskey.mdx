@@ -1,0 +1,42 @@
+---
+title: "Myrvold–Ruskey"
+description: "The Myrvold–Ruskey order: ranking and unranking in linear time, with no counting tables."
+sidebar:
+  order: 8
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.MYRVOLD_RUSKEY` is the order of Myrvold and Ruskey. A rank is read as mixed radix digits, and unranking swaps each digit into place, so `get(long)` and `longIndexOf` take time linear in the number of values, with no counting tables. On 20 distinct values that is about 130 ns per call, where lexicographic order takes about 60 µs.
+
+- **Each step:** no change limit; this order is for fast ranking, not small steps
+- **Domains:** no repeated values; any length
+- **Cost:** ranking and unranking take `O(n)`, about 130 ns on 20 values
+
+## What it supports
+
+Myrvold–Ruskey order needs values that do not repeat, so domains with repeated values are rejected, unless `k` is at most one. Shorter permutations are supported: the same steps stop after `k` swaps.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.MYRVOLD_RUSKEY" />
+
+## Examples
+
+The permutations of four values. The order is neither lexicographic nor a Gray code.
+
+<OrderExample order="permutation.MYRVOLD_RUSKEY" example="set" />
+
+Shorter permutations of four values.
+
+<OrderExample order="permutation.MYRVOLD_RUSKEY" example="set-short" />
+
+## How it works
+
+Pick this order when your algorithm jumps to permutations by rank, for example to sample at random or to split work across machines, rather than walking the list.
+
+## Further reading
+
+- Wikipedia has no article on this order.
+- Wendy Myrvold and Frank Ruskey, "Ranking and unranking permutations in linear time", *Information Processing Letters* 79 (2001), 281–284.

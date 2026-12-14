@@ -1,0 +1,53 @@
+---
+/**
+ * Tries an order on the same set of domains as every other order of its kind,
+ * from src/data/orders.json, and shows which it accepts and the message
+ * order() gives for the ones it rejects.
+ */
+import { casesOf } from './orders';
+
+interface Props {
+  order: string;
+}
+
+const { order } = Astro.props;
+const cases = casesOf(order);
+---
+
+<div class="order-support not-content">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Setup</th>
+        <th scope="col">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        cases.map((c) => (
+          <tr class:list={{ 'order-support--no': !!c.error }}>
+            <td>
+              <span class="order-support__label">{c.label}</span>
+              <code>{c.code.replace(/\.order\(.*\)$/, '')}</code>
+            </td>
+            <td>
+              {c.error ? (
+                <>
+                  <span class="order-support__badge order-support__badge--no">Rejected</span>
+                  <span class="order-support__message">{c.error}</span>
+                </>
+              ) : (
+                <>
+                  <span class="order-support__badge order-support__badge--yes">Supported</span>
+                  <span class="order-support__message">
+                    {c.size} results
+                  </span>
+                </>
+              )}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

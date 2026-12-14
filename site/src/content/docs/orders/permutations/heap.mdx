@@ -1,0 +1,43 @@
+---
+title: "Heap's algorithm"
+description: "The order of Heap's algorithm: each permutation swaps two positions of the one before it."
+sidebar:
+  order: 6
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.HEAP` is the order of Heap's algorithm, in the form of Sedgewick's survey. Each permutation differs from the one before it by swapping two positions, and the first permutation lists the domain in order.
+
+- **Each step:** swaps two positions; shorter permutations swap or replace one value
+- **Domains:** no repeated values; any length
+- **Cost:** ranking and unranking take `O(n · k)` for `n` values
+
+## What it supports
+
+Heap's order needs values that do not repeat, so domains with repeated values are rejected, unless `k` is at most one. Shorter permutations are supported: they differ by a swap or by replacing one value.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.HEAP" />
+
+## Examples
+
+The permutations of four values.
+
+<OrderExample order="permutation.HEAP" example="set" />
+
+Shorter permutations of four values.
+
+<OrderExample order="permutation.HEAP" example="set-short" />
+
+## How it works
+
+Heap's algorithm lists the arrangements of the first `m` positions by listing the arrangements of the first `m − 1` positions `m` times, swapping position `m − 1` with another position between those blocks: with position `j` after block `j` when `m` is even, and with position 0 when `m` is odd. The rank of a permutation is the number of blocks completed at each level of the recursion, read in the factorial base. For `k < n`, the `k`-permutations are the last `k` positions at every `(n − k)!`-th arrangement.
+
+## Further reading
+
+- Wikipedia: [Heap's algorithm](https://en.wikipedia.org/wiki/Heap%27s_algorithm) covers the algorithm and its proof.
+- B. R. Heap, "Permutations by interchanges", *The Computer Journal* 6 (1963), 293–294.
+- Robert Sedgewick, "Permutation generation methods", *ACM Computing Surveys* 9 (1977), 137–164.

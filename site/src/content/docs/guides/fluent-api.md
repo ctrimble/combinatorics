@@ -1,0 +1,99 @@
+---
+title: The fluent API
+description: Build a list of combinations or permutations from a Domain, a length, repetition and an order.
+---
+
+Every list starts from a `Domain` and reads left to right:
+
+```java
+Domain.of(values)          // the values to choose from
+    .choose(k)             // or .arrange(k) for permutations
+    .withRepetition()      // optional: let every value repeat up to k times
+    .order(order);         // optional: the order to list them in
+```
+
+The result is a `Combinatoric<T>`, which extends `java.util.List<T[]>`.
+
+## Domains
+
+`Domain.of(...)` takes the values as they are. Like values are grouped, so `Domain.of(1, 1, 2)` is the multiset
+`{1, 1, 2}`: the value 1 can appear twice in a result and 2 once.
+
+A domain keeps its values in the order they first appear, and that is the order that lexicographic order and the other
+orders go by. `Domain.of(2, 2, 1)` treats 2 as the lowest value. To use natural order instead, call `sorted()`, or
+`sorted(comparator)` for any other order:
+
+```java
+Domain.of(2, 2, 1).choose(2);            // [2, 2], [2, 1]
+Domain.of(2, 2, 1).sorted().choose(2);   // [1, 2], [2, 2]
+```
+
+A domain can also be collected from a stream:
+
+```java
+import java.util.stream.Stream;
+
+Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(String.class));
+```
+
+## Combinations and permutations
+
+| Call | Lists | Each result |
+|------|-------|-------------|
+| `choose(k)` | the combinations of `k` values, as a `Selection` | a `T[]` of length `k` in domain order |
+| `arrange(k)` | the permutations of length `k`, as an `Arrangement` | a `T[]` of length `k` |
+| `arrangeAll()` | the permutations of every element | a `T[]` with every element |
+
+`Selection` and `Arrangement` are already lists in lexicographic order, so you can iterate them directly.
+
+## Repetition
+
+The number of copies of a value in the domain limits how often it can appear in a result. `withRepetition()` lifts
+that limit so every value can repeat up to `k` times, and `Domain.withMultiplicity(m)` sets the limit to `m` for every
+value. See [Repetition](/combinatorics/guides/repetition/).
+
+## Orders
+
+`order()` takes a `CombinationOrder` for a `Selection` or a `PermutationOrder` for an `Arrangement`:
+
+```java
+import com.xiantrimble.combinatorics.CombinationOrder;
+
+Combinatoric<String> pairs = Domain.of("a", "b", "c", "d").choose(2).order(CombinationOrder.CHASE);
+```
+
+Not every order works for every domain and length. Some need values that do not repeat, and some only list
+permutations of the whole domain. `order()` checks this, and throws `IllegalArgumentException` if the order does not
+fit. The message says why, and names the orders that do:
+
+```java
+Domain.of(1, 1, 2, 2).arrange(3).order(PermutationOrder.SWAP);
+// IllegalArgumentException: SWAP needs every element of the domain, so k must be 4, but k is 3.
+// These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE.
+```
+
+Ask before you pick with `supportedOrders()`:
+
+```java
+Domain.of(1, 1, 2, 2).arrange(3).supportedOrders(); // [LEXICOGRAPHIC, TWO_CHANGE]
+```
+
+`order()` also throws `ArithmeticException` when there are more than `Long.MAX_VALUE` results, because a
+`Combinatoric` is indexed by a `long`.
+
+## Counting
+
+`exactSize()` on a `Selection` or `Arrangement` counts the results as a `BigInteger` without listing them, so it works
+past `Long.MAX_VALUE`. `longSize()` gives the same count as a `long`.
+
+```java
+import java.math.BigInteger;
+
+Domain<Integer> domain = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4);
+
+BigInteger combinationCount = domain.choose(6).exactSize();  // 20
+BigInteger permutationCount = domain.arrange(6).exactSize(); // 1490
+```
+
+`CombMathUtils.c(k, multiplicity)` and `CombMathUtils.p(k, multiplicity)` count from a domain's `toMultiplicity()` as a
+`long`, and overflow silently past `Long.MAX_VALUE`.

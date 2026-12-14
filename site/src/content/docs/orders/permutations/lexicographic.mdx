@@ -1,0 +1,41 @@
+---
+title: "Lexicographic"
+description: "Permutations ordered by their first value, then their second, and so on. The default order, for any domain and length."
+sidebar:
+  order: 1
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.LEXICOGRAPHIC` lists permutations by their first value, then their second, and so on, where values compare in domain order. It is the order you get when you do not call `order()`.
+
+- **Each step:** no change limit: the next permutation in dictionary order
+- **Domains:** any domain and any length
+- **Default:** yes: an `Arrangement` without `order()` is in this order
+
+## What it supports
+
+Lexicographic order supports every domain and every length. With repeated values, permutations that only differ by exchanging like values are listed once.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.LEXICOGRAPHIC" />
+
+## Examples
+
+The permutations of four values.
+
+<OrderExample order="permutation.LEXICOGRAPHIC" example="set" />
+
+With repeated values, each distinct permutation appears once.
+
+<OrderExample order="permutation.LEXICOGRAPHIC" example="multiset" />
+
+## How it works
+
+Values compare in the order they first appear in the domain. Call `sorted()` on the domain first to compare them naturally.
+
+## Further reading
+
+- Wikipedia: [Permutation](https://en.wikipedia.org/wiki/Permutation) describes generating permutations in lexicographic order, including for multisets.

@@ -3,6 +3,9 @@
 A Java library for generating and iterating over combinations and permutations
 of a domain, with a focus on fast iteration.
 
+Documentation, with a page for every order, is at
+<https://ctrimble.github.io/combinatorics/>.
+
 - **Combinations** and **permutations** are exposed as `Combinatoric`
   collections that extend `java.util.List`, so they can be iterated, indexed,
   and sub-listed (including sub-ranges that exceed `int` range via `long`

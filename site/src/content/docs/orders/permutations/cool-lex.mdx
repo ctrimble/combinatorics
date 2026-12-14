@@ -1,0 +1,42 @@
+---
+title: "Cool-lex"
+description: "The prefix shift order of Williams: each step moves one element to the front. For any multiset, whole domain only."
+sidebar:
+  order: 7
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.COOL_LEX` is the prefix shift order of Williams. The first permutation lists the values in reverse domain order, and each permutation after it moves one element to the front, so only a prefix changes.
+
+- **Each step:** moves one element to the front
+- **Domains:** any repeated values; permutations of the whole domain only
+- **Cost:** each step takes time proportional to the shifted prefix; ranking takes up to `O(n² · d)`
+
+## What it supports
+
+Cool-lex permutations support any repeated values, but only permutations of the whole domain, so `k` must equal the size of the domain. Shorter permutations are rejected.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.COOL_LEX" />
+
+## Examples
+
+The permutations of `{1, 1, 2, 2, 3}`.
+
+<OrderExample order="permutation.COOL_LEX" example="multiset" />
+
+The permutations of four distinct values.
+
+<OrderExample order="permutation.COOL_LEX" example="set" />
+
+## How it works
+
+Moving one element to the front can change many positions at once, so cool-lex is not a Gray code in the sense of positions changed; it is cheap because each step is a single shift. Williams does not give a ranking, so the library derives one from the successor rule. Ranking and unranking take up to `O(n² · d)` steps for `n` elements with `d` unique values. For a domain with two unique values, this is the cool-lex order of combinations written as bit strings.
+
+## Further reading
+
+- Wikipedia has no article on this order.
+- Aaron Williams, "Loopless generation of multiset permutations using a constant number of variables by prefix shifts", *Proceedings of SODA 2009*, 987–996.

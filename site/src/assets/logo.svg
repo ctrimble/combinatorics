@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Java Combinatorics">
+  <g fill="none" stroke="#8b8fa3" stroke-width="1.5">
+    <rect x="2.75" y="2.75" width="7.5" height="7.5" rx="2"/>
+    <rect x="12.25" y="12.25" width="7.5" height="7.5" rx="2"/>
+    <rect x="21.75" y="2.75" width="7.5" height="7.5" rx="2"/>
+    <rect x="2.75" y="21.75" width="7.5" height="7.5" rx="2"/>
+    <rect x="21.75" y="21.75" width="7.5" height="7.5" rx="2"/>
+  </g>
+  <rect x="12" y="2" width="8" height="8" rx="2" fill="#7c5cff"/>
+  <rect x="2" y="12" width="8" height="8" rx="2" fill="#7c5cff"/>
+  <rect x="22" y="12" width="8" height="8" rx="2" fill="#2ec4b6"/>
+  <rect x="12" y="22" width="8" height="8" rx="2" fill="#7c5cff"/>
+</svg>

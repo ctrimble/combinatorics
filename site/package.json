@@ -1,0 +1,17 @@
+{
+  "name": "combinatorics-site",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "examples": "cd .. && jshell --class-path combinatorics/target/classes site/scripts/orders.jsh > site/src/data/orders.json"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1",
+    "sharp": "^0.35.6"
+  }
+}

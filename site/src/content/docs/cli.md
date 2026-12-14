@@ -1,0 +1,156 @@
+---
+title: The comb command
+description: Print combinations and permutations from the shell with comb, a native command line tool.
+---
+
+`comb` prints the combinations or permutations of a set of elements. It is a command line front end for the library,
+compiled to a native executable with GraalVM, so it starts in a few milliseconds and needs no JVM.
+
+```console
+$ comb permutation a b c
+a	b	c
+a	c	b
+b	a	c
+b	c	a
+c	a	b
+c	b	a
+
+$ comb combination -k 2 red green blue
+red	green
+red	blue
+green	blue
+```
+
+## Usage
+
+```
+comb [-hjnV] [-d=DELIM] [-k=K] TYPE [ELEMENT...]
+```
+
+| Argument or option | Meaning |
+|--------------------|---------|
+| `TYPE` | `combination` (or `c`) or `permutation` (or `p`). |
+| `ELEMENT...` | The elements. With none, elements are read from standard input, one per line. |
+| `-k`, `--size=K` | Number of elements in each result. Defaults to all of the elements. |
+| `-d`, `--delimiter=DELIM` | Text between elements in plain output. Default: a tab. Accepts `\t`, `\n`, `\0` and `\\`. |
+| `-j`, `--json` | Print each result as a JSON array of strings, one per line. |
+| `-n`, `--count` | Print only the number of results. |
+| `-h`, `--help` | Show help. |
+| `-V`, `--version` | Show the version. |
+
+Results are in lexicographic order of the elements as they were given, not sorted by value.
+
+## Output
+
+By default each result is one line, with its elements separated by a tab. Most Unix tools split on tabs easily:
+
+```sh
+comb c -k 2 a b c | cut -f2                      # second element of each result
+comb c -k 2 a b c | awk -F'\t' '{print $2, $1}'
+comb p -k 2 a b c | while IFS=$'\t' read -r x y; do echo "$x -> $y"; done
+comb c -k 2 -d , a b c                           # comma separated
+comb c -k 2 -d '\n' a b c | xargs -n2 echo       # one element per line
+```
+
+With `--json`, each line is a JSON array of strings ([JSON Lines](https://jsonlines.org/)). That handles any
+element, including ones that contain tabs or newlines, and works with `jq`:
+
+```console
+$ comb p -k 2 --json x y z
+["x","y"]
+["x","z"]
+["y","x"]
+["y","z"]
+["z","x"]
+["z","y"]
+
+$ comb c -k 2 --json a b c | jq -r 'join("+")'
+a+b
+a+c
+b+c
+```
+
+## Repeated elements
+
+Repeat an element to let it appear more than once in a result. The input is treated as a multiset, so no result is
+printed twice:
+
+```console
+$ comb c -k 2 a a b
+a	a
+a	b
+
+$ comb p a a b
+a	a	b
+a	b	a
+b	a	a
+```
+
+## Reading from standard input
+
+```sh
+ls *.csv | comb c -k 2         # every pair of CSV files
+comb c -k 3 < names.txt
+```
+
+Empty lines are skipped, and Windows line endings are accepted.
+
+## Counting
+
+`--count` prints how many results there are without generating them. Counts are exact, even past the range of a
+64-bit integer:
+
+```console
+$ comb p --count $(seq 1 21)
+51090942171709440000
+```
+
+The library numbers results with a `long`, so `comb` refuses to generate a set with more than
+9,223,372,036,854,775,807 results instead of printing a wrong or empty answer.
+
+## Exit codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success. |
+| 1 | An error while generating results. |
+| 2 | Invalid arguments. |
+
+`comb` stops quietly with code 0 when the reader of its output goes away, as in `comb p a b c d | head -3`.
+
+## Getting the executable
+
+The [CLI native executables](https://github.com/ctrimble/combinatorics/actions/workflows/cli-native.yml) workflow
+builds `comb` for Linux (x86_64), macOS on Intel (x86_64) and macOS on Apple silicon (arm64). Download the
+`comb-<platform>` artifact from a successful run, then:
+
+```sh
+unzip comb-<platform>.zip            # GitHub wraps each artifact in a zip
+tar -xzf comb-<platform>.tar.gz
+./comb --version
+```
+
+The macOS executables are not signed. If macOS blocks one that was downloaded with a browser, clear its quarantine
+flag:
+
+```sh
+xattr -d com.apple.quarantine comb
+```
+
+## Building from source
+
+From the root of the repository:
+
+```sh
+mvn install                                   # library and CLI, with tests
+java -jar combinatorics-cli/target/comb.jar p a b c
+```
+
+To build the native executable, use a [GraalVM](https://www.graalvm.org/downloads/) for JDK 25 as `JAVA_HOME`:
+
+```sh
+mvn -Pnative -pl combinatorics-cli -am package
+combinatorics-cli/target/comb p a b c
+```
+
+Native image can't cross-compile, so build on each operating system and CPU you need.

@@ -1,0 +1,41 @@
+---
+title: "Colexicographic"
+description: "Combinations ordered by their last value, then the one before it, and so on. For any domain."
+sidebar:
+  order: 2
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`CombinationOrder.COLEXICOGRAPHIC` orders combinations by their last value, then their next to last value, and so on. Each combination is still listed in domain order; only the order of the list changes.
+
+- **Each step:** no change limit: the next combination ordered from the last value back
+- **Domains:** any, including restricted repetition
+- **Prefix property:** combinations of the first values of a domain come first
+
+## What it supports
+
+Colexicographic order supports every domain and every length.
+
+Every combination order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="combination.COLEXICOGRAPHIC" />
+
+## Examples
+
+The 3-combinations of five values. Every combination of 1 to 4 comes before any that uses 5.
+
+<OrderExample order="combination.COLEXICOGRAPHIC" example="set" />
+
+With repeated values.
+
+<OrderExample order="combination.COLEXICOGRAPHIC" example="restricted" />
+
+## How it works
+
+The combinations that only use the first `n` unique values of a domain are exactly the first combinations of the list, in the same order. So the rank of a combination does not change when larger values are added to the domain, which suits algorithms that grow a domain one value at a time.
+
+## Further reading
+
+- Wikipedia: [Lexicographic order](https://en.wikipedia.org/wiki/Lexicographic_order) describes colexicographic order as a variant of lexicographic order.

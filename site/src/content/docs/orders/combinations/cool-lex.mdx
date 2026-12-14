@@ -1,0 +1,42 @@
+---
+title: "Cool-lex"
+description: "The cool-lex prefix shift order of Ruskey and Williams: each step rotates a prefix, changing one or two values."
+sidebar:
+  order: 6
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`CombinationOrder.COOL_LEX` is the prefix shift order of Ruskey and Williams. Written as a bit string, each combination is the one before it with a short prefix rotated one place to the right, so each step changes one or two values and is very cheap to compute.
+
+- **Each step:** rotates a prefix of the bit string, changing one or two values
+- **Domains:** no repeated values, or unrestricted repetition
+- **Cost:** ranking takes `O(k)`; each step takes constant time on average
+
+## What it supports
+
+Cool-lex combinations are defined for domains without repeated values and for unrestricted repetition, where a combination is written as a stars and bars bit string. Restricted repetition is rejected, because cool-lex order is not known to extend to it.
+
+Every combination order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="combination.COOL_LEX" />
+
+## Examples
+
+The 3-combinations of five values.
+
+<OrderExample order="combination.COOL_LEX" example="set" />
+
+With unrestricted repetition.
+
+<OrderExample order="combination.COOL_LEX" example="unrestricted" />
+
+## How it works
+
+The bit strings with `s` zeros and `t` ones follow `M(s, t) = M(s−1, t) 0, rot(M(s, t−1)) 1`, where `rot` moves the first string of a list to its end. Each string after the first rotates its shortest prefix that ends in `010` or `011` one place to the right. Like colexicographic order, the combinations of the first values of a domain come first.
+
+## Further reading
+
+- Wikipedia has no article on this order.
+- Frank Ruskey and Aaron Williams, "The coolest way to generate combinations", *Discrete Mathematics* 309 (2009), 5305–5320.
