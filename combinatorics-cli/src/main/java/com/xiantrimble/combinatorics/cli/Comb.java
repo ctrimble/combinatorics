@@ -35,7 +35,7 @@ import java.util.Properties;
 import java.util.concurrent.Callable;
 
 import com.xiantrimble.combinatorics.Combinatoric;
-import com.xiantrimble.combinatorics.CombinatoricFactory;
+import com.xiantrimble.combinatorics.Domain;
 
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -233,8 +233,8 @@ public final class Comb implements Callable<Integer> {
               + MAX_RESULTS + " that can be generated");
         }
         Combinatoric<Integer> results = type == Type.COMBINATION
-            ? CombinatoricFactory.createCombinations(k, domain)
-            : CombinatoricFactory.createPermutations(k, domain);
+            ? Domain.of(domain).choose(k)
+            : Domain.of(domain).arrange(k);
         String[] tokens = distinct.toArray(new String[0]);
         ResultFormat format = json
             ? ResultFormat.json(tokens)

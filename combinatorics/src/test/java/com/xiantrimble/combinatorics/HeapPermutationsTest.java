@@ -306,7 +306,7 @@ public class HeapPermutationsTest {
 
   @Test
   public void factoryCreatesHeapsOrder() {
-    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.HEAP, 3, 0, 1, 2, 3);
+    Combinatoric<Integer> permutations = Domain.of(0, 1, 2, 3).arrange(3).order(PermutationOrder.HEAP);
     assertTrue(permutations instanceof HeapPermutations);
     assertEquals(oracle(4, 3), list(permutations));
   }
@@ -322,10 +322,10 @@ public class HeapPermutationsTest {
     assertEquals(Arrays.asList(Arrays.asList(1), Arrays.asList(2)), list(new HeapPermutations<Integer>(1, Domain.of(1, 1, 2))));
     for(Domain<Integer> domain : Arrays.asList(Domain.of(1, 1, 2, 3), Domain.of(1, 2, 3).withMultiplicity(3))) {
       try {
-        CombinatoricFactory.createPermutations(PermutationOrder.HEAP, 3, domain);
-        fail("expected UnsupportedOperationException for " + domain);
+        domain.arrange(3).order(PermutationOrder.HEAP);
+        fail("expected IllegalArgumentException for " + domain);
       }
-      catch (UnsupportedOperationException expected) {
+      catch (IllegalArgumentException expected) {
         // Heap's algorithm lists permutations of like elements more than once.
       }
     }

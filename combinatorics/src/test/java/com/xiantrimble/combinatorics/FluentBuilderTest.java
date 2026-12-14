@@ -1,0 +1,223 @@
+/**
+ * Copyright (C) 2012 Christian Trimble (xiantrimble@gmail.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.xiantrimble.combinatorics;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.junit.Test;
+
+/**
+ * Tests for the fluent entry point: {@link Domain#choose(int)}, {@link Domain#arrange(int)} and the order checks.
+ */
+public class FluentBuilderTest {
+
+  @Test
+  public void valuesKeepTheOrderTheyFirstAppear() {
+    Domain<String> domain = Domain.of("b", "a", "b");
+    assertEquals(Arrays.asList("b", "a"), values(domain));
+    assertArrayEquals(new int[]{2, 1}, domain.toMultiplicity());
+    assertArrayEquals(new String[]{"b", "b"}, domain.choose(2).get(0));
+  }
+
+  @Test
+  public void sortedUsesNaturalOrder() {
+    Domain<String> domain = Domain.of("b", "a", "b").sorted();
+    assertEquals(Arrays.asList("a", "b"), values(domain));
+    assertEquals(Domain.of("a", "b", "b"), domain);
+  }
+
+  @Test
+  public void sortedTakesAComparator() {
+    Domain<Integer> domain = Domain.of(1, 3, 2).sorted((a, b) -> b - a);
+    assertEquals(Arrays.asList(3, 2, 1), values(domain));
+  }
+
+  @Test
+  public void selectionWithoutAnOrderIsLexicographic() {
+    Domain<Integer> domain = Domain.of(1, 2, 3, 4);
+    assertEquals(lists(domain.choose(2).order(CombinationOrder.LEXICOGRAPHIC)), lists(domain.choose(2)));
+    assertEquals(6, domain.choose(2).longSize());
+    assertEquals(2, domain.choose(2).getK());
+  }
+
+  @Test
+  public void arrangementWithoutAnOrderIsLexicographic() {
+    Domain<Integer> domain = Domain.of(1, 1, 2);
+    assertEquals(lists(domain.arrange(2).order(PermutationOrder.LEXICOGRAPHIC)), lists(domain.arrange(2)));
+    assertEquals(3, domain.arrange(2).longSize());
+  }
+
+  @Test
+  public void arrangeAllUsesEveryElement() {
+    assertEquals(3, Domain.of(1, 2, 3).arrangeAll().getK());
+    assertEquals(6, Domain.of(1, 2, 3).arrangeAll().longSize());
+  }
+
+  @Test
+  public void withRepetitionLetsEveryValueRepeatKTimes() {
+    Selection<Integer> selection = Domain.of(1, 2).choose(2).withRepetition();
+    assertEquals(3, selection.longSize());
+    assertEquals(Arrays.asList(Arrays.asList(1, 1), Arrays.asList(1, 2), Arrays.asList(2, 2)), lists(selection));
+    assertEquals(4, Domain.of(1, 2).arrange(2).withRepetition().longSize());
+  }
+
+  @Test
+  public void supportedOrdersListOnlyTheOrdersThatFit() {
+    assertEquals(EnumSet.of(PermutationOrder.LEXICOGRAPHIC, PermutationOrder.TWO_CHANGE),
+        Domain.of(1, 1, 2).arrange(2).supportedOrders());
+    assertEquals(EnumSet.allOf(CombinationOrder.class), Domain.of(1, 2, 3).choose(2).supportedOrders());
+    assertEquals(EnumSet.of(CombinationOrder.LEXICOGRAPHIC, CombinationOrder.COLEXICOGRAPHIC,
+        CombinationOrder.REVOLVING_DOOR), Domain.of(1, 1, 1, 2).choose(3).supportedOrders());
+  }
+
+  @Test
+  public void everySupportedOrderCanBeCreated() {
+    List<Domain<Integer>> domains = Arrays.asList(Domain.of(1, 2, 3, 4), Domain.of(1, 1, 2, 2),
+        Domain.of(1, 1, 1, 2), Domain.of(1, 1, 2));
+    for(Domain<Integer> domain : domains) {
+      for(int k = 0; k <= domain.totalSize() + 1; k++) {
+        for(CombinationOrder order : CombinationOrder.values()) {
+          checkCreate(domain, k, order, domain.choose(k).supportedOrders().contains(order));
+        }
+        for(PermutationOrder order : PermutationOrder.values()) {
+          checkCreate(domain, k, order, domain.arrange(k).supportedOrders().contains(order));
+        }
+      }
+    }
+  }
+
+  @Test
+  public void uniformRepetitionMessageNamesTheValues() {
+    try {
+      Domain.of(1, 1, 1, 2).choose(3).order(CombinationOrder.CHASE);
+      fail("CHASE should reject a value that appears once beside a value that repeats.");
+    } catch(IllegalArgumentException e) {
+      assertEquals("CHASE needs every value to appear once, or every value to be able to repeat k times, but "
+          + "value 2 appears once and value 1 can repeat 3 times. These orders support this setup: "
+          + "LEXICOGRAPHIC, COLEXICOGRAPHIC, REVOLVING_DOOR.", e.getMessage());
+    }
+  }
+
+  @Test
+  public void partialRepetitionMessageNamesTheValue() {
+    try {
+      Domain.of(1, 1, 2, 2, 2).choose(3).order(CombinationOrder.COOL_LEX);
+      fail("COOL_LEX should reject a value that can repeat fewer than k times.");
+    } catch(IllegalArgumentException e) {
+      assertTrue(e.getMessage(),
+          e.getMessage().startsWith("COOL_LEX needs every value to appear once, or every value to be able to "
+              + "repeat k times, but value 1 can only repeat 2 times and k is 3."));
+    }
+  }
+
+  @Test
+  public void noRepetitionMessageNamesTheValue() {
+    try {
+      Domain.of(1, 1, 2).arrange(2).order(PermutationOrder.HEAP);
+      fail("HEAP should reject like elements.");
+    } catch(IllegalArgumentException e) {
+      assertEquals("HEAP needs values that do not repeat, but value 1 appears 2 times. These orders support "
+          + "this setup: LEXICOGRAPHIC, TWO_CHANGE.", e.getMessage());
+    }
+  }
+
+  @Test
+  public void fullLengthMessageNamesTheLength() {
+    try {
+      Domain.of(1, 2, 3).arrange(2).order(PermutationOrder.SWAP);
+      fail("SWAP should reject a shorter length.");
+    } catch(IllegalArgumentException e) {
+      assertTrue(e.getMessage(),
+          e.getMessage().startsWith("SWAP needs every element of the domain, so k must be 3, but k is 2."));
+    }
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void negativeLengthIsRejectedByChoose() {
+    Domain.of(1, 2).choose(-1);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void negativeLengthIsRejectedByArrange() {
+    Domain.of(1, 2).arrange(-1);
+  }
+
+  @Test
+  public void exactSizeCountsPastLongMaxValue() {
+    Domain<Integer> domain = distinct(30);
+    BigInteger factorial = BigInteger.ONE;
+    for(int i = 2; i <= 30; i++) {
+      factorial = factorial.multiply(BigInteger.valueOf(i));
+    }
+    assertEquals(factorial, domain.arrangeAll().exactSize());
+    assertEquals(BigInteger.valueOf(6), Domain.of(1, 2, 3, 4).choose(2).exactSize());
+  }
+
+  @Test(expected = ArithmeticException.class)
+  public void ordersRejectCountsPastLongMaxValue() {
+    distinct(30).arrangeAll().order(PermutationOrder.HEAP);
+  }
+
+  @Test(expected = ArithmeticException.class)
+  public void defaultOrderRejectsCountsPastLongMaxValue() {
+    distinct(30).arrangeAll().longSize();
+  }
+
+  private static void checkCreate(Domain<Integer> domain, int k, Enum<?> order, boolean supported) {
+    try {
+      Combinatoric<Integer> combinatoric = order instanceof CombinationOrder
+          ? domain.choose(k).order((CombinationOrder) order)
+          : domain.arrange(k).order((PermutationOrder) order);
+      assertTrue(order + " was created for k = " + k + " over " + domain + " but is not listed as supported.",
+          supported);
+      assertEquals(order + " for k = " + k + " over " + domain,
+          order instanceof CombinationOrder ? domain.choose(k).exactSize() : domain.arrange(k).exactSize(),
+          BigInteger.valueOf(combinatoric.longSize()));
+    } catch(IllegalArgumentException e) {
+      assertTrue(order + " is listed as supported for k = " + k + " over " + domain + ": " + e.getMessage(),
+          !supported);
+    }
+  }
+
+  private static Domain<Integer> distinct(int size) {
+    Integer[] values = new Integer[size];
+    for(int i = 0; i < size; i++) {
+      values[i] = i;
+    }
+    return Domain.of(values);
+  }
+
+  private static <T> List<T> values(Domain<T> domain) {
+    List<T> values = new ArrayList<>();
+    for(Domain.Element<T> element : domain) {
+      values.add(element.getValue());
+    }
+    return values;
+  }
+
+  private static <T> List<List<T>> lists(Combinatoric<T> combinatoric) {
+    return combinatoric.stream().map(Arrays::asList).collect(Collectors.toList());
+  }
+}

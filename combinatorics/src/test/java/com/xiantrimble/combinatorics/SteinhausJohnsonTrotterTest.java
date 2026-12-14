@@ -15,6 +15,7 @@
  */
 package com.xiantrimble.combinatorics;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -61,7 +62,7 @@ public class SteinhausJohnsonTrotterTest {
         "3124", "3142", "3412", "4312", "4321", "3421", "3241", "3214",
         "2314", "2341", "2431", "4231", "4213", "2413", "2143", "2134"};
     List<String> actual = new ArrayList<String>();
-    for(Integer[] element : CombinatoricFactory.createPermutations(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 4, 1, 2, 3, 4)) {
+    for(Integer[] element : Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)) {
       StringBuilder builder = new StringBuilder();
       for(Integer value : element) {
         builder.append(value);
@@ -190,12 +191,22 @@ public class SteinhausJohnsonTrotterTest {
     assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 1, 2)));
     assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 2, 3).withMultiplicity(2)));
     try {
-      CombinatoricFactory.createPermutations(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 4, Domain.of(1, 1, 2, 2));
-      fail("expected UnsupportedOperationException");
+      Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
+      fail("expected IllegalArgumentException");
     }
-    catch (UnsupportedOperationException expected) {
+    catch (IllegalArgumentException expected) {
       // four of the six arrangements of 1122 are even, so adjacent swaps cannot alternate.
     }
+  }
+
+  @Test
+  public void acceptsLikeElementsWhenNoValueCanRepeat() {
+    assertTrue(SteinhausJohnsonTrotterPermutations.supports(1, Domain.of(1, 1, 2)));
+    assertTrue(SteinhausJohnsonTrotterPermutations.supports(0, Domain.of(1, 1, 2)));
+    Combinatoric<Integer> permutations = Domain.of(1, 1, 2).arrange(1).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
+    assertEquals(2, permutations.longSize());
+    assertArrayEquals(new Integer[]{1}, permutations.get(0));
+    assertArrayEquals(new Integer[]{2}, permutations.get(1));
   }
 
   /** Ranks and steps agree with unranking at random ranks of large collections. */

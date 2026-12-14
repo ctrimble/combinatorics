@@ -24,7 +24,7 @@ public class CombinationIteratorPreviousTest
 
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k) {
-    Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(k, (Integer[])elements.toArray(new Integer[elements.size()]));
+    Combinatoric<Integer> combinations = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k);
     ArrayList<List<Integer>> result = new ArrayList<List<Integer>>();
     CombinatoricIterator<Integer> iterator = combinations.iterator();
 
@@ -45,7 +45,7 @@ public class CombinationIteratorPreviousTest
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k,
       long fromIndex, long toIndex) {
-    Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(k, (Integer[])elements.toArray(new Integer[elements.size()])).subList(fromIndex, toIndex);
+    Combinatoric<Integer> combinations = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k).subList(fromIndex, toIndex);
     ArrayList<List<Integer>> result = new ArrayList<List<Integer>>();
     CombinatoricIterator<Integer> iterator = combinations.iterator();
 

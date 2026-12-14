@@ -20,7 +20,7 @@ package com.xiantrimble.combinatorics;
  * as events sent to a {@link CombinatoricHandler}, instead of returning every element as a new
  * array.  A generator lists its elements in the order of the {@link CombinationOrder} or
  * {@link PermutationOrder} it was created with, so a Gray code order reports a single small
- * change per element.  {@link CombinatoricFactory} creates generators, and
+ * change per element.  {@link Combinatoric#generator()} creates generators, and
  * {@link OrderedCombinatoricGenerator} describes the events.
  * 
  * @author Christian Trimble

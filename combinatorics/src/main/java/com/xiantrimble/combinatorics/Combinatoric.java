@@ -122,4 +122,14 @@ public interface Combinatoric<T> extends List<T[]> {
   default Spliterator<T[]> spliterator() {
     return new CombinatoricSpliterator<T>(this, 0, longSize());
   }
+
+  /**
+   * Returns a generator that reports the elements of this collection, in its order, as
+   * change events.
+   *
+   * @return the generator.
+   */
+  default CombinatoricGenerator<T> generator() {
+    return new OrderedCombinatoricGenerator<T>(this);
+  }
 }

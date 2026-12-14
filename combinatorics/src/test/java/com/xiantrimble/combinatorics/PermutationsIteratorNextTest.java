@@ -24,7 +24,7 @@ public class PermutationsIteratorNextTest
 
   @Override
   public List<List<Integer>> createPermutations(List<Integer> elements, int k) {
-    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, k, (Integer[])elements.toArray(new Integer[elements.size()]));
+    Combinatoric<Integer> permutations = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).arrange(k).order(PermutationOrder.LEXICOGRAPHIC);
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     for(Integer[] element : permutations) {
       result.add(Arrays.asList(element));

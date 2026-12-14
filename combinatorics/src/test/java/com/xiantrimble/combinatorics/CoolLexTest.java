@@ -188,10 +188,10 @@ public class CoolLexTest {
   public void readmeExamples() {
     assertEquals(
         Arrays.asList(Arrays.asList(1, 2), Arrays.asList(2, 3), Arrays.asList(1, 3), Arrays.asList(2, 4), Arrays.asList(3, 4), Arrays.asList(1, 4)),
-        list(CombinatoricFactory.createCombinations(CombinationOrder.COOL_LEX, 2, 1, 2, 3, 4)));
+        list(Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.COOL_LEX)));
     assertEquals(
         Arrays.asList(Arrays.asList(2, 1, 1), Arrays.asList(1, 2, 1), Arrays.asList(1, 1, 2)),
-        list(CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, 3, 1, 1, 2)));
+        list(Domain.of(1, 1, 2).arrange(3).order(PermutationOrder.COOL_LEX)));
   }
 
   @Test
@@ -318,17 +318,17 @@ public class CoolLexTest {
     assertTrue(CoolLexPermutations.supports(7, restricted));
     assertFalse(CoolLexPermutations.supports(5, restricted));
     try {
-      CombinatoricFactory.createCombinations(CombinationOrder.COOL_LEX, 3, restricted);
-      fail("expected UnsupportedOperationException");
+      restricted.choose(3).order(CombinationOrder.COOL_LEX);
+      fail("expected IllegalArgumentException");
     }
-    catch (UnsupportedOperationException expected) {
+    catch (IllegalArgumentException expected) {
       // cool-lex order is not known for restricted repetition.
     }
     try {
-      CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, 5, restricted);
-      fail("expected UnsupportedOperationException");
+      restricted.arrange(5).order(PermutationOrder.COOL_LEX);
+      fail("expected IllegalArgumentException");
     }
-    catch (UnsupportedOperationException expected) {
+    catch (IllegalArgumentException expected) {
       // cool-lex order only lists permutations of the whole domain.
     }
     assertEquals(0, new CoolLexPermutations<Integer>(7, Domain.of(1, 1, 2, 2, 3, 3)).longSize());

@@ -40,7 +40,7 @@ public class CombinatoricStreamTest {
 
   /** 40 choose 12 is larger than {@link Integer#MAX_VALUE}. */
   private static Combinatoric<Integer> large() {
-    return CombinatoricFactory.createCombinations(12, IntStream.rangeClosed(1, 40).boxed().toArray(Integer[]::new));
+    return Domain.of(IntStream.rangeClosed(1, 40).boxed().toArray(Integer[]::new)).choose(12);
   }
 
   @Test
@@ -91,11 +91,11 @@ public class CombinatoricStreamTest {
       int k = order == PermutationOrder.SWAP || order == PermutationOrder.COOL_LEX ? 8 : 6;
       Combinatoric<Integer> permutations;
       try {
-        permutations = CombinatoricFactory.createPermutations(order, k, 1, 1, 2, 2, 3, 3, 4, 5);
+        permutations = Domain.of(1, 1, 2, 2, 3, 3, 4, 5).arrange(k).order(order);
       }
-      catch (UnsupportedOperationException e) {
+      catch (IllegalArgumentException e) {
         // some orders need a domain without like elements.
-        permutations = CombinatoricFactory.createPermutations(order, k, 1, 2, 3, 4, 5, 6, 7, 8);
+        permutations = Domain.of(1, 2, 3, 4, 5, 6, 7, 8).arrange(k).order(order);
       }
       AtomicLong count = new AtomicLong();
       long distinct = permutations.parallelStream().peek(e -> count.incrementAndGet()).map(Arrays::asList).distinct().count();
@@ -106,7 +106,7 @@ public class CombinatoricStreamTest {
 
   @Test
   public void subListStreams() {
-    Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(3, 1, 2, 3, 4, 5, 6);
+    Combinatoric<Integer> combinations = Domain.of(1, 2, 3, 4, 5, 6).choose(3);
     Combinatoric<Integer> middle = combinations.subList(5L, 15L).subList(2L, 8L);
     assertEquals(6, middle.stream().count());
     assertEquals(
@@ -116,20 +116,23 @@ public class CombinatoricStreamTest {
 
   @Test
   public void defaultPermutationOrderIsLexicographic() {
-    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(3, 1, 1, 2, 3);
-    assertTrue(permutations instanceof LexicographicPermutations);
+    Combinatoric<Integer> permutations = Domain.of(1, 1, 2, 3).arrange(3);
+    assertEquals(
+        Domain.of(1, 1, 2, 3).arrange(3).order(PermutationOrder.LEXICOGRAPHIC).stream().map(Arrays::asList).collect(Collectors.toList()),
+        permutations.stream().map(Arrays::asList).collect(Collectors.toList()));
     assertEquals(
         Arrays.asList(Arrays.asList(1, 1, 2), Arrays.asList(1, 1, 3), Arrays.asList(1, 2, 1)),
         permutations.stream().limit(3).map(Arrays::asList).collect(Collectors.toList()));
-    assertTrue(CombinatoricFactory.createPermutations(2, Domain.of(1, 2)) instanceof LexicographicPermutations);
+    assertTrue(Domain.of(1, 2).arrange(2).order(PermutationOrder.LEXICOGRAPHIC) instanceof LexicographicPermutations);
   }
 
   @Test
   public void domainCollector() {
     Domain<Integer> domain = Stream.of(3, 1, 2, 1).collect(Domain.toDomain(Integer.class));
-    assertEquals(Domain.of(1, 1, 2, 3), domain);
+    assertEquals(Domain.of(3, 1, 1, 2), domain);
+    assertEquals(Domain.of(1, 1, 2, 3), domain.sorted());
     assertEquals(Integer.class, domain.getComponentType());
-    assertArrayEquals(new int[]{2, 1, 1}, domain.toMultiplicity());
+    assertArrayEquals(new int[]{1, 2, 1}, domain.toMultiplicity());
     assertEquals(Domain.of(1, 1, 2, 3), Domain.of(Integer.class, Arrays.asList(1, 2, 1, 3)));
   }
 
@@ -139,14 +142,14 @@ public class CombinatoricStreamTest {
     assertArrayEquals(new int[]{3, 3, 3}, domain.toMultiplicity());
     assertEquals(Arrays.asList(1, 1, 1, 2, 2, 2, 3, 3, 3), domain.flatView());
     // combinations with unrestricted repetition: c(n + k - 1, k).
-    assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), CombinatoricFactory.createCombinations(4, Domain.of(1, 2, 3).withMultiplicity(4)).longSize());
+    assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), Domain.of(1, 2, 3).withMultiplicity(4).choose(4).longSize());
     // permutations with unrestricted repetition: n^k.
     for(PermutationOrder order : PermutationOrder.values()) {
       Combinatoric<Integer> permutations;
       try {
-        permutations = CombinatoricFactory.createPermutations(order, 4, Domain.of(1, 2, 3).withMultiplicity(4));
+        permutations = Domain.of(1, 2, 3).withMultiplicity(4).arrange(4).order(order);
       }
-      catch (UnsupportedOperationException e) {
+      catch (IllegalArgumentException e) {
         // some orders need a domain without like elements, or every element.
         continue;
       }
@@ -162,7 +165,7 @@ public class CombinatoricStreamTest {
 
   @Test
   public void indexBounds() {
-    Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(2, 1, 2, 3);
+    Combinatoric<Integer> combinations = Domain.of(1, 2, 3).choose(2);
     assertOutOfBounds(() -> combinations.get(3L));
     assertOutOfBounds(() -> combinations.get(-1L));
     assertOutOfBounds(() -> combinations.subList(1L, 4L));
@@ -170,13 +173,13 @@ public class CombinatoricStreamTest {
     Combinatoric<Integer> sub = combinations.subList(1L, 3L);
     assertOutOfBounds(() -> sub.get(2L));
     assertOutOfBounds(() -> sub.subList(0L, 3L));
-    Combinatoric<Integer> colex = CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, 2, 1, 2, 3);
+    Combinatoric<Integer> colex = Domain.of(1, 2, 3).choose(2).order(CombinationOrder.COLEXICOGRAPHIC);
     assertOutOfBounds(() -> colex.get(3L));
   }
 
   @Test
   public void subListIsAList() {
-    Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(2, 1, 2, 3, 4);
+    Combinatoric<Integer> combinations = Domain.of(1, 2, 3, 4).choose(2);
     Combinatoric<Integer> sub = combinations.subList(1L, 4L);
     Object[] array = sub.toArray();
     assertEquals(3, array.length);

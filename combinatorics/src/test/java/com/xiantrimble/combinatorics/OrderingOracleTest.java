@@ -110,30 +110,30 @@ public class OrderingOracleTest {
   }
 
   private static void addAll(List<Object[]> parameters, Domain<Integer> domain, int k) {
-    add(parameters, "lex", CombinatoricFactory.createCombinations(CombinationOrder.LEXICOGRAPHIC, k, domain), false, Expected.LEXICOGRAPHIC, true);
-    add(parameters, "colex", CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, k, domain), false, Expected.COLEXICOGRAPHIC, true);
-    add(parameters, "lexPerm", CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, k, domain), true, Expected.LEXICOGRAPHIC, true);
-    add(parameters, "revolvingDoor", CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, k, domain), false, Expected.REVOLVING_DOOR, true);
+    add(parameters, "lex", domain.choose(k).order(CombinationOrder.LEXICOGRAPHIC), false, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "colex", domain.choose(k).order(CombinationOrder.COLEXICOGRAPHIC), false, Expected.COLEXICOGRAPHIC, true);
+    add(parameters, "lexPerm", domain.arrange(k).order(PermutationOrder.LEXICOGRAPHIC), true, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "revolvingDoor", domain.choose(k).order(CombinationOrder.REVOLVING_DOOR), false, Expected.REVOLVING_DOOR, true);
     if(ReflectedPermutations.supports(k, domain)) {
-      add(parameters, "reflected", CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, k, domain), true, Expected.REFLECTED, true);
+      add(parameters, "reflected", domain.arrange(k).order(PermutationOrder.REFLECTED), true, Expected.REFLECTED, true);
     }
     if(MyrvoldRuskeyPermutations.supports(k, domain)) {
-      add(parameters, "myrvoldRuskey", CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, k, domain), true, Expected.MYRVOLD_RUSKEY, true);
+      add(parameters, "myrvoldRuskey", domain.arrange(k).order(PermutationOrder.MYRVOLD_RUSKEY), true, Expected.MYRVOLD_RUSKEY, true);
     }
     if(SwapPermutations.supports(k, domain)) {
-      add(parameters, "swap", CombinatoricFactory.createPermutations(PermutationOrder.SWAP, k, domain), true, Expected.SWAP, true);
+      add(parameters, "swap", domain.arrange(k).order(PermutationOrder.SWAP), true, Expected.SWAP, true);
     }
     if(SteinhausJohnsonTrotterPermutations.supports(k, domain)) {
-      add(parameters, "sjt", CombinatoricFactory.createPermutations(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, k, domain), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
+      add(parameters, "sjt", domain.arrange(k).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     }
     // CoolLexTest checks the cool-lex orders themselves.
     if(CoolLexCombinations.supports(k, domain)) {
-      add(parameters, "coolLex", CombinatoricFactory.createCombinations(CombinationOrder.COOL_LEX, k, domain), false, Expected.ANY, true);
+      add(parameters, "coolLex", domain.choose(k).order(CombinationOrder.COOL_LEX), false, Expected.ANY, true);
     }
     if(CoolLexPermutations.supports(k, domain)) {
-      add(parameters, "coolLexPerm", CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, k, domain), true, Expected.ANY, true);
+      add(parameters, "coolLexPerm", domain.arrange(k).order(PermutationOrder.COOL_LEX), true, Expected.ANY, true);
     }
-    add(parameters, "twoChange", CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, k, domain), true, Expected.ANY, true);
+    add(parameters, "twoChange", domain.arrange(k).order(PermutationOrder.TWO_CHANGE), true, Expected.ANY, true);
   }
 
   private static void add(List<Object[]> parameters, String name, Combinatoric<Integer> combinatoric, boolean permutation, Expected expected, boolean reversible) {
