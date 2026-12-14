@@ -47,7 +47,8 @@ import java.util.Arrays;
  * inversions, so a list must alternate between even and odd arrangements, but four of the
  * six arrangements of {@code 1, 1, 2, 2} are even.
  * The constructor throws {@link UnsupportedOperationException} for a domain with like
- * elements; see {@link #supports(int, Domain)}.
+ * elements when {@code k > 1}; see {@link #supports(int, Domain)}.  With {@code k} at most
+ * one no value can repeat, so like elements are accepted, as in {@link HeapPermutations}.
  *
  * <p>
  * Ranking and unranking take {@code O(k^2 + k log n)} time for {@code n} values, and iteration takes
@@ -77,11 +78,11 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements.
+   * @throws UnsupportedOperationException if the domain has like elements and {@code k > 1}.
    */
   public SteinhausJohnsonTrotterPermutations(int k, Domain<T> domain) {
     super(k, domain);
-    if(!isSupported(domain.toMultiplicity())) {
+    if(!isSupported(domainMultiplicity)) {
       throw new UnsupportedOperationException(
           "Steinhaus-Johnson-Trotter order lists permutations by adjacent transpositions, which only works for domains without like elements");
     }
@@ -105,21 +106,22 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements.
+   * @throws UnsupportedOperationException if the domain has like elements and {@code k > 1}.
    */
   public SteinhausJohnsonTrotterPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
   }
 
   /**
-   * Returns true if the domain has no like elements, so the constructor accepts it.
+   * Returns true if no value can appear twice in a permutation of length {@code k}, so the
+   * constructor accepts it.
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
    * @return true if {@link SteinhausJohnsonTrotterPermutations} supports the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(domain.toMultiplicity());
+    return isSupported(domain.restrictRank(k).toMultiplicity());
   }
 
   private static boolean isSupported(int[] multiplicity) {

@@ -229,13 +229,13 @@ public class ChaseEadesMcKayTest {
   @Test
   public void factoryCreatesTheOrders() {
     Domain<Integer> domain = Domain.of(values(6));
-    assertEquals(chase(6, 3, false), list(CombinatoricFactory.createCombinations(CombinationOrder.CHASE, 3, domain)));
-    assertEquals(eadesMcKay(6, 3), list(CombinatoricFactory.createCombinations(CombinationOrder.EADES_MCKAY, 3, values(6))));
+    assertEquals(chase(6, 3, false), list(domain.choose(3).order(CombinationOrder.CHASE)));
+    assertEquals(eadesMcKay(6, 3), list(Domain.of(values(6)).choose(3).order(CombinationOrder.EADES_MCKAY)));
     // the examples in the README.
     assertEquals("[[1, 2], [1, 3], [2, 3], [2, 4], [1, 4], [3, 4]]",
-        list(CombinatoricFactory.createCombinations(CombinationOrder.EADES_MCKAY, 2, 1, 2, 3, 4)).toString());
+        list(Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.EADES_MCKAY)).toString());
     assertEquals("[[3, 4], [1, 4], [2, 4], [2, 3], [1, 3], [1, 2]]",
-        list(CombinatoricFactory.createCombinations(CombinationOrder.CHASE, 2, 1, 2, 3, 4)).toString());
+        list(Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.CHASE)).toString());
   }
 
   // ---------------------------------------------------------------------------------------
@@ -383,10 +383,10 @@ public class ChaseEadesMcKayTest {
     assertTrue(EadesMcKayCombinations.supports(3, Domain.of(1, 2, 3).withMultiplicity(4)));
     for(CombinationOrder order : new CombinationOrder[]{CombinationOrder.CHASE, CombinationOrder.EADES_MCKAY}) {
       try {
-        CombinatoricFactory.createCombinations(order, 3, restricted);
-        fail("expected UnsupportedOperationException for " + order);
+        restricted.choose(3).order(order);
+        fail("expected IllegalArgumentException for " + order);
       }
-      catch (UnsupportedOperationException expected) {
+      catch (IllegalArgumentException expected) {
         // restricted repetition has no Chase or Eades–McKay order here.
       }
     }

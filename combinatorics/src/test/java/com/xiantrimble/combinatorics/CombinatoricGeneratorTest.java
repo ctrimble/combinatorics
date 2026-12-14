@@ -125,17 +125,17 @@ public class CombinatoricGeneratorTest {
     List<Combinatoric<Integer>> combinatorics = new ArrayList<Combinatoric<Integer>>();
     for(CombinationOrder order : CombinationOrder.values()) {
       try {
-        combinatorics.add(CombinatoricFactory.createCombinations(order, k, domain));
+        combinatorics.add(domain.choose(k).order(order));
       }
-      catch (UnsupportedOperationException e) {
+      catch (IllegalArgumentException e) {
         // this order does not support the domain.
       }
     }
     for(PermutationOrder order : PermutationOrder.values()) {
       try {
-        combinatorics.add(CombinatoricFactory.createPermutations(order, k, domain));
+        combinatorics.add(domain.arrange(k).order(order));
       }
-      catch (UnsupportedOperationException e) {
+      catch (IllegalArgumentException e) {
         // this order does not support the domain.
       }
     }
@@ -159,7 +159,7 @@ public class CombinatoricGeneratorTest {
       for(int k = 0; k <= domain.totalSize() + 1; k++) {
         for(Combinatoric<Integer> combinatoric : allOrders(domain, k)) {
           String label = combinatoric.getClass().getSimpleName() + " k=" + k + " " + domain;
-          Recorder recorder = run(CombinatoricFactory.createGenerator(combinatoric));
+          Recorder recorder = run(combinatoric.generator());
           assertEquals(label, list(combinatoric), recorder.elements);
           assertEquals(label, combinatoric.isEmpty() ? 0 : 1, recorder.inits);
           for(int i = 1; i < recorder.steps.size(); i++) {
@@ -193,24 +193,24 @@ public class CombinatoricGeneratorTest {
 
   @Test
   public void defaultGeneratorOrdersAreLexicographic() {
-    Recorder permutations = run(CombinatoricFactory.createPermutationsGenerator(3, 1, 2, 3));
+    Recorder permutations = run(Domain.of(1, 2, 3).arrange(3).generator());
     assertEquals(
         Arrays.asList(
             Arrays.asList(1, 2, 3), Arrays.asList(1, 3, 2), Arrays.asList(2, 1, 3),
             Arrays.asList(2, 3, 1), Arrays.asList(3, 1, 2), Arrays.asList(3, 2, 1)),
         permutations.elements);
     assertEquals(list(new LexicographicPermutations<Integer>(3, Domain.of(1, 1, 2, 3))),
-        run(CombinatoricFactory.createPermutationsGenerator(3, Domain.of(1, 1, 2, 3))).elements);
+        run(Domain.of(1, 1, 2, 3).arrange(3).generator()).elements);
     assertEquals(list(new Combinations<Integer>(3, Domain.of(1, 1, 2, 3, 4))),
-        run(CombinatoricFactory.createCombinationsGenerator(3, 1, 1, 2, 3, 4)).elements);
+        run(Domain.of(1, 1, 2, 3, 4).choose(3).generator()).elements);
     assertEquals(list(new Combinations<Integer>(2, Domain.of(1, 2, 3))),
-        run(CombinatoricFactory.createCombinationsGenerator(2, Domain.of(1, 2, 3))).elements);
+        run(Domain.of(1, 2, 3).choose(2).generator()).elements);
   }
 
   @Test
   public void steinhausJohnsonTrotterSwapsAdjacentPositions() {
     final List<Integer> distances = new ArrayList<Integer>();
-    CombinatoricGenerator<Integer> generator = CombinatoricFactory.createPermutationsGenerator(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 5, 1, 2, 3, 4, 5);
+    CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3, 4, 5).arrange(5).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).generator();
     generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
       @Override
       public void init(Integer[] state) {
@@ -240,9 +240,9 @@ public class CombinatoricGeneratorTest {
   @Test
   public void permutationGrayCodesReportOneEventPerElement() {
     Domain<Integer> set = Domain.of(1, 2, 3, 4, 5);
-    assertOneEventPerStep(CombinatoricFactory.createPermutationsGenerator(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 3, set));
-    assertOneEventPerStep(CombinatoricFactory.createPermutationsGenerator(PermutationOrder.REFLECTED, 4, set));
-    assertOneEventPerStep(CombinatoricFactory.createPermutationsGenerator(PermutationOrder.REFLECTED, 3, Domain.of(1, 2).withMultiplicity(3)));
+    assertOneEventPerStep(set.arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).generator());
+    assertOneEventPerStep(set.arrange(4).order(PermutationOrder.REFLECTED).generator());
+    assertOneEventPerStep(Domain.of(1, 2).withMultiplicity(3).arrange(3).order(PermutationOrder.REFLECTED).generator());
   }
 
   private static void assertOneEventPerStep(CombinatoricGenerator<Integer> generator) {
@@ -255,8 +255,8 @@ public class CombinatoricGeneratorTest {
 
   @Test
   public void rangeListsTheRanksInRange() {
-    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 4, 1, 2, 3, 4, 5);
-    CombinatoricGenerator<Integer> generator = CombinatoricFactory.createGenerator(permutations);
+    Combinatoric<Integer> permutations = Domain.of(1, 2, 3, 4, 5).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
+    CombinatoricGenerator<Integer> generator = permutations.generator();
     assertEquals(120, generator.longSize());
     assertSame(generator, generator.range(17, 61));
     assertEquals(44, generator.longSize());
@@ -271,13 +271,13 @@ public class CombinatoricGeneratorTest {
     assertEquals(0, empty.inits);
     assertTrue(empty.elements.isEmpty());
 
-    Recorder combinations = run(CombinatoricFactory.createCombinationsGenerator(2, 1, 2, 3, 4).range(2, 5));
+    Recorder combinations = run(Domain.of(1, 2, 3, 4).choose(2).generator().range(2, 5));
     assertEquals(list(new Combinations<Integer>(2, Domain.of(1, 2, 3, 4)).subList(2L, 5L)), combinations.elements);
   }
 
   @Test
   public void rangeRejectsOutOfBounds() {
-    CombinatoricGenerator<Integer> generator = CombinatoricFactory.createCombinationsGenerator(2, 1, 2, 3);
+    CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3).choose(2).generator();
     long[][] bad = {{-1, 2}, {0, 4}, {2, 1}};
     for(long[] range : bad) {
       try {
@@ -293,27 +293,27 @@ public class CombinatoricGeneratorTest {
 
   @Test
   public void emptyCollectionsOnlyStartAndEnd() {
-    Recorder recorder = run(CombinatoricFactory.createPermutationsGenerator(4, 1, 2, 3));
+    Recorder recorder = run(Domain.of(1, 2, 3).arrange(4).generator());
     assertEquals(0, recorder.inits);
     assertTrue(recorder.elements.isEmpty());
   }
 
   @Test
   public void theEmptyElementIsReportedOnce() {
-    Recorder recorder = run(CombinatoricFactory.createCombinationsGenerator(0, 1, 2, 3));
+    Recorder recorder = run(Domain.of(1, 2, 3).choose(0).generator());
     assertEquals(1, recorder.inits);
     assertEquals(Arrays.asList(Arrays.<Integer>asList()), recorder.elements);
   }
 
   @Test(expected = IllegalStateException.class)
   public void executeNeedsAHandler() {
-    CombinatoricFactory.createPermutationsGenerator(2, 1, 2).execute();
+    Domain.of(1, 2).arrange(2).generator().execute();
   }
 
   @Test
   public void endIsCalledWhenTheHandlerThrows() {
     final int[] ends = {0};
-    CombinatoricGenerator<Integer> generator = CombinatoricFactory.createPermutationsGenerator(2, 1, 2, 3);
+    CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3).arrange(2).generator();
     generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
       @Override
       public void init(Integer[] state) {

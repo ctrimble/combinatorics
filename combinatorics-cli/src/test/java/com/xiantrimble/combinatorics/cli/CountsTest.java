@@ -24,7 +24,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.xiantrimble.combinatorics.Combinatoric;
-import com.xiantrimble.combinatorics.CombinatoricFactory;
+import com.xiantrimble.combinatorics.Domain;
 
 class CountsTest {
 
@@ -45,8 +45,8 @@ class CountsTest {
     for(int[] multiplicities : multisets) {
       Integer[] domain = domain(multiplicities);
       for(int k = 0; k <= domain.length; k++) {
-        Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(k, domain);
-        Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(k, domain);
+        Combinatoric<Integer> combinations = Domain.of(domain).choose(k);
+        Combinatoric<Integer> permutations = Domain.of(domain).arrange(k);
         assertEquals(BigInteger.valueOf(count(combinations)), Counts.combinations(k, multiplicities),
             "combinations k=" + k);
         assertEquals(BigInteger.valueOf(count(permutations)), Counts.permutations(k, multiplicities),

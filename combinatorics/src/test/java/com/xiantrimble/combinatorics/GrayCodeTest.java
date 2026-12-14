@@ -241,10 +241,10 @@ public class GrayCodeTest {
     assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3)));
     assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3).withMultiplicity(3)));
     try {
-      CombinatoricFactory.createPermutations(PermutationOrder.REFLECTED, 3, domain);
-      fail("expected UnsupportedOperationException");
+      domain.arrange(3).order(PermutationOrder.REFLECTED);
+      fail("expected IllegalArgumentException");
     }
-    catch (UnsupportedOperationException expected) {
+    catch (IllegalArgumentException expected) {
       // restricted repetition has no reflected Gray code yet.
     }
   }
@@ -368,7 +368,7 @@ public class GrayCodeTest {
       }
       Domain<Integer> domain = domain(m);
       List<List<Integer>> expected = GrayCodeOracle.swap(domain);
-      Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.SWAP, total, domain);
+      Combinatoric<Integer> permutations = domain.arrange(total).order(PermutationOrder.SWAP);
       List<List<Integer>> forward = new ArrayList<List<Integer>>();
       for(Integer[] element : permutations) {
         forward.add(Arrays.asList(element));
@@ -398,10 +398,10 @@ public class GrayCodeTest {
     assertFalse(SwapPermutations.supports(5, domain));
     assertFalse(SwapPermutations.supports(7, domain));
     try {
-      CombinatoricFactory.createPermutations(PermutationOrder.SWAP, 5, domain);
-      fail("expected UnsupportedOperationException");
+      domain.arrange(5).order(PermutationOrder.SWAP);
+      fail("expected IllegalArgumentException");
     }
-    catch (UnsupportedOperationException expected) {
+    catch (IllegalArgumentException expected) {
       // no rankable swap order is known for shorter lengths.
     }
   }
@@ -546,7 +546,7 @@ public class GrayCodeTest {
       int total = Arrays.stream(m).sum();
       Domain<Integer> domain = domain(m);
       for(int k = 0; k <= total; k++) {
-        Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, k, domain);
+        Combinatoric<Integer> permutations = domain.arrange(k).order(PermutationOrder.TWO_CHANGE);
         List<String> forward = new ArrayList<String>();
         for(long i = 0; i < permutations.longSize(); i++) {
           forward.add(Arrays.toString(permutations.get(i)));
@@ -593,7 +593,7 @@ public class GrayCodeTest {
 
   @Test
   public void twoChangeOrderStartsInDomainOrder() {
-    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, 5, Domain.of(1, 1, 2, 2, 3, 3));
+    Combinatoric<Integer> permutations = Domain.of(1, 1, 2, 2, 3, 3).arrange(5).order(PermutationOrder.TWO_CHANGE);
     assertTrue(permutations instanceof TwoChangePermutations);
     assertEquals("[1, 1, 2, 2, 3]", Arrays.toString(permutations.get(0L)));
     assertEquals(CombMathUtils.p(5, 2, 2, 2), permutations.longSize());

@@ -159,6 +159,6 @@ public class LeadingElementPerportionTest {
 
   @SafeVarargs
   public static <E> Combinatoric<E> permutations(int k, E... domain) {
-    return CombinatoricFactory.createPermutations(k, domain);
+    return Domain.of(domain).arrange(k);
   }
 }

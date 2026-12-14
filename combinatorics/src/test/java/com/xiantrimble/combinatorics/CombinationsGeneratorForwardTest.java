@@ -23,7 +23,7 @@ public class CombinationsGeneratorForwardTest extends AbstractCombinationIterato
 
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k) {
-    CombinatoricGenerator<Integer> combinationGenerator = CombinatoricFactory.createCombinationsGenerator(k, (Integer[])elements.toArray(new Integer[elements.size()]));
+    CombinatoricGenerator<Integer> combinationGenerator = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k).generator();
     final List<List<Integer>> result = new ArrayList<List<Integer>>();
     final Integer[] state = new Integer[k];
     combinationGenerator.setHandler(new AbstractCombinatoricHandler<Integer>() {
@@ -58,7 +58,7 @@ public class CombinationsGeneratorForwardTest extends AbstractCombinationIterato
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k,
       long fromIndex, long toIndex) {
-    CombinatoricGenerator<Integer> combinationGenerator = CombinatoricFactory.createCombinationsGenerator(k, (Integer[])elements.toArray(new Integer[elements.size()]));
+    CombinatoricGenerator<Integer> combinationGenerator = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k).generator();
     final List<List<Integer>> result = new ArrayList<List<Integer>>();
     final Integer[] state = new Integer[k];
     combinationGenerator.setHandler(new AbstractCombinatoricHandler<Integer>() {

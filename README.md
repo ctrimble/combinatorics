@@ -45,7 +45,23 @@ Add the following dependency to your `pom.xml`:
 
 ## Usage
 
-All entry points are static factory methods on the `CombinatoricFactory` class.
+Everything starts from a `Domain`, the values to choose from. `choose(k)` lists
+the combinations of length `k` and `arrange(k)` lists the permutations, and
+`order(...)` picks the order they are listed in:
+
+```java
+Combinatoric<String> pairs = Domain.of("a", "b", "c", "d").choose(2).order(CombinationOrder.CHASE);
+```
+
+`order()` checks that the order works for this length and domain, and throws
+`IllegalArgumentException` if it does not. The message says why and names the
+orders that do work, and `supportedOrders()` lists them before you pick one.
+Without an `order()` call, the results are in lexicographic order.
+
+A domain keeps its values in the order they first appear, and that order is what
+lexicographic order and the other orders go by, so `Domain.of(2, 2, 1)` treats 2
+as the lowest value. `sorted()` puts the values in their natural order, and
+`sorted(comparator)` in any other.
 
 ### Iterating Combinations
 
@@ -53,14 +69,14 @@ All entry points are static factory methods on the `CombinatoricFactory` class.
 `k` which can be iterated directly (including with `for`-each loops):
 
 ```java
-import com.xiantrimble.combinatorics.CombinatoricFactory;
 import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Domain;
 import java.util.Arrays;
 
 int k = 6;
 Integer[] domain = {1, 1, 1, 1, 2, 2, 2, 3, 3, 4};
 
-Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(k, domain);
+Combinatoric<Integer> combinations = Domain.of(domain).choose(k);
 
 System.out.println(combinations.longSize());
 
@@ -75,14 +91,14 @@ Permutations work the same way as combinations. Each permutation is a `T[]` of
 length `k`, and permutations are listed in lexicographic order:
 
 ```java
-import com.xiantrimble.combinatorics.CombinatoricFactory;
 import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Domain;
 import java.util.Arrays;
 
 int k = 6;
 Integer[] domain = {1, 1, 1, 1, 2, 2, 2, 3, 3, 4};
 
-Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(k, domain);
+Combinatoric<Integer> permutations = Domain.of(domain).arrange(k);
 
 for (Integer[] permutation : permutations) {
   System.out.println(Arrays.toString(permutation));
@@ -91,26 +107,26 @@ for (Integer[] permutation : permutations) {
 
 ### Choosing an Order
 
-The two-argument factory methods list combinations and permutations in
+Without an `order()` call, combinations and permutations are listed in
 lexicographic order. Pass a
-`CombinationOrder` or `PermutationOrder` to choose another order. Every order
+`CombinationOrder` or `PermutationOrder` to `order()` to choose another. Every order
 except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP`, `STEINHAUS_JOHNSON_TROTTER`, `COOL_LEX`, `CHASE`
 and `EADES_MCKAY` supports any repeated elements in the domain and any length, and
 `get(long)` and `longIndexOf` rank and unrank in that order:
 
 ```java
 import com.xiantrimble.combinatorics.CombinationOrder;
-import com.xiantrimble.combinatorics.CombinatoricFactory;
 import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Domain;
 import com.xiantrimble.combinatorics.PermutationOrder;
 
 // [1, 2], [1, 3], [2, 3], [1, 4], [2, 4], [3, 4]
 Combinatoric<Integer> colex =
-    CombinatoricFactory.createCombinations(CombinationOrder.COLEXICOGRAPHIC, 2, 1, 2, 3, 4);
+    Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.COLEXICOGRAPHIC);
 
 // [1, 1, 2], [1, 2, 1], [2, 1, 1]
 Combinatoric<Integer> lex =
-    CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, 3, 1, 1, 2);
+    Domain.of(1, 1, 2).arrange(3).order(PermutationOrder.LEXICOGRAPHIC);
 ```
 
 | Order | Combinations | Permutations |
@@ -139,11 +155,11 @@ before it by exchanging one element for another, whatever the multiplicities:
 ```java
 // [1, 2], [2, 3], [1, 3], [3, 4], [2, 4], [1, 4]
 Combinatoric<Integer> door =
-    CombinatoricFactory.createCombinations(CombinationOrder.REVOLVING_DOOR, 2, 1, 2, 3, 4);
+    Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.REVOLVING_DOOR);
 
 // [1, 1], [1, 2], [2, 2], [2, 3], [1, 3], [3, 3]
-Combinatoric<Integer> multiset = CombinatoricFactory.createCombinations(
-    CombinationOrder.REVOLVING_DOOR, 2, Domain.of(1, 2, 3).withMultiplicity(2));
+Combinatoric<Integer> multiset =
+    Domain.of(1, 2, 3).choose(2).withRepetition().order(CombinationOrder.REVOLVING_DOOR);
 ```
 
 `CombinationOrder.EADES_MCKAY` is the Eades–McKay order (Eades and McKay
@@ -157,20 +173,18 @@ over a value that is not in the combination:
 ```java
 // [1, 2], [1, 3], [2, 3], [2, 4], [1, 4], [3, 4]
 Combinatoric<Integer> eadesMcKay =
-    CombinatoricFactory.createCombinations(CombinationOrder.EADES_MCKAY, 2, 1, 2, 3, 4);
+    Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.EADES_MCKAY);
 
 // [3, 4], [1, 4], [2, 4], [2, 3], [1, 3], [1, 2]
 Combinatoric<Integer> chase =
-    CombinatoricFactory.createCombinations(CombinationOrder.CHASE, 2, 1, 2, 3, 4);
+    Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.CHASE);
 ```
 
 With unrestricted repetition, both orders list the combinations through the
 usual correspondence with combinations of a set (`x[i] = c[i] + i`), so each
 step changes one element without passing another. Neither order is defined for
 restricted repetition, where some value can repeat more than once but fewer
-than `k` times, so those domains throw `UnsupportedOperationException`.
-`ChaseCombinations.supports(k, domain)` and
-`EadesMcKayCombinations.supports(k, domain)` check a domain first.
+than `k` times, so `order()` rejects those domains.
 
 `PermutationOrder.REFLECTED` reflects lexicographic order: permutations are
 grouped by their first element, and every second group is listed in reverse,
@@ -180,8 +194,7 @@ changes one position to a neighbouring value. For a domain without like
 elements each step changes one position or swaps two. Reflected order is not
 always a Gray code when some value can repeat more than once but fewer than `k`
 times, for example the 3-permutations of `{1, 2, 2, 3, 3}`, so those
-domains throw `UnsupportedOperationException` for now.
-`ReflectedPermutations.supports(k, domain)` checks a domain first.
+domains are rejected for now.
 
 `PermutationOrder.SWAP` lists the permutations of every element of a domain, with
 any like elements, so that each permutation differs from the one before it by
@@ -191,7 +204,7 @@ elements and `d` unique values, and iterates in `O(n)` steps per permutation:
 ```java
 // [1, 1, 2, 2], [1, 2, 1, 2], [1, 2, 2, 1], [2, 1, 2, 1], [2, 1, 1, 2], [2, 2, 1, 1]
 Combinatoric<Integer> swaps =
-    CombinatoricFactory.createPermutations(PermutationOrder.SWAP, 4, 1, 1, 2, 2);
+    Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.SWAP);
 ```
 
 The order peels off the first value. The positions of its copies are a bit
@@ -202,8 +215,7 @@ the first value with another element, and the rank is a mixed radix number of
 the bit string ranks. We have not found this construction in the literature:
 Ko and Ruskey (1992) give a swap Gray code for multiset permutations without
 ranking. Swap order needs `k` to equal the total size of the domain, and other
-lengths throw `UnsupportedOperationException`. `SwapPermutations.supports(k,
-domain)` checks a domain first.
+lengths are rejected.
 
 `PermutationOrder.STEINHAUS_JOHNSON_TROTTER` is plain changes (Trotter 1962,
 Johnson 1963; Algorithm P in TAOCP 7.2.1.2). Each permutation differs from the
@@ -211,8 +223,8 @@ one before it by swapping two adjacent positions:
 
 ```java
 // [1, 2, 3], [1, 3, 2], [3, 1, 2], [3, 2, 1], [2, 3, 1], [2, 1, 3]
-Combinatoric<Integer> plain = CombinatoricFactory.createPermutations(
-    PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 3, 1, 2, 3);
+Combinatoric<Integer> plain =
+    Domain.of(1, 2, 3).arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
 ```
 
 When `k` is smaller than the domain, permutations are grouped by the set of
@@ -223,9 +235,7 @@ position to a value that no other value of the permutation lies between.
 Adjacent transpositions cannot list the permutations of most domains with like
 elements: each swap changes the parity of the number of inversions, and four
 of the six arrangements of `1, 1, 2, 2` are even, so no list can alternate. Those
-domains
-throw `UnsupportedOperationException`. Use
-`SteinhausJohnsonTrotterPermutations.supports(k, domain)` to check a domain.
+domains are rejected, unless `k` is at most one, where no value can repeat.
 
 `PermutationOrder.TWO_CHANGE` covers the domains and lengths that `REFLECTED`
 and `SWAP` reject, including shorter permutations with restricted repetition.
@@ -237,7 +247,7 @@ and none by more:
 // [1, 1], [2, 1], [3, 1], [1, 3], [1, 2], [2, 3], [3, 2]
 // [1, 2] -> [2, 3] replaces both elements, the only two-change step.
 Combinatoric<Integer> twoChange =
-    CombinatoricFactory.createPermutations(PermutationOrder.TWO_CHANGE, 2, 1, 1, 2, 3);
+    Domain.of(1, 1, 2, 3).arrange(2).order(PermutationOrder.TWO_CHANGE);
 ```
 
 The order peels off the first value and groups permutations by how many copies
@@ -308,14 +318,12 @@ place, so `get(long)` and `longIndexOf` take time linear in the number of
 values, with no counting tables. On 20 distinct values that is about 130 ns per
 call, where lexicographic order takes about 60 µs. The order is neither
 lexicographic nor a Gray code. For `k` shorter than the domain, the same steps
-stop after `k` swaps. Domains with like elements throw
-`UnsupportedOperationException`; `MyrvoldRuskeyPermutations.supports(k, domain)`
-checks a domain first.
+stop after `k` swaps. Domains with like elements are rejected.
 
 ```java
 // [b, c, a], [c, a, b], [b, a, c], [c, b, a], [a, c, b], [a, b, c]
 Combinatoric<String> fast =
-    CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, 3, "a", "b", "c");
+    Domain.of("a", "b", "c").arrange(3).order(PermutationOrder.MYRVOLD_RUSKEY);
 ```
 
 ### Cool-lex
@@ -329,38 +337,37 @@ element, which makes iteration cheap.
 ```java
 // [1, 2], [2, 3], [1, 3], [2, 4], [3, 4], [1, 4]
 Combinatoric<Integer> cool =
-    CombinatoricFactory.createCombinations(CombinationOrder.COOL_LEX, 2, 1, 2, 3, 4);
+    Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.COOL_LEX);
 
 // [2, 1, 1], [1, 2, 1], [1, 1, 2]
 Combinatoric<Integer> shifts =
-    CombinatoricFactory.createPermutations(PermutationOrder.COOL_LEX, 3, 1, 1, 2);
+    Domain.of(1, 1, 2).arrange(3).order(PermutationOrder.COOL_LEX);
 ```
 
 Cool-lex combinations are defined for domains without like elements and for
 unrestricted repetition, and they rank in `O(k)` steps.
 Cool-lex permutations support any like elements, but only as permutations of
 the whole domain, so `k` must be the size of the domain. Other domains and
-lengths throw `UnsupportedOperationException`; `CoolLexCombinations.supports`
-and `CoolLexPermutations.supports` check them first. Ranking cool-lex
+lengths are rejected. Ranking cool-lex
 permutations takes up to `O(n^2 d)` steps for `n` elements with `d` unique
 values, because no faster ranking is published.
 
 ### Repetition
 
 The multiplicity of each value in the domain limits how many times it can
-repeat. `Domain.withMultiplicity` sets the same limit for every value, so
-combinations or permutations with unrestricted repetition use a multiplicity
-of `k`:
+repeat. `withRepetition()` lets every value repeat up to `k` times, which is
+unrestricted repetition, and `Domain.withMultiplicity` sets any other limit for
+every value:
 
 ```java
-Domain<Integer> domain = Domain.of(1, 2, 3).withMultiplicity(4);
-
 // the 15 combinations of length 4 with repetition
-Combinatoric<Integer> multisets = CombinatoricFactory.createCombinations(4, domain);
+Combinatoric<Integer> multisets = Domain.of(1, 2, 3).choose(4).withRepetition();
 
 // the 81 sequences of length 4 over {1, 2, 3}
-Combinatoric<Integer> sequences =
-    CombinatoricFactory.createPermutations(PermutationOrder.LEXICOGRAPHIC, 4, domain);
+Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).withRepetition();
+
+// each value at most twice
+Combinatoric<Integer> pairs = Domain.of(1, 2, 3).withMultiplicity(2).choose(4);
 ```
 
 ### Streams
@@ -375,7 +382,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(6, domain);
+Combinatoric<Integer> combinations = Domain.of(domain).choose(6);
 
 long total = combinations.stream().count();
 
@@ -408,13 +415,13 @@ changed, and `evaluate` once per element. A permutation Gray code such as
 
 ```java
 import com.xiantrimble.combinatorics.AbstractCombinatoricHandler;
-import com.xiantrimble.combinatorics.CombinatoricFactory;
 import com.xiantrimble.combinatorics.CombinatoricGenerator;
+import com.xiantrimble.combinatorics.Domain;
 import com.xiantrimble.combinatorics.PermutationOrder;
 import java.util.Arrays;
 
-CombinatoricGenerator<Integer> generator = CombinatoricFactory.createPermutationsGenerator(
-    PermutationOrder.STEINHAUS_JOHNSON_TROTTER, 4, 1, 2, 3, 4);
+CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3, 4).arrange(4)
+    .order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).generator();
 generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
   private Integer[] state;
   public void init(Integer[] state) { this.state = state; } // updated in place
@@ -425,8 +432,7 @@ generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
 generator.range(0, 12).execute(); // the first 12 of the 24 permutations
 ```
 
-`CombinatoricFactory.createGenerator(combinatoric)` makes a generator for any
-`Combinatoric`, including a `subList`.
+`generator()` makes a generator for any `Combinatoric`, including a `subList`.
 
 ### Indexing and Sub-ranges
 
@@ -435,8 +441,8 @@ position. Large collections use the `long`-based APIs (`longSize`, `get(long)`,
 `subList(long, long)`):
 
 ```java
-import com.xiantrimble.combinatorics.CombinatoricFactory;
 import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Domain;
 import java.util.Arrays;
 
 int k = 6;
@@ -445,7 +451,7 @@ for (int i = 0; i < domain.length; i++) {
   domain[i] = i + 1;
 }
 
-Combinatoric<Integer> combinations = CombinatoricFactory.createCombinations(k, domain);
+Combinatoric<Integer> combinations = Domain.of(domain).choose(k);
 
 // the 1,000,000th combination
 System.out.println(Arrays.toString(combinations.get(1_000_000L)));
@@ -461,26 +467,23 @@ boolean present = combinations.contains(new Integer[] {1, 2, 3, 4, 5, 6});
 
 ### Counting Combinations and Permutations
 
-The `CombMathUtils` class computes the number of combinations (`c`) and
-permutations (`p`) of a given length `k` for a domain, without iterating. The
-counts are derived from the domain's multiplicity (the rank of each distinct
-element), which is obtained from a `Domain` via
-`CombinatoricFactory.createDomain` and `Domain.toMultiplicity`:
+`exactSize()` counts the combinations or permutations as a `BigInteger`, without
+iterating, so it works past `Long.MAX_VALUE`:
 
 ```java
-import com.xiantrimble.combinatorics.CombMathUtils;
-import com.xiantrimble.combinatorics.CombinatoricFactory;
 import com.xiantrimble.combinatorics.Domain;
+import java.math.BigInteger;
 
-int k = 6;
-Integer[] domain = {1, 1, 1, 1, 2, 2, 2, 3, 3, 4};
+Domain<Integer> domain = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4);
 
-// c(k, m) — number of combinations
-Domain<Integer> domainObj = CombinatoricFactory.createDomain(domain);
-int[] multiplicity = domainObj.toMultiplicity();
-
-long combinationCount = CombMathUtils.c(k, multiplicity);
-
-// p(k, m) — number of permutations
-long permutationCount = CombMathUtils.p(k, multiplicity);
+BigInteger combinationCount = domain.choose(6).exactSize();
+BigInteger permutationCount = domain.arrange(6).exactSize();
 ```
+
+`longSize()` gives the same count as a `long`. A `Combinatoric` is indexed by a
+`long`, so `order()` throws `ArithmeticException` when there are more than
+`Long.MAX_VALUE` results.
+
+`CombMathUtils.c(k, multiplicity)` and `CombMathUtils.p(k, multiplicity)` count
+from a domain's `toMultiplicity()` as a `long`, and they overflow silently past
+`Long.MAX_VALUE`.

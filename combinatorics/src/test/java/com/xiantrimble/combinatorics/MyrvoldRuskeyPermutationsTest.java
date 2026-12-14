@@ -231,7 +231,7 @@ public class MyrvoldRuskeyPermutationsTest {
 
   @Test
   public void parallelStreams() {
-    Combinatoric<Integer> permutations = CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, 6, range(9));
+    Combinatoric<Integer> permutations = Domain.of(range(9)).arrange(6).order(PermutationOrder.MYRVOLD_RUSKEY);
     assertTrue(permutations instanceof MyrvoldRuskeyPermutations);
     assertEquals(60_480, permutations.longSize());
     Set<List<Integer>> distinct = permutations.parallelStream().map(Arrays::asList).collect(Collectors.toSet());
@@ -256,10 +256,10 @@ public class MyrvoldRuskeyPermutationsTest {
       catch (UnsupportedOperationException expected) {
       }
       try {
-        CombinatoricFactory.createPermutations(PermutationOrder.MYRVOLD_RUSKEY, 2, domain);
+        domain.arrange(2).order(PermutationOrder.MYRVOLD_RUSKEY);
         fail();
       }
-      catch (UnsupportedOperationException expected) {
+      catch (IllegalArgumentException expected) {
       }
     }
     assertTrue(MyrvoldRuskeyPermutations.supports(2, Domain.of(1, 2, 3)));

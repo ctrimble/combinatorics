@@ -17,9 +17,11 @@ package com.xiantrimble.combinatorics;
 
 import java.util.AbstractList;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
@@ -35,6 +37,16 @@ import net.karneim.pojobuilder.GeneratePojoBuilder;
  * number of unique elements and {@link #get(int)} reports the unique element at the given
  * grouping index.  The flat, fully expanded view of the domain is available through
  * {@link #flatView()} and is constructed eagerly when this domain is built.
+ *
+ * <p>
+ * Values keep the order in which they first appear, and that order is the order the
+ * combinations and permutations use: {@code Domain.of(2, 2, 1)} makes {@code 2} the lowest
+ * value.  Use {@link #sorted()} for natural order.
+ *
+ * <p>
+ * A domain is also where combinations and permutations start: {@link #choose(int)},
+ * {@link #arrange(int)} and {@link #arrangeAll()} configure them, for example
+ * {@code Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.CHASE)}.
  *
  * @author Christian Trimble
  *
@@ -80,15 +92,13 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
   }
 
   private static <E> List<Domain.Element<E>> group(final E[] domain) {
-    Arrays.sort(domain);
-    final List<Domain.Element<E>> groups = new ArrayList<Domain.Element<E>>(domain.length);
-    for(int i = 0; i < domain.length; ) {
-      int cur = i;
-      int count = 0;
-      for(; i < domain.length && domain[cur].equals(domain[i]); i++) {
-        count++;
-      }
-      groups.add(Domain.Element.of(domain[cur], count));
+    final Map<E, Integer> counts = new LinkedHashMap<E, Integer>(domain.length * 2);
+    for(E value : domain) {
+      counts.merge(Objects.requireNonNull(value, "domain elements must not be null"), 1, Integer::sum);
+    }
+    final List<Domain.Element<E>> groups = new ArrayList<Domain.Element<E>>(counts.size());
+    for(Map.Entry<E, Integer> entry : counts.entrySet()) {
+      groups.add(Domain.Element.of(entry.getKey(), entry.getValue()));
     }
     return groups;
   }
@@ -119,6 +129,7 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
 
   /**
    * Creates a domain from the specified elements, treating each as a single occurrence.
+   * Like elements are grouped, and values keep the order in which they first appear.
    *
    * @param domain the elements that make up this domain.
    * @return a new Domain.
@@ -220,6 +231,66 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
       repeated.add(Domain.Element.of(group.getValue(), multiplicity));
     }
     return new Domain<E>(repeated, componentType);
+  }
+
+  /**
+   * Returns a new domain with the same elements, ordered by the natural ordering of their
+   * values.
+   *
+   * @return a new domain in natural order.
+   * @throws ClassCastException if the values are not {@link Comparable}.
+   */
+  @SuppressWarnings("unchecked")
+  public Domain<E> sorted() {
+    return sorted((Comparator<? super E>)Comparator.naturalOrder());
+  }
+
+  /**
+   * Returns a new domain with the same elements, ordered by the specified comparator.
+   *
+   * @param comparator the order of the values.
+   * @return a new domain in the order of the comparator.
+   */
+  public Domain<E> sorted(final Comparator<? super E> comparator) {
+    final List<Domain.Element<E>> ordered = new ArrayList<Domain.Element<E>>(elements);
+    ordered.sort(Comparator.comparing(Domain.Element::getValue, comparator));
+    return new Domain<E>(ordered, componentType);
+  }
+
+  /**
+   * Starts configuring the combinations of length {@code k} over this domain.  Choose an
+   * order with {@link Selection#order(CombinationOrder)}; without one, the selection is
+   * itself the combinations in lexicographic order.
+   *
+   * @param k the length of the combinations.
+   * @return the combinations of length {@code k}, ready to be put in an order.
+   * @throws IllegalArgumentException if {@code k} is negative.
+   */
+  public Selection<E> choose(final int k) {
+    return new Selection<E>(this, k);
+  }
+
+  /**
+   * Starts configuring the permutations of length {@code k} over this domain.  Choose an
+   * order with {@link Arrangement#order(PermutationOrder)}; without one, the arrangement is
+   * itself the permutations in lexicographic order.
+   *
+   * @param k the length of the permutations.
+   * @return the permutations of length {@code k}, ready to be put in an order.
+   * @throws IllegalArgumentException if {@code k} is negative.
+   */
+  public Arrangement<E> arrange(final int k) {
+    return new Arrangement<E>(this, k);
+  }
+
+  /**
+   * Starts configuring the permutations of every element of this domain, the same as
+   * {@code arrange(totalSize())}.
+   *
+   * @return the permutations of the whole domain, ready to be put in an order.
+   */
+  public Arrangement<E> arrangeAll() {
+    return arrange(totalSize());
   }
 
   /**

@@ -69,6 +69,6 @@ public class CombinationsIndexOfTest {
 
   @SafeVarargs
   public static <E> Combinatoric<E> combinations(int k, E... domain) {
-    return CombinatoricFactory.createCombinations(k, domain);
+    return Domain.of(domain).choose(k);
   }
 }
