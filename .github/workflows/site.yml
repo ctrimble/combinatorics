@@ -1,0 +1,89 @@
+name: Project site
+
+# Builds the project site in site/ with the library's Javadoc under /apidocs/,
+# and deploys it to GitHub Pages on pushes to develop. Pull requests that touch
+# the site or the library build it without deploying, so a broken page or
+# Javadoc error shows up before merge.
+#
+# Deploying needs the repository's Pages source set to "GitHub Actions"
+# (Settings > Pages > Build and deployment > Source).
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'site/**'
+      - 'combinatorics/**'
+      - 'pom.xml'
+      - '.github/workflows/site.yml'
+  pull_request:
+    branches-ignore: [gh-pages]
+    paths:
+      - 'site/**'
+      - 'combinatorics/**'
+      - 'pom.xml'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: maven
+
+      - name: Build the library and its Javadoc
+        run: mvn -B -ntp -pl combinatorics -am compile javadoc:javadoc
+
+      - name: Generate the order examples from the library
+        run: |
+          jshell -R-Djava.util.prefs.userRoot="$RUNNER_TEMP/jshell-prefs" \
+            --class-path combinatorics/target/classes site/scripts/orders.jsh > "$RUNNER_TEMP/orders.json"
+          if ! diff -q site/src/data/orders.json "$RUNNER_TEMP/orders.json" > /dev/null; then
+            echo "::warning file=site/src/data/orders.json::The committed examples differ from the library's output. Run 'npm run examples' in site/ and commit the result."
+          fi
+          cp "$RUNNER_TEMP/orders.json" site/src/data/orders.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the site
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Add the Javadoc
+        run: cp -R combinatorics/target/reports/apidocs site/dist/apidocs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
