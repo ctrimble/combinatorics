@@ -1,0 +1,43 @@
+---
+title: "Chase's sequence"
+description: "Chase's sequence: each step moves one value to a neighbour, or two along over a value not in the combination."
+sidebar:
+  order: 4
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`CombinationOrder.CHASE` is Chase's sequence, a strong minimal change order. Each step moves one value of the combination to a neighbouring value, or two values along, jumping over a value that is not in the combination.
+
+- **Each step:** moves one value to a neighbouring value, or two along over a value that is not in the combination
+- **Domains:** no repeated values, or unrestricted repetition
+- **Cost:** ranking and unranking take `O(n + k)`
+
+## What it supports
+
+Chase's sequence is defined for domains without repeated values and for unrestricted repetition, where every value can repeat up to `k` times. With unrestricted repetition the combinations are listed through the usual correspondence with combinations of a set (`x[i] = c[i] + i`), so each step changes one value without passing another. Restricted repetition is rejected.
+
+Every combination order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="combination.CHASE" />
+
+## Examples
+
+The 3-combinations of five values. The list starts with the largest values.
+
+<OrderExample order="combination.CHASE" example="set" />
+
+With unrestricted repetition.
+
+<OrderExample order="combination.CHASE" example="unrestricted" />
+
+## How it works
+
+Knuth gives it as Algorithm C in TAOCP 7.2.1.3. Because each step moves one value by at most two places, it suits problems where neighbouring values are cheap to swap in, such as sliding windows over sorted data.
+
+## Further reading
+
+- Wikipedia has no article on this order.
+- Phillip J. Chase, "Combination generation and Graylex ordering", *Congressus Numerantium* 69 (1989), 215–242.
+- Donald E. Knuth, *The Art of Computer Programming*, Volume 4A, section 7.2.1.3, Algorithm C.

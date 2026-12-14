@@ -1,0 +1,42 @@
+---
+title: "Swap"
+description: "A ranked Gray code for permutations of every element of any multiset: each step swaps two positions."
+sidebar:
+  order: 3
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.SWAP` lists the permutations of every element of a domain, with any repeated values, so that each permutation differs from the one before it by swapping two positions.
+
+- **Each step:** swaps two positions
+- **Domains:** any repeated values; permutations of the whole domain only
+- **Cost:** ranking and unranking take `O(n · d)` for `n` elements and `d` unique values; each step takes `O(n)`
+
+## What it supports
+
+Swap order supports any repeated values, but only permutations of the whole domain, so `k` must equal the size of the domain. Shorter permutations are rejected; use [two-change](/combinatorics/orders/permutations/two-change/) for them.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.SWAP" />
+
+## Examples
+
+The permutations of `{1, 1, 2, 2, 3}`. Each step swaps two positions.
+
+<OrderExample order="permutation.SWAP" example="multiset" />
+
+The permutations of four distinct values.
+
+<OrderExample order="permutation.SWAP" example="set" />
+
+## How it works
+
+The order peels off the first value. The positions of its copies are a bit string, listed in [Eades–McKay order](/combinatorics/orders/combinations/eades-mckay/), where each step moves one bit across a run of the other bit, and the bit strings are listed in reverse for every second permutation of the other values. Each step then swaps a copy of the first value with another element, and the rank is a mixed radix number of the bit string ranks. Ko and Ruskey (1992) give a swap Gray code for multiset permutations without ranking; we have not found this ranked construction in the literature.
+
+## Further reading
+
+- Wikipedia has no article on this order.
+- Chun Wa Ko and Frank Ruskey, "Generating permutations of a bag by interchanges", *Information Processing Letters* 41 (1992), 263–269.

@@ -1,0 +1,1133 @@
+{
+  "combination.LEXICOGRAPHIC": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values",
+        "code": "Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.LEXICOGRAPHIC)",
+        "size": 10,
+        "rows": [
+          [1, 2, 3],
+          [1, 2, 4],
+          [1, 2, 5],
+          [1, 3, 4],
+          [1, 3, 5],
+          [1, 4, 5],
+          [2, 3, 4],
+          [2, 3, 5],
+          [2, 4, 5],
+          [3, 4, 5]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.LEXICOGRAPHIC)",
+        "size": 10,
+        "rows": [
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 1, 3],
+          [1, 2, 2],
+          [1, 2, 3],
+          [1, 3, 3],
+          [2, 2, 2],
+          [2, 2, 3],
+          [2, 3, 3],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "restricted",
+        "label": "Restricted repetition",
+        "code": "Domain.of(1, 1, 2, 2, 3).choose(3).order(CombinationOrder.LEXICOGRAPHIC)",
+        "size": 5,
+        "rows": [
+          [1, 1, 2],
+          [1, 1, 3],
+          [1, 2, 2],
+          [1, 2, 3],
+          [2, 2, 3]
+        ]
+      }
+    ]
+  },
+  "combination.COLEXICOGRAPHIC": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values",
+        "code": "Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.COLEXICOGRAPHIC)",
+        "size": 10,
+        "rows": [
+          [1, 2, 3],
+          [1, 2, 4],
+          [1, 3, 4],
+          [2, 3, 4],
+          [1, 2, 5],
+          [1, 3, 5],
+          [2, 3, 5],
+          [1, 4, 5],
+          [2, 4, 5],
+          [3, 4, 5]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.COLEXICOGRAPHIC)",
+        "size": 10,
+        "rows": [
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 2, 2],
+          [2, 2, 2],
+          [1, 1, 3],
+          [1, 2, 3],
+          [2, 2, 3],
+          [1, 3, 3],
+          [2, 3, 3],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "restricted",
+        "label": "Restricted repetition",
+        "code": "Domain.of(1, 1, 2, 2, 3).choose(3).order(CombinationOrder.COLEXICOGRAPHIC)",
+        "size": 5,
+        "rows": [
+          [1, 1, 2],
+          [1, 2, 2],
+          [1, 1, 3],
+          [1, 2, 3],
+          [2, 2, 3]
+        ]
+      }
+    ]
+  },
+  "combination.REVOLVING_DOOR": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values",
+        "code": "Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.REVOLVING_DOOR)",
+        "size": 10,
+        "rows": [
+          [1, 2, 3],
+          [1, 3, 4],
+          [2, 3, 4],
+          [1, 2, 4],
+          [1, 4, 5],
+          [2, 4, 5],
+          [3, 4, 5],
+          [1, 3, 5],
+          [2, 3, 5],
+          [1, 2, 5]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.REVOLVING_DOOR)",
+        "size": 10,
+        "rows": [
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 2, 2],
+          [2, 2, 2],
+          [2, 2, 3],
+          [1, 2, 3],
+          [1, 1, 3],
+          [1, 3, 3],
+          [2, 3, 3],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "restricted",
+        "label": "Restricted repetition",
+        "code": "Domain.of(1, 1, 2, 2, 3).choose(3).order(CombinationOrder.REVOLVING_DOOR)",
+        "size": 5,
+        "rows": [
+          [1, 1, 2],
+          [1, 2, 2],
+          [2, 2, 3],
+          [1, 2, 3],
+          [1, 1, 3]
+        ]
+      }
+    ]
+  },
+  "combination.COOL_LEX": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values",
+        "code": "Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.COOL_LEX)",
+        "size": 10,
+        "rows": [
+          [1, 2, 3],
+          [2, 3, 4],
+          [1, 3, 4],
+          [1, 2, 4],
+          [2, 3, 5],
+          [1, 3, 5],
+          [2, 4, 5],
+          [3, 4, 5],
+          [1, 4, 5],
+          [1, 2, 5]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.COOL_LEX)",
+        "size": 10,
+        "rows": [
+          [1, 1, 1],
+          [2, 2, 2],
+          [1, 2, 2],
+          [1, 1, 2],
+          [2, 2, 3],
+          [1, 2, 3],
+          [2, 3, 3],
+          [3, 3, 3],
+          [1, 3, 3],
+          [1, 1, 3]
+        ]
+      },
+      {
+        "id": "restricted",
+        "label": "Restricted repetition",
+        "code": "Domain.of(1, 1, 2, 2, 3).choose(3).order(CombinationOrder.COOL_LEX)",
+        "error": "COOL_LEX needs every value to appear once, or every value to be able to repeat k times, but value 1 can only repeat 2 times and k is 3. These orders support this setup: LEXICOGRAPHIC, COLEXICOGRAPHIC, REVOLVING_DOOR."
+      }
+    ]
+  },
+  "combination.CHASE": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values",
+        "code": "Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.CHASE)",
+        "size": 10,
+        "rows": [
+          [3, 4, 5],
+          [1, 4, 5],
+          [2, 4, 5],
+          [2, 3, 5],
+          [1, 3, 5],
+          [1, 2, 5],
+          [1, 2, 3],
+          [1, 2, 4],
+          [1, 3, 4],
+          [2, 3, 4]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.CHASE)",
+        "size": 10,
+        "rows": [
+          [3, 3, 3],
+          [1, 3, 3],
+          [2, 3, 3],
+          [2, 2, 3],
+          [1, 2, 3],
+          [1, 1, 3],
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 2, 2],
+          [2, 2, 2]
+        ]
+      },
+      {
+        "id": "restricted",
+        "label": "Restricted repetition",
+        "code": "Domain.of(1, 1, 2, 2, 3).choose(3).order(CombinationOrder.CHASE)",
+        "error": "CHASE needs every value to appear once, or every value to be able to repeat k times, but value 1 can only repeat 2 times and k is 3. These orders support this setup: LEXICOGRAPHIC, COLEXICOGRAPHIC, REVOLVING_DOOR."
+      }
+    ]
+  },
+  "combination.EADES_MCKAY": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values",
+        "code": "Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.EADES_MCKAY)",
+        "size": 10,
+        "rows": [
+          [1, 2, 3],
+          [1, 2, 4],
+          [1, 3, 4],
+          [2, 3, 4],
+          [2, 3, 5],
+          [1, 3, 5],
+          [1, 2, 5],
+          [1, 4, 5],
+          [2, 4, 5],
+          [3, 4, 5]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.EADES_MCKAY)",
+        "size": 10,
+        "rows": [
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 2, 2],
+          [2, 2, 2],
+          [2, 2, 3],
+          [1, 2, 3],
+          [1, 1, 3],
+          [1, 3, 3],
+          [2, 3, 3],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "restricted",
+        "label": "Restricted repetition",
+        "code": "Domain.of(1, 1, 2, 2, 3).choose(3).order(CombinationOrder.EADES_MCKAY)",
+        "error": "EADES_MCKAY needs every value to appear once, or every value to be able to repeat k times, but value 1 can only repeat 2 times and k is 3. These orders support this setup: LEXICOGRAPHIC, COLEXICOGRAPHIC, REVOLVING_DOOR."
+      }
+    ]
+  },
+  "permutation.LEXICOGRAPHIC": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.LEXICOGRAPHIC)",
+        "size": 24,
+        "rows": [
+          [1, 2, 3, 4],
+          [1, 2, 4, 3],
+          [1, 3, 2, 4],
+          [1, 3, 4, 2],
+          [1, 4, 2, 3],
+          [1, 4, 3, 2],
+          [2, 1, 3, 4],
+          [2, 1, 4, 3],
+          [2, 3, 1, 4],
+          [2, 3, 4, 1],
+          [2, 4, 1, 3],
+          [2, 4, 3, 1],
+          [3, 1, 2, 4],
+          [3, 1, 4, 2],
+          [3, 2, 1, 4],
+          [3, 2, 4, 1],
+          [3, 4, 1, 2],
+          [3, 4, 2, 1],
+          [4, 1, 2, 3],
+          [4, 1, 3, 2],
+          [4, 2, 1, 3],
+          [4, 2, 3, 1],
+          [4, 3, 1, 2],
+          [4, 3, 2, 1]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.LEXICOGRAPHIC)",
+        "size": 12,
+        "rows": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 1],
+          [2, 3],
+          [2, 4],
+          [3, 1],
+          [3, 2],
+          [3, 4],
+          [4, 1],
+          [4, 2],
+          [4, 3]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.LEXICOGRAPHIC)",
+        "size": 27,
+        "rows": [
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 1, 3],
+          [1, 2, 1],
+          [1, 2, 2],
+          [1, 2, 3],
+          [1, 3, 1],
+          [1, 3, 2],
+          [1, 3, 3],
+          [2, 1, 1],
+          [2, 1, 2],
+          [2, 1, 3],
+          [2, 2, 1],
+          [2, 2, 2],
+          [2, 2, 3],
+          [2, 3, 1],
+          [2, 3, 2],
+          [2, 3, 3],
+          [3, 1, 1],
+          [3, 1, 2],
+          [3, 1, 3],
+          [3, 2, 1],
+          [3, 2, 2],
+          [3, 2, 3],
+          [3, 3, 1],
+          [3, 3, 2],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.LEXICOGRAPHIC)",
+        "size": 30,
+        "rows": [
+          [1, 1, 2, 2, 3],
+          [1, 1, 2, 3, 2],
+          [1, 1, 3, 2, 2],
+          [1, 2, 1, 2, 3],
+          [1, 2, 1, 3, 2],
+          [1, 2, 2, 1, 3],
+          [1, 2, 2, 3, 1],
+          [1, 2, 3, 1, 2],
+          [1, 2, 3, 2, 1],
+          [1, 3, 1, 2, 2],
+          [1, 3, 2, 1, 2],
+          [1, 3, 2, 2, 1],
+          [2, 1, 1, 2, 3],
+          [2, 1, 1, 3, 2],
+          [2, 1, 2, 1, 3],
+          [2, 1, 2, 3, 1],
+          [2, 1, 3, 1, 2],
+          [2, 1, 3, 2, 1],
+          [2, 2, 1, 1, 3],
+          [2, 2, 1, 3, 1],
+          [2, 2, 3, 1, 1],
+          [2, 3, 1, 1, 2],
+          [2, 3, 1, 2, 1],
+          [2, 3, 2, 1, 1],
+          [3, 1, 1, 2, 2],
+          [3, 1, 2, 1, 2],
+          [3, 1, 2, 2, 1],
+          [3, 2, 1, 1, 2],
+          [3, 2, 1, 2, 1],
+          [3, 2, 2, 1, 1]
+        ]
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.LEXICOGRAPHIC)",
+        "size": 18,
+        "rows": [
+          [1, 1, 2],
+          [1, 1, 3],
+          [1, 2, 1],
+          [1, 2, 2],
+          [1, 2, 3],
+          [1, 3, 1],
+          [1, 3, 2],
+          [2, 1, 1],
+          [2, 1, 2],
+          [2, 1, 3],
+          [2, 2, 1],
+          [2, 2, 3],
+          [2, 3, 1],
+          [2, 3, 2],
+          [3, 1, 1],
+          [3, 1, 2],
+          [3, 2, 1],
+          [3, 2, 2]
+        ]
+      }
+    ]
+  },
+  "permutation.REFLECTED": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.REFLECTED)",
+        "size": 24,
+        "rows": [
+          [1, 2, 3, 4],
+          [1, 2, 4, 3],
+          [1, 3, 4, 2],
+          [1, 3, 2, 4],
+          [1, 4, 2, 3],
+          [1, 4, 3, 2],
+          [2, 4, 3, 1],
+          [2, 4, 1, 3],
+          [2, 3, 1, 4],
+          [2, 3, 4, 1],
+          [2, 1, 4, 3],
+          [2, 1, 3, 4],
+          [3, 1, 2, 4],
+          [3, 1, 4, 2],
+          [3, 2, 4, 1],
+          [3, 2, 1, 4],
+          [3, 4, 1, 2],
+          [3, 4, 2, 1],
+          [4, 3, 2, 1],
+          [4, 3, 1, 2],
+          [4, 2, 1, 3],
+          [4, 2, 3, 1],
+          [4, 1, 3, 2],
+          [4, 1, 2, 3]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.REFLECTED)",
+        "size": 12,
+        "rows": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 4],
+          [2, 3],
+          [2, 1],
+          [3, 1],
+          [3, 2],
+          [3, 4],
+          [4, 3],
+          [4, 2],
+          [4, 1]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.REFLECTED)",
+        "size": 27,
+        "rows": [
+          [1, 1, 1],
+          [1, 1, 2],
+          [1, 1, 3],
+          [1, 2, 3],
+          [1, 2, 2],
+          [1, 2, 1],
+          [1, 3, 1],
+          [1, 3, 2],
+          [1, 3, 3],
+          [2, 3, 3],
+          [2, 3, 2],
+          [2, 3, 1],
+          [2, 2, 1],
+          [2, 2, 2],
+          [2, 2, 3],
+          [2, 1, 3],
+          [2, 1, 2],
+          [2, 1, 1],
+          [3, 1, 1],
+          [3, 1, 2],
+          [3, 1, 3],
+          [3, 2, 3],
+          [3, 2, 2],
+          [3, 2, 1],
+          [3, 3, 1],
+          [3, 3, 2],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.REFLECTED)",
+        "error": "REFLECTED needs every value to appear once, or every value to be able to repeat k times, but value 1 can only repeat 2 times and k is 5. These orders support this setup: LEXICOGRAPHIC, SWAP, COOL_LEX, TWO_CHANGE."
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.REFLECTED)",
+        "error": "REFLECTED needs every value to appear once, or every value to be able to repeat k times, but value 1 can only repeat 2 times and k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+      }
+    ]
+  },
+  "permutation.MYRVOLD_RUSKEY": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.MYRVOLD_RUSKEY)",
+        "size": 24,
+        "rows": [
+          [2, 3, 4, 1],
+          [4, 3, 1, 2],
+          [2, 4, 1, 3],
+          [2, 3, 1, 4],
+          [3, 4, 2, 1],
+          [3, 1, 4, 2],
+          [4, 1, 2, 3],
+          [3, 1, 2, 4],
+          [2, 4, 3, 1],
+          [4, 1, 3, 2],
+          [2, 1, 4, 3],
+          [2, 1, 3, 4],
+          [3, 2, 4, 1],
+          [3, 4, 1, 2],
+          [4, 2, 1, 3],
+          [3, 2, 1, 4],
+          [4, 3, 2, 1],
+          [1, 3, 4, 2],
+          [1, 4, 2, 3],
+          [1, 3, 2, 4],
+          [4, 2, 3, 1],
+          [1, 4, 3, 2],
+          [1, 2, 4, 3],
+          [1, 2, 3, 4]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.MYRVOLD_RUSKEY)",
+        "size": 12,
+        "rows": [
+          [4, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 1],
+          [4, 2],
+          [2, 3],
+          [2, 4],
+          [3, 1],
+          [3, 2],
+          [4, 3],
+          [3, 4]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.MYRVOLD_RUSKEY)",
+        "error": "MYRVOLD_RUSKEY needs values that do not repeat, but value 1 appears 3 times. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.MYRVOLD_RUSKEY)",
+        "error": "MYRVOLD_RUSKEY needs values that do not repeat, but value 1 appears 2 times. These orders support this setup: LEXICOGRAPHIC, SWAP, COOL_LEX, TWO_CHANGE."
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.MYRVOLD_RUSKEY)",
+        "error": "MYRVOLD_RUSKEY needs values that do not repeat, but value 1 appears 2 times. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+      }
+    ]
+  },
+  "permutation.SWAP": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.SWAP)",
+        "size": 24,
+        "rows": [
+          [1, 2, 3, 4],
+          [2, 1, 3, 4],
+          [2, 3, 1, 4],
+          [2, 3, 4, 1],
+          [3, 2, 4, 1],
+          [3, 2, 1, 4],
+          [3, 1, 2, 4],
+          [1, 3, 2, 4],
+          [1, 3, 4, 2],
+          [3, 1, 4, 2],
+          [3, 4, 1, 2],
+          [3, 4, 2, 1],
+          [4, 3, 2, 1],
+          [4, 3, 1, 2],
+          [4, 1, 3, 2],
+          [1, 4, 3, 2],
+          [1, 4, 2, 3],
+          [4, 1, 2, 3],
+          [4, 2, 1, 3],
+          [4, 2, 3, 1],
+          [2, 4, 3, 1],
+          [2, 4, 1, 3],
+          [2, 1, 4, 3],
+          [1, 2, 4, 3]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.SWAP)",
+        "error": "SWAP needs every element of the domain, so k must be 4, but k is 2. These orders support this setup: LEXICOGRAPHIC, REFLECTED, MYRVOLD_RUSKEY, STEINHAUS_JOHNSON_TROTTER, HEAP, TWO_CHANGE."
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.SWAP)",
+        "error": "SWAP needs every element of the domain, so k must be 9, but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.SWAP)",
+        "size": 30,
+        "rows": [
+          [1, 1, 2, 2, 3],
+          [1, 2, 1, 2, 3],
+          [1, 2, 2, 1, 3],
+          [1, 2, 2, 3, 1],
+          [2, 1, 2, 3, 1],
+          [2, 1, 2, 1, 3],
+          [2, 1, 1, 2, 3],
+          [2, 2, 1, 1, 3],
+          [2, 2, 1, 3, 1],
+          [2, 2, 3, 1, 1],
+          [2, 3, 2, 1, 1],
+          [2, 3, 1, 2, 1],
+          [2, 3, 1, 1, 2],
+          [2, 1, 1, 3, 2],
+          [2, 1, 3, 1, 2],
+          [2, 1, 3, 2, 1],
+          [1, 2, 3, 2, 1],
+          [1, 2, 3, 1, 2],
+          [1, 2, 1, 3, 2],
+          [1, 1, 2, 3, 2],
+          [1, 1, 3, 2, 2],
+          [1, 3, 1, 2, 2],
+          [1, 3, 2, 1, 2],
+          [1, 3, 2, 2, 1],
+          [3, 1, 2, 2, 1],
+          [3, 1, 2, 1, 2],
+          [3, 1, 1, 2, 2],
+          [3, 2, 1, 1, 2],
+          [3, 2, 1, 2, 1],
+          [3, 2, 2, 1, 1]
+        ]
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.SWAP)",
+        "error": "SWAP needs every element of the domain, so k must be 5, but k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+      }
+    ]
+  },
+  "permutation.STEINHAUS_JOHNSON_TROTTER": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
+        "size": 24,
+        "rows": [
+          [1, 2, 3, 4],
+          [1, 2, 4, 3],
+          [1, 4, 2, 3],
+          [4, 1, 2, 3],
+          [4, 1, 3, 2],
+          [1, 4, 3, 2],
+          [1, 3, 4, 2],
+          [1, 3, 2, 4],
+          [3, 1, 2, 4],
+          [3, 1, 4, 2],
+          [3, 4, 1, 2],
+          [4, 3, 1, 2],
+          [4, 3, 2, 1],
+          [3, 4, 2, 1],
+          [3, 2, 4, 1],
+          [3, 2, 1, 4],
+          [2, 3, 1, 4],
+          [2, 3, 4, 1],
+          [2, 4, 3, 1],
+          [4, 2, 3, 1],
+          [4, 2, 1, 3],
+          [2, 4, 1, 3],
+          [2, 1, 4, 3],
+          [2, 1, 3, 4]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
+        "size": 12,
+        "rows": [
+          [1, 2],
+          [2, 1],
+          [3, 1],
+          [1, 3],
+          [2, 3],
+          [3, 2],
+          [4, 2],
+          [2, 4],
+          [1, 4],
+          [4, 1],
+          [4, 3],
+          [3, 4]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
+        "error": "STEINHAUS_JOHNSON_TROTTER needs values that do not repeat, but value 1 appears 3 times. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
+        "error": "STEINHAUS_JOHNSON_TROTTER needs values that do not repeat, but value 1 appears 2 times. These orders support this setup: LEXICOGRAPHIC, SWAP, COOL_LEX, TWO_CHANGE."
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
+        "error": "STEINHAUS_JOHNSON_TROTTER needs values that do not repeat, but value 1 appears 2 times. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+      }
+    ]
+  },
+  "permutation.HEAP": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.HEAP)",
+        "size": 24,
+        "rows": [
+          [1, 2, 3, 4],
+          [2, 1, 3, 4],
+          [3, 1, 2, 4],
+          [1, 3, 2, 4],
+          [2, 3, 1, 4],
+          [3, 2, 1, 4],
+          [4, 2, 1, 3],
+          [2, 4, 1, 3],
+          [1, 4, 2, 3],
+          [4, 1, 2, 3],
+          [2, 1, 4, 3],
+          [1, 2, 4, 3],
+          [1, 3, 4, 2],
+          [3, 1, 4, 2],
+          [4, 1, 3, 2],
+          [1, 4, 3, 2],
+          [3, 4, 1, 2],
+          [4, 3, 1, 2],
+          [4, 3, 2, 1],
+          [3, 4, 2, 1],
+          [2, 4, 3, 1],
+          [4, 2, 3, 1],
+          [3, 2, 4, 1],
+          [2, 3, 4, 1]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.HEAP)",
+        "size": 12,
+        "rows": [
+          [1, 2],
+          [4, 2],
+          [3, 2],
+          [3, 1],
+          [4, 1],
+          [2, 1],
+          [2, 4],
+          [1, 4],
+          [3, 4],
+          [4, 3],
+          [1, 3],
+          [2, 3]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.HEAP)",
+        "error": "HEAP needs values that do not repeat, but value 1 appears 3 times. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.HEAP)",
+        "error": "HEAP needs values that do not repeat, but value 1 appears 2 times. These orders support this setup: LEXICOGRAPHIC, SWAP, COOL_LEX, TWO_CHANGE."
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.HEAP)",
+        "error": "HEAP needs values that do not repeat, but value 1 appears 2 times. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+      }
+    ]
+  },
+  "permutation.COOL_LEX": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.COOL_LEX)",
+        "size": 24,
+        "rows": [
+          [4, 3, 2, 1],
+          [1, 4, 3, 2],
+          [4, 1, 3, 2],
+          [3, 4, 1, 2],
+          [1, 3, 4, 2],
+          [3, 1, 4, 2],
+          [4, 3, 1, 2],
+          [2, 4, 3, 1],
+          [4, 2, 3, 1],
+          [1, 4, 2, 3],
+          [4, 1, 2, 3],
+          [2, 4, 1, 3],
+          [1, 2, 4, 3],
+          [2, 1, 4, 3],
+          [4, 2, 1, 3],
+          [3, 4, 2, 1],
+          [2, 3, 4, 1],
+          [3, 2, 4, 1],
+          [1, 3, 2, 4],
+          [3, 1, 2, 4],
+          [2, 3, 1, 4],
+          [1, 2, 3, 4],
+          [2, 1, 3, 4],
+          [3, 2, 1, 4]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.COOL_LEX)",
+        "error": "COOL_LEX needs every element of the domain, so k must be 4, but k is 2. These orders support this setup: LEXICOGRAPHIC, REFLECTED, MYRVOLD_RUSKEY, STEINHAUS_JOHNSON_TROTTER, HEAP, TWO_CHANGE."
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.COOL_LEX)",
+        "error": "COOL_LEX needs every element of the domain, so k must be 9, but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.COOL_LEX)",
+        "size": 30,
+        "rows": [
+          [3, 2, 2, 1, 1],
+          [1, 3, 2, 2, 1],
+          [3, 1, 2, 2, 1],
+          [2, 3, 1, 2, 1],
+          [1, 2, 3, 2, 1],
+          [2, 1, 3, 2, 1],
+          [3, 2, 1, 2, 1],
+          [1, 3, 2, 1, 2],
+          [3, 1, 2, 1, 2],
+          [1, 3, 1, 2, 2],
+          [1, 1, 3, 2, 2],
+          [3, 1, 1, 2, 2],
+          [2, 3, 1, 1, 2],
+          [1, 2, 3, 1, 2],
+          [2, 1, 3, 1, 2],
+          [1, 2, 1, 3, 2],
+          [1, 1, 2, 3, 2],
+          [2, 1, 1, 3, 2],
+          [3, 2, 1, 1, 2],
+          [2, 3, 2, 1, 1],
+          [2, 2, 3, 1, 1],
+          [1, 2, 2, 3, 1],
+          [2, 1, 2, 3, 1],
+          [2, 2, 1, 3, 1],
+          [1, 2, 2, 1, 3],
+          [2, 1, 2, 1, 3],
+          [1, 2, 1, 2, 3],
+          [1, 1, 2, 2, 3],
+          [2, 1, 1, 2, 3],
+          [2, 2, 1, 1, 3]
+        ]
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.COOL_LEX)",
+        "error": "COOL_LEX needs every element of the domain, so k must be 5, but k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+      }
+    ]
+  },
+  "permutation.TWO_CHANGE": {
+    "cases": [
+      {
+        "id": "set",
+        "label": "Distinct values, every element",
+        "code": "Domain.of(1, 2, 3, 4).arrange(4).order(PermutationOrder.TWO_CHANGE)",
+        "size": 24,
+        "rows": [
+          [1, 2, 3, 4],
+          [2, 1, 3, 4],
+          [2, 3, 1, 4],
+          [2, 3, 4, 1],
+          [3, 2, 4, 1],
+          [3, 2, 1, 4],
+          [3, 1, 2, 4],
+          [1, 3, 2, 4],
+          [1, 3, 4, 2],
+          [3, 1, 4, 2],
+          [3, 4, 1, 2],
+          [3, 4, 2, 1],
+          [4, 3, 2, 1],
+          [4, 3, 1, 2],
+          [4, 1, 3, 2],
+          [1, 4, 3, 2],
+          [1, 4, 2, 3],
+          [4, 1, 2, 3],
+          [4, 2, 1, 3],
+          [4, 2, 3, 1],
+          [2, 4, 3, 1],
+          [2, 4, 1, 3],
+          [2, 1, 4, 3],
+          [1, 2, 4, 3]
+        ]
+      },
+      {
+        "id": "set-short",
+        "label": "Distinct values, shorter",
+        "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.TWO_CHANGE)",
+        "size": 12,
+        "rows": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [4, 1],
+          [3, 1],
+          [2, 1],
+          [2, 3],
+          [2, 4],
+          [4, 2],
+          [3, 2],
+          [3, 4],
+          [4, 3]
+        ]
+      },
+      {
+        "id": "unrestricted",
+        "label": "Unrestricted repetition",
+        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.TWO_CHANGE)",
+        "size": 27,
+        "rows": [
+          [1, 1, 1],
+          [2, 1, 1],
+          [3, 1, 1],
+          [1, 3, 1],
+          [1, 1, 3],
+          [1, 1, 2],
+          [1, 2, 1],
+          [2, 2, 1],
+          [3, 2, 1],
+          [2, 3, 1],
+          [3, 3, 1],
+          [3, 1, 3],
+          [1, 3, 3],
+          [1, 2, 3],
+          [2, 1, 3],
+          [3, 1, 2],
+          [1, 3, 2],
+          [1, 2, 2],
+          [2, 1, 2],
+          [2, 2, 2],
+          [3, 2, 2],
+          [2, 3, 2],
+          [2, 2, 3],
+          [2, 3, 3],
+          [3, 2, 3],
+          [3, 3, 2],
+          [3, 3, 3]
+        ]
+      },
+      {
+        "id": "multiset",
+        "label": "Repeated values, every element",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(5).order(PermutationOrder.TWO_CHANGE)",
+        "size": 30,
+        "rows": [
+          [1, 1, 2, 2, 3],
+          [1, 2, 1, 2, 3],
+          [1, 2, 2, 1, 3],
+          [1, 2, 2, 3, 1],
+          [2, 1, 2, 3, 1],
+          [2, 1, 2, 1, 3],
+          [2, 1, 1, 2, 3],
+          [2, 2, 1, 1, 3],
+          [2, 2, 1, 3, 1],
+          [2, 2, 3, 1, 1],
+          [2, 3, 2, 1, 1],
+          [2, 3, 1, 2, 1],
+          [2, 3, 1, 1, 2],
+          [2, 1, 1, 3, 2],
+          [2, 1, 3, 1, 2],
+          [2, 1, 3, 2, 1],
+          [1, 2, 3, 2, 1],
+          [1, 2, 3, 1, 2],
+          [1, 2, 1, 3, 2],
+          [1, 1, 2, 3, 2],
+          [1, 1, 3, 2, 2],
+          [1, 3, 1, 2, 2],
+          [1, 3, 2, 1, 2],
+          [1, 3, 2, 2, 1],
+          [3, 1, 2, 2, 1],
+          [3, 1, 2, 1, 2],
+          [3, 1, 1, 2, 2],
+          [3, 2, 1, 1, 2],
+          [3, 2, 1, 2, 1],
+          [3, 2, 2, 1, 1]
+        ]
+      },
+      {
+        "id": "multiset-short",
+        "label": "Repeated values, shorter",
+        "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.TWO_CHANGE)",
+        "size": 18,
+        "rows": [
+          [1, 1, 2],
+          [1, 1, 3],
+          [1, 3, 1],
+          [3, 1, 1],
+          [2, 1, 1],
+          [1, 2, 1],
+          [1, 2, 2],
+          [1, 3, 2],
+          [1, 2, 3],
+          [2, 1, 3],
+          [2, 3, 1],
+          [3, 2, 1],
+          [3, 1, 2],
+          [2, 1, 2],
+          [2, 2, 1],
+          [2, 2, 3],
+          [2, 3, 2],
+          [3, 2, 2]
+        ]
+      },
+      {
+        "id": "two-change-step",
+        "label": "A two-change step",
+        "code": "Domain.of(1, 1, 2, 3).arrange(2).order(PermutationOrder.TWO_CHANGE)",
+        "size": 7,
+        "rows": [
+          [1, 1],
+          [2, 1],
+          [3, 1],
+          [1, 3],
+          [1, 2],
+          [2, 3],
+          [3, 2]
+        ]
+      }
+    ]
+  }
+}

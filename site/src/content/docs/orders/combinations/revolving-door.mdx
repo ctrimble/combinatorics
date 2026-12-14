@@ -1,0 +1,42 @@
+---
+title: "Revolving door"
+description: "A Gray code for combinations: each combination exchanges one value for another. For any domain, including repeated values."
+sidebar:
+  order: 3
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`CombinationOrder.REVOLVING_DOOR` is a Gray code: each combination differs from the one before it by exchanging one value for another, like one person leaving through a revolving door as another comes in.
+
+- **Each step:** exchanges one value for another
+- **Domains:** any, including restricted repetition
+- **Cost:** ranking, unranking and each step take `O(n + k)` for `n` unique values
+
+## What it supports
+
+Revolving door order supports every domain and every length. It is the only minimal change combination order here that handles restricted repetition, where a value can repeat more than once but fewer than `k` times.
+
+Every combination order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="combination.REVOLVING_DOOR" />
+
+## Examples
+
+The 3-combinations of five values.
+
+<OrderExample order="combination.REVOLVING_DOOR" example="set" />
+
+With repeated values, each step still exchanges one value.
+
+<OrderExample order="combination.REVOLVING_DOOR" example="restricted" />
+
+## How it works
+
+For a domain without repeated values this is Knuth's revolving door order (TAOCP 7.2.1.3), defined by the reflected recursion `R(n, k) = R(n − 1, k), reverse(R(n − 1, k − 1)) + a[n − 1]`. For a multiset, the same recursion runs over the number of copies `t` of the last unique value: the combinations with `t` copies come after those with `t − 1` copies, and are listed in reverse when `t` is odd. Moving from one group to the next adds a copy of the last value and removes one smaller value.
+
+## Further reading
+
+- Wikipedia has no article on this order.
+- Donald E. Knuth, *The Art of Computer Programming*, Volume 4A, section 7.2.1.3.

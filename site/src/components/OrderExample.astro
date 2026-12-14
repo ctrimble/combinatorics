@@ -1,0 +1,70 @@
+---
+/**
+ * Shows an example sequence from src/data/orders.json, which
+ * scripts/orders.jsh generates from the library itself. Positions that
+ * changed from the row before are highlighted.
+ */
+import { caseOf } from './orders';
+
+interface Props {
+  /** Order key in orders.json, such as "permutation.HEAP". */
+  order: string;
+  /** Case id within that order, such as "set". */
+  example: string;
+  /** Show at most this many rows. */
+  limit?: number;
+}
+
+const { order, example, limit } = Astro.props;
+const data = caseOf(order, example);
+if (!data.rows || data.size === undefined) throw new Error(`${order} rejects case ${example}: ${data.error}`);
+
+const isCombination = order.startsWith('combination.');
+const rows = limit ? data.rows.slice(0, limit) : data.rows;
+
+// For permutations a change is a position whose value differs from the row
+// before. For combinations it is an element that was not in the row before,
+// counted as a multiset, since a combination is a set of values.
+const marked = rows.map((row, i) => {
+  const prev = i > 0 ? rows[i - 1] : undefined;
+  if (prev === undefined) return row.map((value) => ({ value, changed: false }));
+  if (!isCombination) return row.map((value, p) => ({ value, changed: prev[p] !== value }));
+  const pool = [...prev];
+  return row.map((value) => {
+    const at = pool.indexOf(value);
+    if (at >= 0) pool.splice(at, 1);
+    return { value, changed: at < 0 };
+  });
+});
+const changes = marked.slice(1).map((row) => row.filter((c) => c.changed).length);
+const maxChanged = changes.length ? Math.max(...changes) : 0;
+const avgChanged = changes.length ? changes.reduce((a, b) => a + b, 0) / changes.length : 0;
+const unit = isCombination
+  ? maxChanged === 1 ? 'element is exchanged' : 'elements are exchanged'
+  : maxChanged === 1 ? 'position changes' : 'positions change';
+---
+
+<figure class="order-example not-content">
+  <div class="order-example__head">
+    <code>{data.code}</code>
+    <span>{data.size} results{limit && limit < data.size ? `, first ${limit} shown` : ''}</span>
+  </div>
+  <ol class="order-example__rows" aria-label={`Results of ${data.code}, in order`}>
+    {
+      marked.map((row, i) => (
+        <li class="order-example__row">
+          <span class="order-example__rank">{i}</span>
+          <span class="order-example__cells">
+            {row.map((c) => (
+              <span class:list={['order-example__cell', { 'order-example__cell--changed': c.changed }]}>{c.value}</span>
+            ))}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="order-example__foot">
+    {isCombination ? 'Highlighted values were not in the row before.' : 'Highlighted positions changed from the row before.'}
+    At most <strong>{maxChanged}</strong> {unit} per step, {avgChanged.toFixed(2)} on average. Left numbers are ranks: <code>get(rank)</code> returns that row.
+  </figcaption>
+</figure>

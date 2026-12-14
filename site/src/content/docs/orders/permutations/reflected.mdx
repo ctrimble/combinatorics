@@ -1,0 +1,42 @@
+---
+title: "Reflected"
+description: "Reflected lexicographic order: a Gray code that changes one position, or swaps two, at each step."
+sidebar:
+  order: 2
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.REFLECTED` reflects lexicographic order. Permutations are grouped by their first value, and every second group is listed in reverse, with the same rule applied to the rest of each permutation.
+
+- **Each step:** changes one position, or swaps two
+- **Domains:** no repeated values, or unrestricted repetition; any length
+- **Cost:** ranking and unranking cost the same as lexicographic order
+
+## What it supports
+
+Reflected order is defined for domains without repeated values, where each step changes one position or swaps two, and for unrestricted repetition, where it is the reflected `n`-ary Gray code and each step changes one position to a neighbouring value. It is not always a Gray code when a value can repeat more than once but fewer than `k` times, for example the 3-permutations of `{1, 2, 2, 3, 3}`, so those domains are rejected. Use [two-change](/combinatorics/orders/permutations/two-change/) there.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.REFLECTED" />
+
+## Examples
+
+The permutations of four values.
+
+<OrderExample order="permutation.REFLECTED" example="set" />
+
+With unrestricted repetition this is the reflected ternary Gray code.
+
+<OrderExample order="permutation.REFLECTED" example="unrestricted" />
+
+## How it works
+
+With unrestricted repetition this is the reflected Gray code of TAOCP 7.2.1.1. The rule that reverses every second group is what makes the last permutation of one group sit next to the first permutation of the next.
+
+## Further reading
+
+- Wikipedia: [Gray code](https://en.wikipedia.org/wiki/Gray_code) covers reflected binary and n-ary Gray codes, which this order generalises.
+- Donald E. Knuth, *The Art of Computer Programming*, Volume 4A, section 7.2.1.1.

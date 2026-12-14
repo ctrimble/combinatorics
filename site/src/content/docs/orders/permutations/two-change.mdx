@@ -1,0 +1,43 @@
+---
+title: "Two-change"
+description: "A near Gray code for any domain and any length: most steps make one change, a few make two."
+sidebar:
+  order: 4
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`PermutationOrder.TWO_CHANGE` covers the domains and lengths that reflected and swap order reject, including shorter permutations with restricted repetition. A change replaces the value in one position or swaps two positions. Most steps make one change, a few make two, and none make more.
+
+- **Each step:** one change, and rarely two; a change replaces a value or swaps two positions
+- **Domains:** any domain and any length
+- **Cost:** ranking and unranking take `O(k · d)` for `d` unique values; each step takes `O(k)`
+
+## What it supports
+
+Two-change order supports every domain and every length. Where [reflected](/combinatorics/orders/permutations/reflected/) or [swap](/combinatorics/orders/permutations/swap/) order applies, prefer them: even domains without repeated values can get a two-change step here, such as `[2, 1, 3]` to `[2, 3, 4]` in the 3-permutations of `{1, 2, 3, 4}`.
+
+Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="permutation.TWO_CHANGE" />
+
+## Examples
+
+The 2-permutations of `{1, 1, 2, 3}`. `[1, 2]` to `[2, 3]` replaces both values, the only two-change step.
+
+<OrderExample order="permutation.TWO_CHANGE" example="two-change-step" />
+
+Shorter permutations with restricted repetition.
+
+<OrderExample order="permutation.TWO_CHANGE" example="multiset-short" />
+
+## How it works
+
+The order peels off the first value and groups permutations by how many copies of it they use, most first. Each group is a grid: the rows are the permutations of the other elements in the same order, and the columns are the positions of the first value as Eades–McKay bit strings. Each group is walked by a fixed path of up to three boustrophedon pieces, so that one group ends next to where the next one starts.
+
+What the order guarantees comes from exhaustive checks, not a proof. Over every length of every domain with up to 6 unique values, each repeated up to 4 times, and at most 11 elements (11,116 cases and 515 million steps), every permutation appears once, no step makes more than two changes, and 0.012% of steps make two. Permutations of every element never needed two changes in those checks.
+
+## Further reading
+
+- Wikipedia has no article on this order.

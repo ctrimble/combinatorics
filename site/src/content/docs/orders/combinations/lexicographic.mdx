@@ -1,0 +1,41 @@
+---
+title: "Lexicographic"
+description: "Combinations ordered by their first value, then their second, and so on. The default order, for any domain."
+sidebar:
+  order: 1
+---
+
+import OrderExample from '../../../../components/OrderExample.astro';
+import OrderSupport from '../../../../components/OrderSupport.astro';
+
+`CombinationOrder.LEXICOGRAPHIC` lists combinations the way a dictionary lists words: by their first value, then their second, and so on, where values compare in domain order. It is the order you get when you do not call `order()`.
+
+- **Each step:** no change limit: the next combination in dictionary order
+- **Domains:** any, including restricted repetition
+- **Default:** yes: a `Selection` without `order()` is in this order
+
+## What it supports
+
+Lexicographic order supports every domain and every length, including domains where a value can repeat some times but not others.
+
+Every combination order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
+
+<OrderSupport order="combination.LEXICOGRAPHIC" />
+
+## Examples
+
+The 3-combinations of five values.
+
+<OrderExample order="combination.LEXICOGRAPHIC" example="set" />
+
+With repeated values, each combination is listed once.
+
+<OrderExample order="combination.LEXICOGRAPHIC" example="restricted" />
+
+## How it works
+
+Values compare in the order they first appear in the domain, not by their natural order. Call `sorted()` on the domain first to compare them naturally.
+
+## Further reading
+
+- Wikipedia: [Lexicographic order](https://en.wikipedia.org/wiki/Lexicographic_order) covers lexicographic order in general, with an example of ordering 3-element subsets.
