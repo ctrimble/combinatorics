@@ -28,10 +28,10 @@ package com.xiantrimble.combinatorics;
  * {@code n = s + t} values, written as bit strings with the largest value first,
  *
  * <pre>
- * E(s, t) = 0E(s-1, t), 10E<sup>R</sup>(s-1, t-1), 11E(s, t-2),
+ * E(s, t) = 0E(s-1, t), 10E^R(s-1, t-1), 11E(s, t-2),
  * </pre>
  *
- * where {@code R} reverses a sequence, a sequence with {@code s = 0} or {@code t = 0} has
+ * where {@code ^R} reverses a sequence, a sequence with {@code s = 0} or {@code t = 0} has
  * one string, and a sequence with a negative argument is empty.  The order starts with the
  * {@code t} smallest values and ends with the {@code t} largest.
  *
