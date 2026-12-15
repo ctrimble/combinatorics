@@ -280,4 +280,60 @@ public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
     }
     return true;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the length of the leading run of ones between steps, so it finds the
+   * prefix to rotate without scanning, and reports a replace for each position that the
+   * rotation moves.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    // the number of positions in the leading run of ones.
+    int r = 0;
+    while(r < k && state[r] == packed(r)) {
+      r++;
+    }
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      if(r == k) {
+        // 1^t 0^s: rotate the whole string, moving every one right.
+        for(int i = 0; i < k; i++) {
+          state[i]++;
+          replace(state, element, i, visitor);
+        }
+        r = 0;
+      }
+      else if(r + 1 < k && bit(state, r + 1) == bit(state, r) + 1) {
+        // ...011 becomes 1...01: the leading run grows by the one from bit c_r.
+        state[r] = packed(r);
+        replace(state, element, r, visitor);
+        r++;
+      }
+      else {
+        // ...010 becomes 0...01: the leading run and the one at c_r move right.
+        for(int i = 0; i < r; i++) {
+          state[i] = packed(i) + 1;
+          replace(state, element, i, visitor);
+        }
+        state[r]++;
+        replace(state, element, r, visitor);
+        r = 0;
+      }
+      visitor.visit();
+    }
+  }
+
+  /** Copies the value of a changed position into the element and reports the replace. */
+  private void replace(int[] state, T[] element, int i, Visitor<? super T> visitor) {
+    T oldValue = element[i];
+    element[i] = values[state[i]];
+    visitor.replace(element[i], oldValue, i);
+  }
 }

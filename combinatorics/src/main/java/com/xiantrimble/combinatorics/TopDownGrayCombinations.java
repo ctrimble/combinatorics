@@ -192,7 +192,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
   }
 
   /** Walks a state from the top, caching each level in the scratch array. */
-  private void walk(int[] state, int[] scratch) {
+  private void trace(int[] state, int[] scratch) {
     int indexes = 2 + k;
     int parts = indexes + positions + 1;
     int remaining = parts + positions + 1;
@@ -226,7 +226,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
     int parts = indexes + positions + 1;
     int remaining = parts + positions + 1;
     if(scratch[0] == 0 || !cached(state, scratch)) {
-      walk(state, scratch);
+      trace(state, scratch);
     }
     int level = -1;
     for(int m = scratch[1] + 1; m <= positions; m++) {
@@ -275,5 +275,78 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
       }
     }
     return true;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the levels of the recursion in local arrays between steps, so a step
+   * only visits the levels below the one that changes, as the iterator does, without
+   * checking a cache against the state.  It reports a replace for each position that the
+   * step changes.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    // for each level, the index into the tables, the part taken and the positions to choose.
+    int[] indexes = new int[positions + 1];
+    int[] parts = new int[positions + 1];
+    int[] remaining = new int[positions + 1];
+    int kind = top;
+    int j = k;
+    int m = positions;
+    for(; j > 0 && j < m; m--) {
+      int index = 2 * kind + (m & 1);
+      int present = position(state, j - 1) == m - 1 ? 1 : 0;
+      indexes[m] = index;
+      parts[m] = present;
+      remaining[m] = j;
+      kind = child[2 * index + present];
+      j -= present;
+    }
+    int bottom = m;
+    int[] previous = state.clone();
+    int[] changed = new int[k];
+    for(long rank = fromIndex + 1; rank < toIndex; rank++) {
+      // the deepest level where the state is in the first part.
+      int level = bottom + 1;
+      while(parts[level] != presentFirst[indexes[level]]) {
+        level++;
+      }
+      // move to the second part at the level.
+      int index = indexes[level];
+      int count = remaining[level];
+      j = count;
+      int part = presentFirst[index] ^ 1;
+      parts[level] = part;
+      if(part == 1) {
+        setPosition(state, --j, level - 1);
+      }
+      kind = child[2 * index + part];
+      // the first combination of the part.
+      for(m = level - 1; j > 0 && j < m; m--) {
+        index = 2 * kind + (m & 1);
+        part = presentFirst[index];
+        indexes[m] = index;
+        parts[m] = part;
+        remaining[m] = j;
+        if(part == 1) {
+          setPosition(state, --j, m - 1);
+        }
+        kind = child[2 * index + part];
+      }
+      bottom = m;
+      fill(state, j);
+      ChangeWalker.report(previous, state, 0, count, values, element, changed, visitor);
+      visitor.visit();
+    }
   }
 }

@@ -39,7 +39,11 @@ public class NativeWalkTest {
       SteinhausJohnsonTrotterPermutations.class,
       HeapPermutations.class,
       SwapPermutations.class,
-      ReflectedPermutations.class);
+      ReflectedPermutations.class,
+      RevolvingDoorCombinations.class,
+      ChaseCombinations.class,
+      EadesMcKayCombinations.class,
+      CoolLexCombinations.class);
 
   /** Orders with more elements than this are left out, to keep the test fast. */
   private static final long MAX_SIZE = 100_000;
@@ -251,7 +255,10 @@ public class NativeWalkTest {
   @Test
   public void theNativeOrdersHaveTheirOwnWalk() throws NoSuchMethodException {
     for(Class<?> type : NATIVE_WALKS) {
-      assertEquals(type.getSimpleName(), type, type.getDeclaredMethod("walk", long.class, long.class, Visitor.class).getDeclaringClass());
+      // Chase and Eades-McKay share the walk of their base class.
+      Class<?> declaring = TopDownGrayCombinations.class.isAssignableFrom(type) ? TopDownGrayCombinations.class : type;
+      // throws NoSuchMethodException if the class does not declare its own walk.
+      declaring.getDeclaredMethod("walk", long.class, long.class, Visitor.class);
     }
   }
 
