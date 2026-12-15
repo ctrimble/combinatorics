@@ -35,63 +35,20 @@ import java.util.Set;
  * <p>
  * {@link #unlimited()}, {@link #multiplicity(int)}, {@link #maxMultiplicity(int)} and
  * {@link #distinctOnly()} change how many times each value can repeat, and go before the order.
+ * {@link #domain()} returns the domain as configured, and {@link #exactSize()} counts the
+ * results even when there are more than {@link Long#MAX_VALUE}.
  *
  * @param <T> the element type.
  */
-public final class Selection<T> extends DelegatingCombinatoric<T> {
-  private final Domain<T> domain;
-  private final int k;
+public final class Selection<T> extends FluentCombinatoric<T, Selection<T>> {
 
   Selection(Domain<T> domain, int k) {
-    Requirement.checkLength(k);
-    this.domain = domain;
-    this.k = k;
+    super(domain, k);
   }
 
-  /**
-   * Lets every value repeat up to {@code k} times, whatever its multiplicity in the domain:
-   * the combinations with unrestricted repetition.
-   *
-   * @return the combinations of length {@code k} with unrestricted repetition.
-   */
-  public Selection<T> unlimited() {
-    return new Selection<T>(domain.multiplicity(Math.max(k, 1)), k);
-  }
-
-  /**
-   * Lets every value repeat up to the specified number of times, whatever its multiplicity
-   * in the domain.
-   *
-   * @param multiplicity how many times every value can repeat.
-   * @return the combinations of length {@code k} where every value can repeat that many times.
-   * @throws IllegalArgumentException if the multiplicity is less than one.
-   * @see Domain#multiplicity(int)
-   */
-  public Selection<T> multiplicity(int multiplicity) {
-    return new Selection<T>(domain.multiplicity(multiplicity), k);
-  }
-
-  /**
-   * Limits how many times any value can repeat.  A value that repeats fewer times in the
-   * domain keeps its own limit.
-   *
-   * @param max the most times any value can repeat.
-   * @return the combinations of length {@code k} where no value repeats more than {@code max} times.
-   * @throws IllegalArgumentException if the maximum is negative.
-   * @see Domain#maxMultiplicity(int)
-   */
-  public Selection<T> maxMultiplicity(int max) {
-    return new Selection<T>(domain.maxMultiplicity(max), k);
-  }
-
-  /**
-   * Lets every value appear at most once, whatever its multiplicity in the domain: the same as
-   * {@code maxMultiplicity(1)}.
-   *
-   * @return the combinations of length {@code k} with no repeated values.
-   */
-  public Selection<T> distinctOnly() {
-    return maxMultiplicity(1);
+  @Override
+  Selection<T> with(Domain<T> domain) {
+    return new Selection<T>(domain, k);
   }
 
   /**
@@ -118,10 +75,11 @@ public final class Selection<T> extends DelegatingCombinatoric<T> {
 
   /**
    * Returns the exact number of combinations, even when there are more than
-   * {@link Long#MAX_VALUE}.
+   * {@link Long#MAX_VALUE}, without creating them.
    *
    * @return the exact number of combinations.
    */
+  @Override
   public BigInteger exactSize() {
     return Counts.exactC(k, domain.multiplicities());
   }

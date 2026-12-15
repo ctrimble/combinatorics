@@ -139,14 +139,14 @@ public class CombinatoricStreamTest {
     assertEquals(Domain.of(1, 1, 2, 3), domain.sorted());
     assertEquals(Integer.class, domain.componentType());
     assertArrayEquals(new int[]{1, 2, 1}, domain.multiplicities());
-    assertEquals(Domain.of(1, 1, 2, 3), Domain.of(Integer.class, Arrays.asList(1, 2, 1, 3)));
+    assertEquals(Domain.of(1, 1, 2, 3), Domain.copyOf(Integer.class, Arrays.asList(1, 2, 1, 3)));
   }
 
   @Test
   public void multiplicity() {
     Domain<Integer> domain = Domain.of(1, 2, 2, 3).multiplicity(3);
     assertArrayEquals(new int[]{3, 3, 3}, domain.multiplicities());
-    assertEquals(Arrays.asList(1, 1, 1, 2, 2, 2, 3, 3, 3), domain.flatView());
+    assertEquals(Arrays.asList(1, 1, 1, 2, 2, 2, 3, 3, 3), domain.asList());
     // combinations with unrestricted repetition: c(n + k - 1, k).
     assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), Domain.of(1, 2, 3).multiplicity(4).choose(4).longSize());
     // permutations with unrestricted repetition: n^k.

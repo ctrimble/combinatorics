@@ -15,6 +15,7 @@
  */
 package com.xiantrimble.combinatorics;
 
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Spliterator;
 import java.util.stream.Stream;
@@ -58,9 +59,10 @@ public interface Combinatoric<T> extends Iterable<T[]> {
   public int k();
 
   /**
-   * The elements that are combined or permuted by this combinatoric collection.
+   * The domain whose values are combined or permuted, as it was given.  A value can appear
+   * at most {@code k} times in a result, whatever its multiplicity in the domain.
    * 
-   * @return the elements that are combined or permuted by this combinatoric collection.
+   * @return the domain of this combinatoric collection.
    */
   public Domain<T> domain();
 
@@ -70,6 +72,15 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * @return the number of elements in this combinatoric collection.
    */
   public long longSize();
+
+  /**
+   * The exact number of elements in this combinatoric collection.
+   *
+   * @return the number of elements in this combinatoric collection.
+   */
+  default BigInteger exactSize() {
+    return BigInteger.valueOf(longSize());
+  }
 
   /**
    * Returns true if this combinatoric collection has no elements.

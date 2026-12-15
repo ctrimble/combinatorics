@@ -54,7 +54,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
     this.values = newComponentArray(distinct);
     this.valueIndex = new HashMap<Object, Integer>(distinct * 2);
     for(int i = 0; i < distinct; i++) {
-      values[i] = this.domain.get(i).value();
+      values[i] = this.domain.entries().get(i).value();
       valueIndex.put(values[i], i);
     }
   }

@@ -29,7 +29,9 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
   /** The length of each result. */
   protected final int k;
-  /** The domain being operated on. */
+  /** The domain as it was given. */
+  private final Domain<T> given;
+  /** The domain being operated on, with every multiplicity capped at {@code k}. */
   protected final Domain<T> domain;
   /** A view of the domain as a 2-dimensional array for fast lookups. */
   protected final T[][] domainValues;
@@ -50,6 +52,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
   protected AbstractCombinatoric(int k, Domain<T> domain) {
     this.k = k;
+    this.given = domain;
     this.domain = domain.maxMultiplicity(k);
     this.size = computeSize(this.k, this.domain);
     this.componentType = this.domain.componentType();
@@ -81,7 +84,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public Domain<T> domain() {
-    return domain;
+    return given;
   }
 
   /**
@@ -132,7 +135,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public String toString() {
-    return getClass().getSimpleName() + "[k=" + k + ", domain=" + domain + ", size=" + size + "]";
+    return getClass().getSimpleName() + "[k=" + k + ", domain=" + given + ", size=" + size + "]";
   }
 
   /**

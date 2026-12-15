@@ -83,7 +83,7 @@ final class SteinhausJohnsonTrotterOracle {
    * order, reversed in every second group.
    */
   static List<List<Integer>> order(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.uniqueElements();
+    List<Integer> values = domain.distinct();
     int n = values.size();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     if(k > n) {

@@ -29,12 +29,25 @@ Domain.of(2, 2, 1).choose(2);            // [2, 2], [2, 1]
 Domain.of(2, 2, 1).sorted().choose(2);   // [1, 2], [2, 2]
 ```
 
-A domain can also be collected from a stream:
+A domain can also be copied from a collection or collected from a stream. `Domain.of(list)` is rejected, because it
+would make a domain whose only value is the list:
 
 ```java
 import java.util.stream.Stream;
 
-Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(String.class));
+Domain<String> fromList = Domain.copyOf(List.of("a", "b", "b", "c"));
+Domain<String> fromStream = Stream.of("a", "b", "b", "c").collect(Domain.toDomain());
+```
+
+A domain is not a collection. It has a view for each way of looking at it:
+
+```java
+Domain<String> letters = Domain.of("b", "a", "b");
+
+letters.distinct();        // [b, a]
+letters.multiplicities();  // [2, 1]
+letters.entries();         // [b*2, a*1]
+letters.asList();          // [b, b, a]
 ```
 
 ## Combinations and permutations

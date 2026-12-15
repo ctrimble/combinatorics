@@ -249,7 +249,7 @@ public class FluentBuilderTest {
 
   private static <T> List<T> values(Domain<T> domain) {
     List<T> values = new ArrayList<>();
-    for(Domain.Element<T> element : domain) {
+    for(Domain.Entry<T> element : domain.entries()) {
       values.add(element.value());
     }
     return values;

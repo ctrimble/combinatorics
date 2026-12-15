@@ -133,9 +133,9 @@ enum Requirement {
   }
 
   private static String uniformProblem(int k, Domain<?> domain) {
-    Domain.Element<?> once = null;
-    Domain.Element<?> repeats = null;
-    for(Domain.Element<?> element : domain) {
+    Domain.Entry<?> once = null;
+    Domain.Entry<?> repeats = null;
+    for(Domain.Entry<?> element : domain.entries()) {
       int count = Math.min(element.multiplicity(), k);
       if(count > 1 && count < k) {
         return "value " + element.value() + " can only repeat " + count + " times and k is " + k;
@@ -155,7 +155,7 @@ enum Requirement {
   }
 
   private static String repeated(Domain<?> domain) {
-    for(Domain.Element<?> element : domain) {
+    for(Domain.Entry<?> element : domain.entries()) {
       if(element.multiplicity() > 1) {
         return "value " + element.value() + " appears " + element.multiplicity() + " times";
       }
