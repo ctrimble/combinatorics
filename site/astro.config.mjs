@@ -8,6 +8,9 @@ export default defineConfig({
   site: 'https://ctrimble.github.io',
   base,
   trailingSlash: 'always',
+  redirects: {
+    '/guides/change-events/': `${base}/guides/visitors/`,
+  },
   integrations: [
     starlight({
       title: 'Java Combinatorics',
@@ -50,7 +53,7 @@ export default defineConfig({
             { label: 'Repetition', slug: 'guides/repetition' },
             { label: 'Ranking and sub-ranges', slug: 'guides/ranking' },
             { label: 'Streams', slug: 'guides/streams' },
-            { label: 'Change events', slug: 'guides/change-events' },
+            { label: 'Visitors', slug: 'guides/visitors' },
           ],
         },
         {
