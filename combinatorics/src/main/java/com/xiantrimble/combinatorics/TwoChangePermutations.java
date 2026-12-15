@@ -766,14 +766,27 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    * state that hold those levels, and caches the ranks and lengths of the levels below.
    */
   private void rewrite(int[] state, int[] scratch, int level, long rank) {
-    int length = scratch[lengthsStart() + level];
+    long[] ranks = new long[level + 1];
     int[] lengths = new int[level + 1];
+    rewrite(state, level, rank, scratch[lengthsStart() + level], ranks, lengths);
+    for(int l = 0; l <= level; l++) {
+      putLong(scratch, ranksStart() + 2 * l, ranks[l]);
+      scratch[lengthsStart() + l] = lengths[l];
+    }
+    System.arraycopy(state, 0, scratch, STATE, k);
+  }
+
+  /**
+   * Writes the word of a length over levels 0 to {@code level} at a rank into the positions
+   * of the state that hold those levels, and writes the rank and length of the word over
+   * levels 0 to each level up to {@code level}.
+   */
+  private void rewrite(int[] state, int level, long rank, int length, long[] ranks, int[] lengths) {
     int[] copies = new int[level + 1];
     long[] bitStringRanks = new long[level + 1];
     for(int l = level; l >= 1; l--) {
       lengths[l] = length;
-      putLong(scratch, ranksStart() + 2 * l, rank);
-      scratch[lengthsStart() + l] = length;
+      ranks[l] = rank;
       Group group = find(groups[l][length], rank);
       long x = rank - group.offset;
       copies[l] = group.j;
@@ -781,8 +794,8 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
       rank = group.row(x);
       length -= group.j;
     }
-    putLong(scratch, ranksStart(), 0);
-    scratch[lengthsStart()] = length;
+    ranks[0] = 0;
+    lengths[0] = length;
     int[] word = new int[lengths[level]];
     int[] bits = new int[lengths[level]];
     for(int l = 1; l <= level; l++) {
@@ -799,8 +812,88 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     for(int p = 0; p < k; p++) {
       if(state[p] >= minValue) {
         state[p] = distinct - 1 - word[index++];
-        scratch[STATE + p] = state[p];
       }
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the rank and length of the word over each level in local arrays, so it
+   * does not check a cache against the state.  It reports the interchange of a column move
+   * directly, and the change over the state when a step writes a word again.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    long[] ranks = new long[distinct];
+    int[] lengths = new int[distinct];
+    rank(state, ranks, lengths);
+    int[] previous = state.clone();
+    int[] changed = new int[k];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      int level = distinct - 1;
+      long rank = ranks[level];
+      long next = rank + 1;
+      while(true) {
+        int length = lengths[level];
+        Group group = find(groups[level][length], rank);
+        if(next < group.offset || next >= group.offset + group.size) {
+          rewrite(state, level, next, length, ranks, lengths);
+          ChangeWalker.report(previous, state, 0, k, values, element, changed, visitor);
+          break;
+        }
+        long move = group.move(rank - group.offset, next - group.offset);
+        ranks[level] = next;
+        if(move >= 0) {
+          // a column move swaps a copy of this level's value with a lower level element.
+          long positions = bitStrings.swap(move, group.j, length - group.j);
+          int first = (int)(positions >>> 32);
+          int second = (int)positions;
+          int minValue = distinct - 1 - level;
+          int a = -1;
+          int b = -1;
+          for(int p = 0, bit = 0; b < 0; p++) {
+            if(state[p] >= minValue) {
+              if(bit == first) {
+                a = p;
+              }
+              else if(bit == second) {
+                b = p;
+              }
+              bit++;
+            }
+          }
+          int t = state[a];
+          state[a] = state[b];
+          state[b] = t;
+          previous[a] = state[a];
+          previous[b] = state[b];
+          T value = element[a];
+          element[a] = element[b];
+          element[b] = value;
+          visitor.interchange(element[a], a, element[b], b);
+          break;
+        }
+        if(move == Group.ROW_UP || move == Group.ROW_DOWN) {
+          level--;
+          rank = ranks[level];
+          next = move == Group.ROW_UP ? rank + 1 : rank - 1;
+          continue;
+        }
+        rewrite(state, level, next, length, ranks, lengths);
+        ChangeWalker.report(previous, state, 0, k, values, element, changed, visitor);
+        break;
+      }
+      visitor.visit();
     }
   }
 }

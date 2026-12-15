@@ -43,7 +43,13 @@ public class NativeWalkTest {
       RevolvingDoorCombinations.class,
       ChaseCombinations.class,
       EadesMcKayCombinations.class,
-      CoolLexCombinations.class);
+      CoolLexCombinations.class,
+      Combinations.class,
+      ColexicographicCombinations.class,
+      LexicographicPermutations.class,
+      MyrvoldRuskeyPermutations.class,
+      CoolLexPermutations.class,
+      TwoChangePermutations.class);
 
   /** Orders with more elements than this are left out, to keep the test fast. */
   private static final long MAX_SIZE = 100_000;

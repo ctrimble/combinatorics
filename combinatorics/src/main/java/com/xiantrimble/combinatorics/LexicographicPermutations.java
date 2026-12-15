@@ -187,4 +187,53 @@ public class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T>
     }
     return false;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the available count of each value between steps, so it only looks at
+   * the suffix that changes, and reports the change over that suffix.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    int[] available = m.clone();
+    for(int i = 0; i < k; i++) {
+      available[state[i]]--;
+    }
+    int[] previous = state.clone();
+    int[] changed = new int[k];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      // the rightmost position that a larger available value can take.
+      int i = k - 1;
+      search:
+      for(;; i--) {
+        available[state[i]]++;
+        for(int w = state[i] + 1; w < distinct; w++) {
+          if(available[w] > 0) {
+            available[w]--;
+            state[i] = w;
+            break search;
+          }
+        }
+      }
+      // the smallest suffix.
+      for(int p = i + 1, v = 0; p < k; v++) {
+        while(available[v] > 0 && p < k) {
+          available[v]--;
+          state[p++] = v;
+        }
+      }
+      ChangeWalker.report(previous, state, i, k, values, element, changed, visitor);
+      visitor.visit();
+    }
+  }
 }

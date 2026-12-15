@@ -41,9 +41,8 @@ cost in constant time per permutation.
 
 ## How the walk runs
 
-`forEachChange` and the iterator are separate code paths, so neither pays for the other. The Steinhaus–Johnson–Trotter,
-Heap, swap and reflected permutation orders, and the revolving door, Chase, Eades–McKay and cool-lex combination
-orders, have walks of their own that report each change as they make it, without building or comparing result
-arrays. The other orders find each change by moving a single state with their successor
-function and comparing it with the state before it. Tests check that every order's own walk makes exactly the same calls
-as that comparison.
+`forEachChange` and the iterator are separate code paths, so neither pays for the other. Every `CombinationOrder` and
+`PermutationOrder` has a walk of its own that keeps its working state between steps and reports each change as it
+makes it, without building or comparing result arrays. Tests check that each of these walks makes exactly the same calls
+as a reference walk that moves a state with the order's successor function and compares it with the state before it. Reflected
+order uses that reference walk when the domain has more than 64 unique values.
