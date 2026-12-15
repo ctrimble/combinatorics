@@ -9,7 +9,8 @@ An order decides which result comes next. Every order ranks, unranks, iterates a
 Pick by what your algorithm does between steps:
 
 - If you only need every result once, keep the default, **lexicographic**.
-- If you update some state from one result to the next, a **minimal change** order keeps each update small.
+- If you update some state from one result to the next, a **minimal change** order keeps each update small, and a
+  [visitor](/combinatorics/guides/visitors/) hears only what changed.
 - If you jump around by rank a lot, **Myrvold–Ruskey** ranks and unranks in linear time.
 
 ## Combination orders

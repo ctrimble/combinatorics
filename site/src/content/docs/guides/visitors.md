@@ -1,10 +1,11 @@
 ---
-title: Change events
-description: Walk a list as a series of interchanges and replacements with forEachChange, updating state in place.
+title: Visitors
+description: Walk a list with a Visitor that hears each interchange or replacement, updating one state in place.
 ---
 
-`forEachChange` visits each result as the change from the result before it, instead of returning a new array. This
-pairs well with the minimal change orders: with a Gray code, your visitor does a small update per result.
+A `Visitor` walks a list one result at a time and hears only what changed since the result before, instead of
+getting a new array each time. `forEachChange` drives it. This pairs well with the minimal change orders: with a Gray
+code, your visitor does a small update per result.
 
 It lists results in the same order as the list: lexicographic by default, or any `CombinationOrder` or
 `PermutationOrder`. The names follow Knuth's *The Art of Computer Programming*, volume 4A, where every algorithm

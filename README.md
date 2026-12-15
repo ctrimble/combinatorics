@@ -20,6 +20,9 @@ Documentation, with a page for every order, is at
   transposition-ordered permutations.
 - Works with **Java streams**: `stream()` is sized with the exact `long` size
   and `parallelStream()` splits by rank range.
+- Walks a collection with a **visitor**: `forEachChange(Visitor)` reports each
+  element as the interchange or replacements from the one before, using
+  Knuth's names from TAOCP volume 4A.
 
 ## Requirements
 
@@ -418,10 +421,11 @@ import java.util.stream.Stream;
 Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(String.class));
 ```
 
-### Change Events
+### Visitors
 
-`forEachChange` visits each element as the change from the element before it,
-instead of returning a new array. It lists elements in the same order as the
+A `Visitor` walks a collection one element at a time and hears only what
+changed since the element before, instead of getting a new array each time.
+`forEachChange` drives it. It lists elements in the same order as the
 collection: lexicographic by default, or any `CombinationOrder` or
 `PermutationOrder`. Following Knuth's TAOCP volume 4A, the `Visitor` gets
 `initialize` with the first element, then either one `interchange` or one
