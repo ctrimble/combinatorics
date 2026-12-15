@@ -158,16 +158,52 @@ class CombTest {
   }
 
   @Test
-  void refusesToGenerateMoreResultsThanTheLibraryCanIndex() {
+  void streamsCollectionsLargerThanTheLibraryCanIndex() {
+    // 21 distinct values have 51090942171709440000 arrangements, more than
+    // Long.MAX_VALUE. The command still prints them, in order, until the
+    // reader goes away, as with `comb p 0 1 ... 20 | head`.
     String[] args = new String[22];
     args[0] = "p";
     for(int i = 0; i < 21; i++) {
       args[i + 1] = Integer.toString(i);
     }
-    Result result = run(args);
-    assertEquals(1, result.exitCode());
-    assertEquals("", result.out());
-    assertTrue(result.err().startsWith("comb: there are 51090942171709440000 results"), result.err());
+    ClosingOutput out = new ClosingOutput(64 * 1024);
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    int code = Comb.run(args, new ByteArrayInputStream(new byte[0]), out,
+        new PrintStream(err, true, StandardCharsets.UTF_8));
+    assertEquals(0, code);
+    assertEquals("", err.toString(StandardCharsets.UTF_8));
+    List<String> lines = Arrays.asList(out.written().split("\n"));
+    assertTrue(lines.size() > 1000, "only " + lines.size() + " lines");
+    assertEquals("0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20", lines.get(0));
+    assertEquals("0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t20\t19", lines.get(1));
+  }
+
+  /** Accepts a set number of bytes, then fails as a closed pipe does. */
+  static final class ClosingOutput extends java.io.OutputStream {
+    private final ByteArrayOutputStream accepted = new ByteArrayOutputStream();
+    private final int limit;
+
+    ClosingOutput(int limit) {
+      this.limit = limit;
+    }
+
+    @Override
+    public void write(int b) throws java.io.IOException {
+      write(new byte[] {(byte) b}, 0, 1);
+    }
+
+    @Override
+    public void write(byte[] b, int off, int len) throws java.io.IOException {
+      if(accepted.size() + len > limit) {
+        throw new java.io.IOException("Broken pipe");
+      }
+      accepted.write(b, off, len);
+    }
+
+    String written() {
+      return accepted.toString(StandardCharsets.UTF_8);
+    }
   }
 
   @Test

@@ -107,9 +107,14 @@ $ comb p --count $(seq 1 21)
 51090942171709440000
 ```
 
-The library numbers results with a `long`, so `comb` refuses to generate a set
-with more than 9,223,372,036,854,775,807 results instead of printing a wrong
-or empty answer.
+Sets larger than that are still generated in order, so you can take the first
+few with `head`:
+
+```console
+$ comb p $(seq 1 21) | head -2
+1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21
+1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	21	20
+```
 
 ### Exit codes
 
