@@ -146,9 +146,9 @@ public class ChaseEadesMcKayTest {
     assertEquals(label, expected, actual);
     // rank and unrank are inverse.
     for(int i = 0; i < expected.size(); i++) {
-      Integer[] element = combinatoric.get((long)i);
+      Integer[] element = combinatoric.unrank((long)i);
       assertEquals(label, expected.get(i), Arrays.asList(element));
-      assertEquals(label, i, combinatoric.longIndexOf(element));
+      assertEquals(label, i, combinatoric.rank(element));
       assertTrue(label, combinatoric.contains(element));
     }
     // ranges.
@@ -177,12 +177,12 @@ public class ChaseEadesMcKayTest {
     collectLeaves(combinatoric.spliterator(), leaves);
     assertEquals(label, expected, leaves);
     // every sequence over the values that is not an element, when there are few.
-    int k = combinatoric.getK();
-    if(Math.pow(combinatoric.getDomain().distinctSize(), k) <= 50000) {
+    int k = combinatoric.k();
+    if(Math.pow(combinatoric.domain().distinctSize(), k) <= 50000) {
       HashSet<List<Integer>> members = new HashSet<List<Integer>>(expected);
-      for(List<Integer> candidate : OrderingOracleTest.enumerate(combinatoric.getDomain().repetition(Math.max(k, 1)), k, true)) {
+      for(List<Integer> candidate : OrderingOracleTest.enumerate(combinatoric.domain().multiplicity(Math.max(k, 1)), k, true)) {
         if(!members.contains(candidate)) {
-          assertEquals(label + " " + candidate, -1, combinatoric.longIndexOf(candidate.toArray(new Integer[k])));
+          assertEquals(label + " " + candidate, -1, combinatoric.rank(candidate.toArray(new Integer[k])));
         }
       }
     }
@@ -216,7 +216,7 @@ public class ChaseEadesMcKayTest {
       for(int k = 0; k <= 5; k++) {
         // exactly k copies, and more than k copies, of every value.
         for(int copies : new int[]{Math.max(k, 1), k + 2}) {
-          Domain<Integer> domain = Domain.of(values(n)).repetition(copies);
+          Domain<Integer> domain = Domain.of(values(n)).multiplicity(copies);
           int positions = k == 0 ? n : n + k - 1;
           String label = " n=" + n + " k=" + k + " copies=" + copies;
           checkAgainst("chase" + label, withRepetition(chase(positions, k, false)), new ChaseCombinations<Integer>(k, domain));
@@ -352,7 +352,7 @@ public class ChaseEadesMcKayTest {
   public void repetitionChangesOneElementWithoutPassingAnother() {
     for(int n = 1; n <= 5; n++) {
       for(int k = 1; k <= 6; k++) {
-        Domain<Integer> domain = Domain.of(values(n)).repetition(k);
+        Domain<Integer> domain = Domain.of(values(n)).multiplicity(k);
         List<List<Integer>> chase = list(new ChaseCombinations<Integer>(k, domain));
         List<List<Integer>> eadesMcKay = list(new EadesMcKayCombinations<Integer>(k, domain));
         for(int i = 1; i < chase.size(); i++) {
@@ -380,7 +380,7 @@ public class ChaseEadesMcKayTest {
     assertFalse(CombinationOrder.EADES_MCKAY.supports(3, restricted));
     assertFalse(CombinationOrder.CHASE.supports(2, Domain.of(1, 2, 2)));
     assertTrue(CombinationOrder.EADES_MCKAY.supports(3, Domain.of(1, 2, 3)));
-    assertTrue(CombinationOrder.EADES_MCKAY.supports(3, Domain.of(1, 2, 3).repetition(4)));
+    assertTrue(CombinationOrder.EADES_MCKAY.supports(3, Domain.of(1, 2, 3).multiplicity(4)));
     for(CombinationOrder order : new CombinationOrder[]{CombinationOrder.CHASE, CombinationOrder.EADES_MCKAY}) {
       try {
         restricted.choose(3).order(order);
@@ -398,22 +398,22 @@ public class ChaseEadesMcKayTest {
     long size = combinatoric.longSize();
     for(int sample = 0; sample < 200; sample++) {
       long rank = Math.floorMod(random.nextLong(), size);
-      Integer[] element = combinatoric.get(rank);
-      assertEquals(rank, combinatoric.longIndexOf(element));
+      Integer[] element = combinatoric.unrank(rank);
+      assertEquals(rank, combinatoric.rank(element));
       ListIterator<Integer[]> iterator = combinatoric.subList(rank, Math.min(size, rank + 3)).listIterator();
       for(long r = rank; iterator.hasNext(); r++) {
-        assertEquals(Arrays.toString(combinatoric.get(r)), Arrays.toString(iterator.next()));
+        assertEquals(Arrays.toString(combinatoric.unrank(r)), Arrays.toString(iterator.next()));
       }
       while(iterator.hasPrevious()) {
         int index = iterator.previousIndex();
-        assertEquals(Arrays.toString(combinatoric.get(rank + index)), Arrays.toString(iterator.previous()));
+        assertEquals(Arrays.toString(combinatoric.unrank(rank + index)), Arrays.toString(iterator.previous()));
       }
     }
   }
 
   @Test
   public void largeRanks() {
-    Domain<Integer> repetition = Domain.of(values(10)).repetition(20);
+    Domain<Integer> repetition = Domain.of(values(10)).multiplicity(20);
     checkLargeRanks(new ChaseCombinations<Integer>(17, values(40)), 1);
     checkLargeRanks(new EadesMcKayCombinations<Integer>(17, values(40)), 2);
     checkLargeRanks(new ChaseCombinations<Integer>(20, repetition), 3);

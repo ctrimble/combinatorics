@@ -1,5 +1,5 @@
 ---
-title: "Swap"
+title: "Multiset swap"
 description: "A ranked Gray code for permutations of every element of any multiset: each step swaps two positions."
 sidebar:
   order: 3
@@ -8,7 +8,7 @@ sidebar:
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
-`PermutationOrder.SWAP` lists the permutations of every element of a domain, with any repeated values, so that each permutation differs from the one before it by swapping two positions.
+`PermutationOrder.MULTISET_SWAP` lists the permutations of every element of a domain, with any repeated values, so that each permutation differs from the one before it by swapping two positions.
 
 - **Each step:** swaps two positions
 - **Domains:** any repeated values; permutations of the whole domain only
@@ -16,21 +16,21 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 
 ## What it supports
 
-Swap order supports any repeated values, but only permutations of the whole domain, so `k` must equal the size of the domain. Shorter permutations are rejected; use [two-change](/combinatorics/orders/permutations/two-change/) for them.
+Multiset swap order supports any repeated values, but only permutations of the whole domain, so `k` must equal the size of the domain. Shorter permutations are rejected; use [two-change](/combinatorics/orders/permutations/two-change/) for them.
 
 Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
 
-<OrderSupport order="permutation.SWAP" />
+<OrderSupport order="permutation.MULTISET_SWAP" />
 
 ## Examples
 
 The permutations of `{1, 1, 2, 2, 3}`. Each step swaps two positions.
 
-<OrderExample order="permutation.SWAP" example="multiset" />
+<OrderExample order="permutation.MULTISET_SWAP" example="multiset" />
 
 The permutations of four distinct values.
 
-<OrderExample order="permutation.SWAP" example="set" />
+<OrderExample order="permutation.MULTISET_SWAP" example="set" />
 
 ## How it works
 

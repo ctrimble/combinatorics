@@ -38,13 +38,13 @@ public class NativeWalkTest {
   private static final List<Class<?>> NATIVE_WALKS = Arrays.<Class<?>>asList(
       SteinhausJohnsonTrotterPermutations.class,
       HeapPermutations.class,
-      SwapPermutations.class,
+      MultisetSwapPermutations.class,
       ReflectedPermutations.class,
       RevolvingDoorCombinations.class,
       ChaseCombinations.class,
       EadesMcKayCombinations.class,
       CoolLexCombinations.class,
-      Combinations.class,
+      LexicographicCombinations.class,
       ColexicographicCombinations.class,
       LexicographicPermutations.class,
       MyrvoldRuskeyPermutations.class,
@@ -153,11 +153,11 @@ public class NativeWalkTest {
     for(Integer[] values : DOMAINS) {
       domains.add(Domain.of(values));
     }
-    domains.add(Domain.of(1, 2).repetition(2));
-    domains.add(Domain.of(1, 2, 3).repetition(2));
-    domains.add(Domain.of(1, 2, 3).repetition(3));
-    domains.add(Domain.of(1, 2, 3, 4).repetition(4));
-    domains.add(Domain.of(1, 2, 3, 4, 5).repetition(3));
+    domains.add(Domain.of(1, 2).multiplicity(2));
+    domains.add(Domain.of(1, 2, 3).multiplicity(2));
+    domains.add(Domain.of(1, 2, 3).multiplicity(3));
+    domains.add(Domain.of(1, 2, 3, 4).multiplicity(4));
+    domains.add(Domain.of(1, 2, 3, 4, 5).multiplicity(3));
     return domains;
   }
 
@@ -253,7 +253,7 @@ public class NativeWalkTest {
     for(int k = 0; k <= 2; k++) {
       check(k, wide, random);
     }
-    check(2, Domain.of(values).repetition(2), random);
+    check(2, Domain.of(values).multiplicity(2), random);
     check(8, Domain.of(1, 2, 3, 4, 5, 6, 7, 8), random);
     check(4, Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), random);
   }

@@ -53,7 +53,7 @@ public class OrderingOracleTest {
     /** The Myrvold and Ruskey order, from {@link MyrvoldRuskeyPermutationsTest#oracle}. */
     MYRVOLD_RUSKEY,
     /** The swap order, from {@link GrayCodeOracle#swap}. */
-    SWAP,
+    MULTISET_SWAP,
     /** Steinhaus–Johnson–Trotter order, from {@link SteinhausJohnsonTrotterOracle#order}. */
     STEINHAUS_JOHNSON_TROTTER,
     /** Only the set of elements is checked. */
@@ -81,11 +81,11 @@ public class OrderingOracleTest {
     // unrestricted and restricted repetition.
     Domain<Integer> abc = Domain.of(1, 2, 3);
     for(int k = 1; k <= 4; k++) {
-      addAll(parameters, abc.repetition(k), k);
-      addAll(parameters, abc.repetition(2), k);
+      addAll(parameters, abc.multiplicity(k), k);
+      addAll(parameters, abc.multiplicity(2), k);
     }
     // the empty combination and permutation.
-    add(parameters, "lex", new Combinations<Integer>(0, abc), false, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "lex", new LexicographicCombinations<Integer>(0, abc), false, Expected.LEXICOGRAPHIC, true);
     add(parameters, "colex", new ColexicographicCombinations<Integer>(0, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(0, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(0, abc), false, Expected.REVOLVING_DOOR, true);
@@ -94,7 +94,7 @@ public class OrderingOracleTest {
     add(parameters, "sjt", new SteinhausJohnsonTrotterPermutations<Integer>(0, abc), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     add(parameters, "twoChange", new TwoChangePermutations<Integer>(0, abc), true, Expected.ANY, true);
     // more elements than the domain holds.
-    add(parameters, "lex", new Combinations<Integer>(4, abc), false, Expected.LEXICOGRAPHIC, true);
+    add(parameters, "lex", new LexicographicCombinations<Integer>(4, abc), false, Expected.LEXICOGRAPHIC, true);
     add(parameters, "colex", new ColexicographicCombinations<Integer>(4, abc), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", new LexicographicPermutations<Integer>(4, abc), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", new RevolvingDoorCombinations<Integer>(4, abc), false, Expected.REVOLVING_DOOR, true);
@@ -120,8 +120,8 @@ public class OrderingOracleTest {
     if(PermutationOrder.MYRVOLD_RUSKEY.supports(k, domain)) {
       add(parameters, "myrvoldRuskey", domain.arrange(k).order(PermutationOrder.MYRVOLD_RUSKEY), true, Expected.MYRVOLD_RUSKEY, true);
     }
-    if(PermutationOrder.SWAP.supports(k, domain)) {
-      add(parameters, "swap", domain.arrange(k).order(PermutationOrder.SWAP), true, Expected.SWAP, true);
+    if(PermutationOrder.MULTISET_SWAP.supports(k, domain)) {
+      add(parameters, "swap", domain.arrange(k).order(PermutationOrder.MULTISET_SWAP), true, Expected.MULTISET_SWAP, true);
     }
     if(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(k, domain)) {
       add(parameters, "sjt", domain.arrange(k).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
@@ -137,7 +137,7 @@ public class OrderingOracleTest {
   }
 
   private static void add(List<Object[]> parameters, String name, Combinatoric<Integer> combinatoric, boolean permutation, Expected expected, boolean reversible) {
-    String label = String.format("%s k=%d %s", name, combinatoric.getK(), combinatoric.getDomain());
+    String label = String.format("%s k=%d %s", name, combinatoric.k(), combinatoric.domain());
     parameters.add(new Object[]{label, combinatoric, permutation, expected, reversible});
   }
 
@@ -152,22 +152,22 @@ public class OrderingOracleTest {
     this.order = order;
     this.reversible = reversible;
     if(order == Expected.REVOLVING_DOOR) {
-      this.expected = GrayCodeOracle.revolvingDoor(combinatoric.getDomain(), combinatoric.getK());
+      this.expected = GrayCodeOracle.revolvingDoor(combinatoric.domain(), combinatoric.k());
     }
     else if(order == Expected.REFLECTED) {
-      this.expected = GrayCodeOracle.reflected(combinatoric.getDomain(), combinatoric.getK());
+      this.expected = GrayCodeOracle.reflected(combinatoric.domain(), combinatoric.k());
     }
     else if(order == Expected.MYRVOLD_RUSKEY) {
-      this.expected = MyrvoldRuskeyPermutationsTest.oracle(combinatoric.getDomain(), combinatoric.getK());
+      this.expected = MyrvoldRuskeyPermutationsTest.oracle(combinatoric.domain(), combinatoric.k());
     }
-    else if(order == Expected.SWAP) {
-      this.expected = GrayCodeOracle.swap(combinatoric.getDomain());
+    else if(order == Expected.MULTISET_SWAP) {
+      this.expected = GrayCodeOracle.swap(combinatoric.domain());
     }
     else if(order == Expected.STEINHAUS_JOHNSON_TROTTER) {
-      this.expected = SteinhausJohnsonTrotterOracle.order(combinatoric.getDomain(), combinatoric.getK());
+      this.expected = SteinhausJohnsonTrotterOracle.order(combinatoric.domain(), combinatoric.k());
     }
     else {
-      this.expected = enumerate(combinatoric.getDomain(), combinatoric.getK(), permutation);
+      this.expected = enumerate(combinatoric.domain(), combinatoric.k(), permutation);
     }
     if(order == Expected.COLEXICOGRAPHIC) {
       expected.sort(COLEX);
@@ -198,9 +198,9 @@ public class OrderingOracleTest {
   @Test
   public void getIsTheInverseOfIndexOf() {
     for(int i = 0; i < actual.size(); i++) {
-      Integer[] element = combinatoric.get((long)i);
+      Integer[] element = combinatoric.unrank((long)i);
       assertEquals(actual.get(i), Arrays.asList(element));
-      assertEquals(i, combinatoric.longIndexOf(element));
+      assertEquals(i, combinatoric.rank(element));
       assertEquals(i, combinatoric.asList().indexOf(element));
       assertEquals(i, combinatoric.asList().indexOf((Object)element));
       assertTrue(combinatoric.contains(element));
@@ -243,7 +243,7 @@ public class OrderingOracleTest {
 
   @Test
   public void nonMembersAreNotFound() {
-    int k = combinatoric.getK();
+    int k = combinatoric.k();
     assertFalse(combinatoric.contains(new Integer[k + 1]));
     assertFalse(combinatoric.asList().contains("not an element"));
     assertFalse(combinatoric.contains(null));
@@ -251,12 +251,12 @@ public class OrderingOracleTest {
       Integer[] unknown = new Integer[k];
       Arrays.fill(unknown, 99);
       assertFalse(combinatoric.contains(unknown));
-      assertEquals(-1, combinatoric.longIndexOf(unknown));
+      assertEquals(-1, combinatoric.rank(unknown));
       assertEquals(-1, combinatoric.asList().indexOf((Object)unknown));
     }
     // every sequence over the values that is not an element.
     HashSet<List<Integer>> members = new HashSet<List<Integer>>(actual);
-    for(List<Integer> candidate : enumerate(combinatoric.getDomain().repetition(Math.max(k, 1)), k, true)) {
+    for(List<Integer> candidate : enumerate(combinatoric.domain().multiplicity(Math.max(k, 1)), k, true)) {
       if(!members.contains(candidate)) {
         assertFalse(candidate.toString(), combinatoric.contains(candidate.toArray(new Integer[k])));
       }
@@ -307,7 +307,7 @@ public class OrderingOracleTest {
    */
   static List<List<Integer>> enumerate(Domain<Integer> domain, int k, boolean permutation) {
     List<List<Integer>> result = new ArrayList<List<Integer>>();
-    int[] available = domain.toRepetition();
+    int[] available = domain.multiplicities();
     List<Integer> values = domain.uniqueElements();
     BiFunction<Integer, Integer, Void>[] recurse = new BiFunction[1];
     Integer[] current = new Integer[k];

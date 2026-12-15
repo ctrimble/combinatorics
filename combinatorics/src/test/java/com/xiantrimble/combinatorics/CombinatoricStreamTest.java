@@ -77,7 +77,7 @@ public class CombinatoricStreamTest {
     suffix.trySplit();
     Integer[][] first = new Integer[1][];
     assertTrue(suffix.tryAdvance(e -> first[0] = e));
-    assertArrayEquals(combinations.get(5586853480L / 2), first[0]);
+    assertArrayEquals(combinations.unrank(5586853480L / 2), first[0]);
   }
 
   @Test
@@ -87,14 +87,14 @@ public class CombinatoricStreamTest {
     List<List<Integer>> parallel = range.parallelStream().map(Arrays::asList).collect(Collectors.toList());
     assertEquals(200_000, sequential.size());
     assertEquals(sequential, parallel);
-    assertEquals(Arrays.asList(range.get(0L)), sequential.get(0));
+    assertEquals(Arrays.asList(range.unrank(0L)), sequential.get(0));
   }
 
   @Test
   public void parallelStreamsVisitEveryElement() {
     for(PermutationOrder order : PermutationOrder.values()) {
       // swap and cool-lex orders need every element.
-      int k = order == PermutationOrder.SWAP || order == PermutationOrder.COOL_LEX ? 8 : 6;
+      int k = order == PermutationOrder.MULTISET_SWAP || order == PermutationOrder.COOL_LEX ? 8 : 6;
       Combinatoric<Integer> permutations;
       try {
         permutations = Domain.of(1, 1, 2, 2, 3, 3, 4, 5).arrange(k).order(order);
@@ -137,23 +137,23 @@ public class CombinatoricStreamTest {
     Domain<Integer> domain = Stream.of(3, 1, 2, 1).collect(Domain.toDomain(Integer.class));
     assertEquals(Domain.of(3, 1, 1, 2), domain);
     assertEquals(Domain.of(1, 1, 2, 3), domain.sorted());
-    assertEquals(Integer.class, domain.getComponentType());
-    assertArrayEquals(new int[]{1, 2, 1}, domain.toRepetition());
+    assertEquals(Integer.class, domain.componentType());
+    assertArrayEquals(new int[]{1, 2, 1}, domain.multiplicities());
     assertEquals(Domain.of(1, 1, 2, 3), Domain.of(Integer.class, Arrays.asList(1, 2, 1, 3)));
   }
 
   @Test
-  public void repetition() {
-    Domain<Integer> domain = Domain.of(1, 2, 2, 3).repetition(3);
-    assertArrayEquals(new int[]{3, 3, 3}, domain.toRepetition());
+  public void multiplicity() {
+    Domain<Integer> domain = Domain.of(1, 2, 2, 3).multiplicity(3);
+    assertArrayEquals(new int[]{3, 3, 3}, domain.multiplicities());
     assertEquals(Arrays.asList(1, 1, 1, 2, 2, 2, 3, 3, 3), domain.flatView());
     // combinations with unrestricted repetition: c(n + k - 1, k).
-    assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), Domain.of(1, 2, 3).repetition(4).choose(4).longSize());
+    assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), Domain.of(1, 2, 3).multiplicity(4).choose(4).longSize());
     // permutations with unrestricted repetition: n^k.
     for(PermutationOrder order : PermutationOrder.values()) {
       Combinatoric<Integer> permutations;
       try {
-        permutations = Domain.of(1, 2, 3).repetition(4).arrange(4).order(order);
+        permutations = Domain.of(1, 2, 3).multiplicity(4).arrange(4).order(order);
       }
       catch (IllegalArgumentException e) {
         // some orders need a domain without like elements, or every element.
@@ -162,7 +162,7 @@ public class CombinatoricStreamTest {
       assertEquals(81, permutations.longSize());
     }
     try {
-      Domain.of(1).repetition(0);
+      Domain.of(1).multiplicity(0);
       fail();
     }
     catch (IllegalArgumentException expected) {
@@ -172,15 +172,15 @@ public class CombinatoricStreamTest {
   @Test
   public void indexBounds() {
     Combinatoric<Integer> combinations = Domain.of(1, 2, 3).choose(2);
-    assertOutOfBounds(() -> combinations.get(3L));
-    assertOutOfBounds(() -> combinations.get(-1L));
+    assertOutOfBounds(() -> combinations.unrank(3L));
+    assertOutOfBounds(() -> combinations.unrank(-1L));
     assertOutOfBounds(() -> combinations.subList(1L, 4L));
     assertOutOfBounds(() -> combinations.subList(2L, 1L));
     Combinatoric<Integer> sub = combinations.subList(1L, 3L);
-    assertOutOfBounds(() -> sub.get(2L));
+    assertOutOfBounds(() -> sub.unrank(2L));
     assertOutOfBounds(() -> sub.subList(0L, 3L));
     Combinatoric<Integer> colex = Domain.of(1, 2, 3).choose(2).order(CombinationOrder.COLEXICOGRAPHIC);
-    assertOutOfBounds(() -> colex.get(3L));
+    assertOutOfBounds(() -> colex.unrank(3L));
   }
 
   @Test
@@ -190,13 +190,13 @@ public class CombinatoricStreamTest {
     assertEquals(3, sub.longSize());
     assertTrue(sub.contains(new Integer[]{1, 4}));
     assertFalse(sub.contains(new Integer[]{1, 2}));
-    assertEquals(1, sub.longIndexOf(new Integer[]{1, 4}));
+    assertEquals(1, sub.rank(new Integer[]{1, 4}));
     // members of the parent before and after the range are not in the range.
-    assertEquals(-1, sub.longIndexOf(new Integer[]{1, 2}));
-    assertEquals(-1, sub.longIndexOf(new Integer[]{3, 4}));
+    assertEquals(-1, sub.rank(new Integer[]{1, 2}));
+    assertEquals(-1, sub.rank(new Integer[]{3, 4}));
     // not members at all.
-    assertEquals(-1, sub.longIndexOf(new Integer[]{2, 1}));
-    assertEquals(-1, sub.longIndexOf(new Integer[]{1, 9}));
+    assertEquals(-1, sub.rank(new Integer[]{2, 1}));
+    assertEquals(-1, sub.rank(new Integer[]{1, 9}));
     assertEquals(Arrays.asList(1, 4), Arrays.asList(sub.listIterator(1).next()));
     assertEquals(Arrays.asList(1, 3), Arrays.asList(sub.listIterator(1).previous()));
     assertFalse(combinations.contains(new Integer[]{2, 1}));

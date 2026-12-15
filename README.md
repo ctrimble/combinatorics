@@ -13,8 +13,8 @@ Documentation, with a page for every order, is at
 - Handles **repeated elements** in a domain correctly (e.g. `{1,1,2,2,3}`).
 - Supports **counting** the number of combinations/permutations without
   materializing them.
-- Every collection is a **bijection with the natural numbers**: `get(long)`
-  unranks and `longIndexOf` ranks, in the collection's order.
+- Every collection is a **bijection with the natural numbers**: `unrank(long)`
+  unranks and `rank(T[])` ranks, in the collection's order.
 - Supports several **orders**: lexicographic, colexicographic and revolving
   door (Gray code) combinations, and lexicographic, reflected (Gray code) or
   transposition-ordered permutations.
@@ -116,9 +116,9 @@ for (Integer[] permutation : permutations) {
 Without an `order()` call, combinations and permutations are listed in
 lexicographic order. Pass a
 `CombinationOrder` or `PermutationOrder` to `order()` to choose another. Every order
-except `REFLECTED`, `MYRVOLD_RUSKEY`, `SWAP`, `STEINHAUS_JOHNSON_TROTTER`, `COOL_LEX`, `CHASE`
+except `REFLECTED`, `MYRVOLD_RUSKEY`, `MULTISET_SWAP`, `STEINHAUS_JOHNSON_TROTTER`, `COOL_LEX`, `CHASE`
 and `EADES_MCKAY` supports any repeated elements in the domain and any length, and
-`get(long)` and `longIndexOf` rank and unrank in that order:
+`unrank(long)` and `rank(T[])` rank and unrank in that order:
 
 ```java
 import com.xiantrimble.combinatorics.CombinationOrder;
@@ -143,7 +143,7 @@ Combinatoric<Integer> lex =
 | `CHASE` | Chase's sequence, each step moves one element by one or two values, for domains without like elements or with unrestricted repetition, see below | |
 | `EADES_MCKAY` | Each step exchanges one element for another with no element between them, for domains without like elements or with unrestricted repetition, see below | |
 | `REFLECTED` | | A Gray code for domains without like elements or with unrestricted repetition, see below |
-| `SWAP` | | A Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
+| `MULTISET_SWAP` | | A Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
 | `TWO_CHANGE` | | A near Gray code for any domain and any length, where each step makes one change and a few steps make two, see below |
 | `MYRVOLD_RUSKEY` | | Linear-time ranking and unranking for domains without like elements, see below |
 | `STEINHAUS_JOHNSON_TROTTER` | | Plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
@@ -165,7 +165,7 @@ Combinatoric<Integer> door =
 
 // [1, 1], [1, 2], [2, 2], [2, 3], [1, 3], [3, 3]
 Combinatoric<Integer> multiset =
-    Domain.of(1, 2, 3).choose(2).unrestrictedRepetition().order(CombinationOrder.REVOLVING_DOOR);
+    Domain.of(1, 2, 3).choose(2).unlimited().order(CombinationOrder.REVOLVING_DOOR);
 ```
 
 `CombinationOrder.EADES_MCKAY` is the Eades–McKay order (Eades and McKay
@@ -202,7 +202,7 @@ always a Gray code when some value can repeat more than once but fewer than `k`
 times, for example the 3-permutations of `{1, 2, 2, 3, 3}`, so those
 domains are rejected for now.
 
-`PermutationOrder.SWAP` lists the permutations of every element of a domain, with
+`PermutationOrder.MULTISET_SWAP` lists the permutations of every element of a domain, with
 any like elements, so that each permutation differs from the one before it by
 swapping two positions. It ranks and unranks in `O(n * d)` steps for `n`
 elements and `d` unique values, and iterates in `O(n)` steps per permutation:
@@ -210,7 +210,7 @@ elements and `d` unique values, and iterates in `O(n)` steps per permutation:
 ```java
 // [1, 1, 2, 2], [1, 2, 1, 2], [1, 2, 2, 1], [2, 1, 2, 1], [2, 1, 1, 2], [2, 2, 1, 1]
 Combinatoric<Integer> swaps =
-    Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.SWAP);
+    Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.MULTISET_SWAP);
 ```
 
 The order peels off the first value. The positions of its copies are a bit
@@ -220,7 +220,7 @@ for every second permutation of the other values. Each step then swaps a copy of
 the first value with another element, and the rank is a mixed radix number of
 the bit string ranks. We have not found this construction in the literature:
 Ko and Ruskey (1992) give a swap Gray code for multiset permutations without
-ranking. Swap order needs `k` to equal the total size of the domain, and other
+ranking. Multiset swap order needs `k` to equal the total size of the domain, and other
 lengths are rejected.
 
 `PermutationOrder.STEINHAUS_JOHNSON_TROTTER` is plain changes (Trotter 1962,
@@ -244,7 +244,7 @@ of the six arrangements of `1, 1, 2, 2` are even, so no list can alternate. Thos
 domains are rejected, unless `k` is at most one, where no value can repeat.
 
 `PermutationOrder.TWO_CHANGE` covers the domains and lengths that `REFLECTED`
-and `SWAP` reject, including shorter permutations with restricted repetition.
+and `MULTISET_SWAP` reject, including shorter permutations with restricted repetition.
 A change replaces the element of one position or swaps two positions. Most
 permutations differ from the one before them by one change, a few differ by two,
 and none by more:
@@ -276,7 +276,7 @@ shorter permutations make two changes, and the worst domains are the
 Permutations of every element never needed two changes in our checks. Even
 domains without like elements can get a two-change step, for example `[2, 1,
 3]` to `[2, 3, 4]` in the 3-permutations of `{1, 2, 3, 4}`, so prefer
-`REFLECTED` or `SWAP` where they apply. On the 10-permutations of `{1, 1, 2, 2,
+`REFLECTED` or `MULTISET_SWAP` where they apply. On the 10-permutations of `{1, 1, 2, 2,
 ..., 6, 6}` (4,082,400 permutations), iterating takes about 65 ns per
 permutation against 45 ns for lexicographic order, and on the 12-permutations
 of each of `{1, ..., 10}` twice (1.9 * 10^11 permutations), a rank and an unrank
@@ -296,7 +296,7 @@ elements and 4 unique values, each repeated at most 3 times.
   can include at most five permutations. Stachowiak (1992) characterizes the
   multisets whose permutations have an adjacent swap Gray code; the same parity
   count rules out most multisets where fewer than two values repeat an odd
-  number of times. `SWAP` swaps any two positions, which avoids the problem.
+  number of times. `MULTISET_SWAP` swaps any two positions, which avoids the problem.
 - **Changing one position:** the 3-permutations of `{1, 1, 1, 2}` (`111`,
   `112`, `121`, `211`) have no Gray code where each step only changes the value
   of one position, because `112`, `121` and `211` each differ from the others in
@@ -305,9 +305,9 @@ elements and 4 unique values, each repeated at most 3 times.
   is followed by `[2, 3, 3]`, which changes two positions without swapping them.
   Every domain with 4 or fewer elements gives a Gray code in reflected order, and
   whether a larger domain does depends on the order of its values.
-- **Shorter lengths with swap order:** no rankable Gray code is known when `k`
+- **Shorter lengths with multiset swap order:** no rankable Gray code is known when `k`
   is less than the size of a domain with restricted repetition. No order built
-  like `SWAP`, one value at a time, gives one for the 4-permutations of
+  like `MULTISET_SWAP`, one value at a time, gives one for the 4-permutations of
   `{1, 1, 2, 2, 3, 3}` (54 permutations), even though a search finds a Gray
   code for them. A rankable order where a few steps make two changes does
   exist, and is `TWO_CHANGE`: in our tests, about 0.2% of its steps make two
@@ -320,7 +320,7 @@ elements and 4 unique values, each repeated at most 3 times.
 `PermutationOrder.MYRVOLD_RUSKEY` is the order of Myrvold and Ruskey, "Ranking
 and unranking permutations in linear time" (Information Processing Letters 79,
 2001). A rank is read as mixed-radix digits, and unranking swaps each digit into
-place, so `get(long)` and `longIndexOf` take time linear in the number of
+place, so `unrank(long)` and `rank(T[])` take time linear in the number of
 values, with no counting tables. On 20 distinct values that is about 130 ns per
 call, where lexicographic order takes about 60 µs. The order is neither
 lexicographic nor a Gray code. For `k` shorter than the domain, the same steps
@@ -366,26 +366,26 @@ limit before you pick an order:
 
 | Method | Every value can repeat |
 |--------|------------------------|
-| `unrestrictedRepetition()` | up to `k` times |
-| `repetition(n)` | up to `n` times, whatever the domain holds |
-| `maxRepetition(n)` | up to `n` times, or fewer if the domain holds fewer |
-| `noRepetition()` | once, the same as `maxRepetition(1)` |
+| `unlimited()` | up to `k` times |
+| `multiplicity(n)` | up to `n` times, whatever the domain holds |
+| `maxMultiplicity(n)` | up to `n` times, or fewer if the domain holds fewer |
+| `distinctOnly()` | once, the same as `maxMultiplicity(1)` |
 
 ```java
 // the 15 combinations of length 4 with repetition
-Combinatoric<Integer> multisets = Domain.of(1, 2, 3).choose(4).unrestrictedRepetition();
+Combinatoric<Integer> multisets = Domain.of(1, 2, 3).choose(4).unlimited();
 
 // the 81 sequences of length 4 over {1, 2, 3}
-Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).unrestrictedRepetition();
+Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).unlimited();
 
 // each value at most twice
-Combinatoric<Integer> pairs = Domain.of(1, 2, 3).choose(4).repetition(2);
+Combinatoric<Integer> pairs = Domain.of(1, 2, 3).choose(4).multiplicity(2);
 
 // [1, 2], [1, 3], [2, 3]: the repeated 1 and 3 are used once
-Combinatoric<Integer> distinct = Domain.of(1, 1, 2, 3, 3).choose(2).noRepetition();
+Combinatoric<Integer> distinct = Domain.of(1, 1, 2, 3, 3).choose(2).distinctOnly();
 ```
 
-`Domain.repetition(n)` and `Domain.maxRepetition(n)` do the same to a domain
+`Domain.multiplicity(n)` and `Domain.maxMultiplicity(n)` do the same to a domain
 directly.
 
 ### Streams
@@ -459,7 +459,7 @@ that compares successive states.
 
 ### Indexing and Sub-ranges
 
-Collections are indexed and sliced by `long` rank (`longSize()`, `get(long)`,
+Collections are indexed and sliced by `long` rank (`longSize()`, `unrank(long)`,
 `subList(long, long)`), so they can be far larger than `Integer.MAX_VALUE`.
 
 A `Combinatoric` is not a `java.util.List`: its elements are arrays, which
@@ -482,7 +482,7 @@ for (int i = 0; i < domain.length; i++) {
 Combinatoric<Integer> combinations = Domain.of(domain).choose(k);
 
 // the 1,000,000th combination
-System.out.println(Arrays.toString(combinations.get(1_000_000L)));
+System.out.println(Arrays.toString(combinations.unrank(1_000_000L)));
 
 // the sub-collection covering positions 100..500
 for (Integer[] combination : combinations.subList(100L, 500L)) {
@@ -515,15 +515,15 @@ BigInteger permutationCount = domain.arrange(6).exactSize();
 `long`, so `order()` throws `ArithmeticException` when there are more than
 `Long.MAX_VALUE` results.
 
-The `Counts` class counts straight from a domain's `toRepetition()`, without
-building a list. `c(k, repetition)` and `p(k, repetition)` return a `long`
+The `Counts` class counts straight from a domain's `multiplicities()`, without
+building a list. `c(k, multiplicities)` and `p(k, multiplicities)` return a `long`
 and throw `ArithmeticException` past `Long.MAX_VALUE`, while `exactC` and
 `exactP` return the exact count as a `BigInteger`:
 
 ```java
 import com.xiantrimble.combinatorics.Counts;
 
-int[] repetition = domain.toRepetition();             // [4, 3, 2, 1]
-long combinationCount = Counts.c(6, repetition);      // 20
-BigInteger exactCount = Counts.exactP(6, repetition); // 1490
+int[] multiplicities = domain.multiplicities();          // [4, 3, 2, 1]
+long combinationCount = Counts.c(6, multiplicities);      // 20
+BigInteger exactCount = Counts.exactP(6, multiplicities); // 1490
 ```

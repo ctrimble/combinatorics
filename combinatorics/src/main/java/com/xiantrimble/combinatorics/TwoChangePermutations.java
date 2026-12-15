@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * The permutations of length {@code k} of any domain in two-change order, a rankable
  * order for every length and every repetition, including shorter permutations with
- * restricted repetition, where {@link ReflectedPermutations} and {@link SwapPermutations}
+ * restricted repetition, where {@link ReflectedPermutations} and {@link MultisetSwapPermutations}
  * do not apply.
  *
  * <p>
@@ -34,7 +34,7 @@ import java.util.List;
  * every permutation appears once, no step makes more than two changes, 0.012% of steps
  * make two, and permutations of every element never make two.  Domains without like
  * elements can make two changes in a step too, so when
- * {@link PermutationOrder#REFLECTED} or {@link PermutationOrder#SWAP} supports a domain,
+ * {@link PermutationOrder#REFLECTED} or {@link PermutationOrder#MULTISET_SWAP} supports a domain,
  * prefer it.
  *
  * <p>
@@ -185,7 +185,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    int[] counts = levelCounts(domain.toRepetition());
+    int[] counts = levelCounts(domain.multiplicities());
     if(counts.length == 0) {
       return k == 0 ? 1 : 0;
     }

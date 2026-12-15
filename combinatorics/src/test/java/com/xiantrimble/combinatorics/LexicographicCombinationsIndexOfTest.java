@@ -15,7 +15,7 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static com.xiantrimble.combinatorics.CombinationsIndexOfTest.Element.*;
+import static com.xiantrimble.combinatorics.LexicographicCombinationsIndexOfTest.Element.*;
 import static org.junit.Assert.*;
 
 import java.util.Arrays;
@@ -27,7 +27,7 @@ import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 
 @RunWith(Parameterized.class)
-public class CombinationsIndexOfTest {
+public class LexicographicCombinationsIndexOfTest {
   public static enum Element {
     ONE,
     TWO,
@@ -37,7 +37,7 @@ public class CombinationsIndexOfTest {
   }
   private Combinatoric<Element> combinatoric;
 
-  public CombinationsIndexOfTest(Combinatoric<Element> combinatoric) {
+  public LexicographicCombinationsIndexOfTest(Combinatoric<Element> combinatoric) {
     this.combinatoric = combinatoric;
   }
 
@@ -45,7 +45,7 @@ public class CombinationsIndexOfTest {
   public void iterationMatchesIndexOf() {
     int index = 0;
     for(Element[] element : combinatoric) {
-      long indexOf = combinatoric.longIndexOf(element);
+      long indexOf = combinatoric.rank(element);
       assertEquals(index, indexOf);
       index++;
     }

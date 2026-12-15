@@ -22,8 +22,8 @@ import java.util.Arrays;
  * Counts the combinations and permutations of a domain whose values can repeat.
  *
  * <p>
- * A domain is described by its repetition: one entry per distinct value, giving how many
- * times that value can appear in a result, as returned by {@link Domain#toRepetition()}.
+ * A domain is described by its multiplicities: one entry per distinct value, giving how many
+ * times that value can appear in a result, as returned by {@link Domain#multiplicities()}.
  * The {@code c} methods count combinations and the {@code p} methods count permutations.
  * They return a {@code long} and throw {@link ArithmeticException} when the count does not
  * fit; {@link #exactC(int, int...)} and {@link #exactP(int, int...)} return the exact count
@@ -38,34 +38,34 @@ public final class Counts {
   }
 
   /**
-   * Returns the number of combinations of length {@code k} from a domain's repetition.
+   * Returns the number of combinations of length {@code k} from a domain's multiplicity.
    *
    * @param k the length of the combinations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @return the number of combinations of length {@code k}.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
    *     {@link #exactC(int, int...)} for the exact count.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static long c(int k, int... repetition) {
-    return c(k, repetition, 0, repetition.length);
+  public static long c(int k, int... multiplicity) {
+    return c(k, multiplicity, 0, multiplicity.length);
   }
 
   /**
    * Returns the number of combinations of length {@code k} from a range of a domain's
-   * repetition.
+   * multiplicity.
    *
    * @param k the length of the combinations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param from the start index (inclusive) of the range to use.
    * @param to the end index (exclusive) of the range to use.
    * @return the number of combinations of length {@code k} from the range.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
    *     {@link #exactC(int, int[], int, int)} for the exact count.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static long c(int k, int[] repetition, int from, int to) {
-    int[] r = clamp(k, repetition, from, to);
+  public static long c(int k, int[] multiplicity, int from, int to) {
+    int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return 0;
     }
@@ -94,34 +94,34 @@ public final class Counts {
 
   /**
    * Returns the exact number of combinations of length {@code k} from a domain's
-   * repetition.
+   * multiplicity.
    *
    * @param k the length of the combinations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @return the number of combinations of length {@code k}.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactC(int k, int... repetition) {
-    return exactC(k, repetition, 0, repetition.length);
+  public static BigInteger exactC(int k, int... multiplicity) {
+    return exactC(k, multiplicity, 0, multiplicity.length);
   }
 
   /**
    * Returns the exact number of combinations of length {@code k} from a range of a domain's
-   * repetition.
+   * multiplicity.
    *
    * @param k the length of the combinations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param from the start index (inclusive) of the range to use.
    * @param to the end index (exclusive) of the range to use.
    * @return the number of combinations of length {@code k} from the range.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactC(int k, int[] repetition, int from, int to) {
-    int[] r = clamp(k, repetition, from, to);
+  public static BigInteger exactC(int k, int[] multiplicity, int from, int to) {
+    int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return BigInteger.ZERO;
     }
-    // the coefficient of x^k in the product of (1 + x + ... + x^r) over each repetition r
+    // the coefficient of x^k in the product of (1 + x + ... + x^r) over each multiplicity r
     BigInteger[] ways = start(k);
     for(int value : r) {
       BigInteger[] next = zeros(k);
@@ -139,34 +139,34 @@ public final class Counts {
   }
 
   /**
-   * Compares the number of combinations of length {@code k} from a domain's repetition
+   * Compares the number of combinations of length {@code k} from a domain's multiplicity
    * against a value.
    *
    * @param k the length of the combinations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param value the value to compare the count against.
    * @return a negative integer, zero, or a positive integer if the count is less than,
    *     equal to, or greater than {@code value}.
    */
-  public static int compareC(int k, int[] repetition, long value) {
-    return compareC(k, repetition, 0, repetition.length, value);
+  public static int compareC(int k, int[] multiplicity, long value) {
+    return compareC(k, multiplicity, 0, multiplicity.length, value);
   }
 
   /**
    * Compares the number of combinations of length {@code k} from a range of a domain's
-   * repetition against a value.
+   * multiplicity against a value.
    *
    * @param k the length of the combinations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param from the start index (inclusive) of the range to use.
    * @param to the end index (exclusive) of the range to use.
    * @param value the value to compare the count against.
    * @return a negative integer, zero, or a positive integer if the count is less than,
    *     equal to, or greater than {@code value}.
    */
-  public static int compareC(int k, int[] repetition, int from, int to, long value) {
+  public static int compareC(int k, int[] multiplicity, int from, int to, long value) {
     try {
-      return Long.compare(c(k, repetition, from, to), value);
+      return Long.compare(c(k, multiplicity, from, to), value);
     }
     catch(ArithmeticException tooMany) {
       return 1;
@@ -174,34 +174,34 @@ public final class Counts {
   }
 
   /**
-   * Returns the number of permutations of length {@code k} from a domain's repetition.
+   * Returns the number of permutations of length {@code k} from a domain's multiplicity.
    *
    * @param k the length of the permutations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @return the number of permutations of length {@code k}.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
    *     {@link #exactP(int, int...)} for the exact count.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static long p(int k, int... repetition) {
-    return p(k, repetition, 0, repetition.length);
+  public static long p(int k, int... multiplicity) {
+    return p(k, multiplicity, 0, multiplicity.length);
   }
 
   /**
    * Returns the number of permutations of length {@code k} from a range of a domain's
-   * repetition.
+   * multiplicity.
    *
    * @param k the length of the permutations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param from the start index (inclusive) of the range to use.
    * @param to the end index (exclusive) of the range to use.
    * @return the number of permutations of length {@code k} from the range.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
    *     {@link #exactP(int, int[], int, int)} for the exact count.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static long p(int k, int[] repetition, int from, int to) {
-    int[] r = clamp(k, repetition, from, to);
+  public static long p(int k, int[] multiplicity, int from, int to) {
+    int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return 0;
     }
@@ -236,30 +236,30 @@ public final class Counts {
 
   /**
    * Returns the exact number of permutations of length {@code k} from a domain's
-   * repetition.
+   * multiplicity.
    *
    * @param k the length of the permutations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @return the number of permutations of length {@code k}.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactP(int k, int... repetition) {
-    return exactP(k, repetition, 0, repetition.length);
+  public static BigInteger exactP(int k, int... multiplicity) {
+    return exactP(k, multiplicity, 0, multiplicity.length);
   }
 
   /**
    * Returns the exact number of permutations of length {@code k} from a range of a domain's
-   * repetition.
+   * multiplicity.
    *
    * @param k the length of the permutations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param from the start index (inclusive) of the range to use.
    * @param to the end index (exclusive) of the range to use.
    * @return the number of permutations of length {@code k} from the range.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactP(int k, int[] repetition, int from, int to) {
-    int[] r = clamp(k, repetition, from, to);
+  public static BigInteger exactP(int k, int[] multiplicity, int from, int to) {
+    int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return BigInteger.ZERO;
     }
@@ -286,34 +286,34 @@ public final class Counts {
   }
 
   /**
-   * Compares the number of permutations of length {@code k} from a domain's repetition
+   * Compares the number of permutations of length {@code k} from a domain's multiplicity
    * against a value.
    *
    * @param k the length of the permutations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param value the value to compare the count against.
    * @return a negative integer, zero, or a positive integer if the count is less than,
    *     equal to, or greater than {@code value}.
    */
-  public static int compareP(int k, int[] repetition, long value) {
-    return compareP(k, repetition, 0, repetition.length, value);
+  public static int compareP(int k, int[] multiplicity, long value) {
+    return compareP(k, multiplicity, 0, multiplicity.length, value);
   }
 
   /**
    * Compares the number of permutations of length {@code k} from a range of a domain's
-   * repetition against a value.
+   * multiplicity against a value.
    *
    * @param k the length of the permutations.
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @param from the start index (inclusive) of the range to use.
    * @param to the end index (exclusive) of the range to use.
    * @param value the value to compare the count against.
    * @return a negative integer, zero, or a positive integer if the count is less than,
    *     equal to, or greater than {@code value}.
    */
-  public static int compareP(int k, int[] repetition, int from, int to, long value) {
+  public static int compareP(int k, int[] multiplicity, int from, int to, long value) {
     try {
-      return Long.compare(p(k, repetition, from, to), value);
+      return Long.compare(p(k, multiplicity, from, to), value);
     }
     catch(ArithmeticException tooMany) {
       return 1;
@@ -324,45 +324,45 @@ public final class Counts {
    * Returns the number of combinations that use every element of a domain, which is always
    * one: the whole domain is a single combination.
    *
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @return the number of combinations of every element.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static long cAll(int... repetition) {
-    return c(fullLength(repetition), repetition);
+  public static long cAll(int... multiplicity) {
+    return c(fullLength(multiplicity), multiplicity);
   }
 
   /**
    * Returns the number of permutations that use every element of a domain.
    *
-   * @param repetition how many times each distinct value can appear.
+   * @param multiplicity how many times each distinct value can appear.
    * @return the number of permutations of every element.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
    *     {@link #exactP(int, int...)} for the exact count.
-   * @throws IllegalArgumentException if a repetition is negative.
+   * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static long pAll(int... repetition) {
-    return p(fullLength(repetition), repetition);
+  public static long pAll(int... multiplicity) {
+    return p(fullLength(multiplicity), multiplicity);
   }
 
-  private static int fullLength(int[] repetition) {
+  private static int fullLength(int[] multiplicity) {
     long total = 0;
-    for(int value : repetition) {
+    for(int value : multiplicity) {
       total += value;
     }
     return Math.toIntExact(total);
   }
 
   /**
-   * Copies a range of a repetition, with each value clamped to k.
+   * Copies a range of a multiplicity, with each value clamped to k.
    *
    * @return the clamped range, or null when no result of length k exists.
    */
-  private static int[] clamp(int k, int[] repetition, int from, int to) {
-    int[] r = Arrays.copyOfRange(repetition, from, to);
+  private static int[] clamp(int k, int[] multiplicity, int from, int to) {
+    int[] r = Arrays.copyOfRange(multiplicity, from, to);
     for(int i = 0; i < r.length; i++) {
       if(r[i] < 0) {
-        throw new IllegalArgumentException("repetition must not be negative, but was " + r[i]);
+        throw new IllegalArgumentException("multiplicity must not be negative, but was " + r[i]);
       }
       r[i] = Math.min(r[i], Math.max(k, 0));
     }

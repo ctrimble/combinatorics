@@ -175,9 +175,9 @@ public class HeapPermutationsTest {
         List<List<Integer>> expected = oracle(n, k);
         assertEquals(expected.size(), permutations.longSize());
         for(int r = 0; r < expected.size(); r++) {
-          Integer[] element = permutations.get((long)r);
+          Integer[] element = permutations.unrank((long)r);
           assertEquals(expected.get(r), Arrays.asList(element));
-          assertEquals(r, permutations.longIndexOf(element));
+          assertEquals(r, permutations.rank(element));
           assertTrue(permutations.contains(element));
         }
       }
@@ -192,11 +192,11 @@ public class HeapPermutationsTest {
         HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values);
         HashSet<List<Integer>> members = new HashSet<List<Integer>>(list(permutations));
         // every sequence of the values, with repeats.
-        for(List<Integer> candidate : OrderingOracleTest.enumerate(Domain.of(values).repetition(k), k, true)) {
+        for(List<Integer> candidate : OrderingOracleTest.enumerate(Domain.of(values).multiplicity(k), k, true)) {
           Integer[] element = candidate.toArray(new Integer[k]);
           assertEquals(candidate.toString(), members.contains(candidate), permutations.contains(element));
           if(!members.contains(candidate)) {
-            assertEquals(-1, permutations.longIndexOf(element));
+            assertEquals(-1, permutations.rank(element));
           }
         }
         Integer[] unknown = new Integer[k];
@@ -270,15 +270,15 @@ public class HeapPermutationsTest {
     long size = permutations.longSize();
     for(int sample = 0; sample < 200; sample++) {
       long rank = Math.floorMod(random.nextLong(), size);
-      Integer[] element = permutations.get(rank);
-      assertEquals(rank, permutations.longIndexOf(element));
+      Integer[] element = permutations.unrank(rank);
+      assertEquals(rank, permutations.rank(element));
       ListIterator<Integer[]> iterator = permutations.subList(rank, Math.min(size, rank + 3)).listIterator();
       for(long r = rank; iterator.hasNext(); r++) {
-        assertEquals(Arrays.toString(permutations.get(r)), Arrays.toString(iterator.next()));
+        assertEquals(Arrays.toString(permutations.unrank(r)), Arrays.toString(iterator.next()));
       }
       while(iterator.hasPrevious()) {
         int index = iterator.previousIndex();
-        assertEquals(Arrays.toString(permutations.get(rank + index)), Arrays.toString(iterator.previous()));
+        assertEquals(Arrays.toString(permutations.unrank(rank + index)), Arrays.toString(iterator.previous()));
       }
     }
   }
@@ -315,12 +315,12 @@ public class HeapPermutationsTest {
   public void rejectsLikeElements() {
     assertTrue(PermutationOrder.HEAP.supports(3, Domain.of(1, 2, 3)));
     assertFalse(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 2)));
-    assertFalse(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 3).repetition(2)));
-    assertTrue(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 3).repetition(1)));
+    assertFalse(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 3).multiplicity(2)));
+    assertTrue(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 3).multiplicity(1)));
     // no value can repeat in a permutation of length 1.
     assertTrue(PermutationOrder.HEAP.supports(1, Domain.of(1, 1, 2)));
     assertEquals(Arrays.asList(Arrays.asList(1), Arrays.asList(2)), list(new HeapPermutations<Integer>(1, Domain.of(1, 1, 2))));
-    for(Domain<Integer> domain : Arrays.asList(Domain.of(1, 1, 2, 3), Domain.of(1, 2, 3).repetition(3))) {
+    for(Domain<Integer> domain : Arrays.asList(Domain.of(1, 1, 2, 3), Domain.of(1, 2, 3).multiplicity(3))) {
       try {
         domain.arrange(3).order(PermutationOrder.HEAP);
         fail("expected IllegalArgumentException for " + domain);

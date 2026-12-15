@@ -103,7 +103,7 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    int[] repetition = domain.toRepetition();
+    int[] repetition = domain.multiplicities();
     int all = Arrays.stream(repetition).sum();
     if(k == 0) {
       return 1;

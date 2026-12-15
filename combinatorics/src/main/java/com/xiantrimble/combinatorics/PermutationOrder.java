@@ -29,11 +29,11 @@ import java.util.Set;
  * <li>no value can appear twice in a permutation, so like elements only when {@code k} is
  * at most one: {@link #MYRVOLD_RUSKEY}, {@link #STEINHAUS_JOHNSON_TROTTER} and
  * {@link #HEAP};</li>
- * <li>permutations of every element of the domain: {@link #SWAP} and {@link #COOL_LEX}.</li>
+ * <li>permutations of every element of the domain: {@link #MULTISET_SWAP} and {@link #COOL_LEX}.</li>
  * </ul>
  * {@link #supports(int, Domain)} tells whether an order fits, and {@link #create(int, Domain)}
  * explains why one does not.  {@link #TWO_CHANGE} is the near Gray code for the domains and
- * lengths that {@link #REFLECTED} and {@link #SWAP} reject.
+ * lengths that {@link #REFLECTED} and {@link #MULTISET_SWAP} reject.
  *
  * @author Christian Trimble
  */
@@ -62,7 +62,7 @@ public enum PermutationOrder {
    * two positions.  It supports any like elements, including restricted repetition, but only
    * permutations of every element of the domain.
    */
-  SWAP(Requirement.FULL_LENGTH),
+  MULTISET_SWAP(Requirement.FULL_LENGTH),
 
   /**
    * Steinhaus–Johnson–Trotter order, or plain changes: each permutation differs from the
@@ -90,7 +90,7 @@ public enum PermutationOrder {
    * A near Gray code order for any domain and any length, including shorter permutations
    * with restricted repetition.  Most permutations differ from the one before them by one change, replacing one element or
    * swapping two, and no step makes more than two changes in any domain we checked.  Prefer
-   * {@link #REFLECTED} or {@link #SWAP} where they apply, since every one of their steps is
+   * {@link #REFLECTED} or {@link #MULTISET_SWAP} where they apply, since every one of their steps is
    * one change.
    */
   TWO_CHANGE(Requirement.NONE);
@@ -148,7 +148,7 @@ public enum PermutationOrder {
       throw new IllegalArgumentException(
           Requirement.unsupported(requirement.reason(name(), k, domain), supportedOrders(k, domain)));
     }
-    Requirement.checkSize(Counts.exactP(k, domain.toRepetition()), "permutations");
+    Requirement.checkSize(Counts.exactP(k, domain.multiplicities()), "permutations");
     switch (this) {
       case LEXICOGRAPHIC:
         return new LexicographicPermutations<T>(k, domain);
@@ -156,8 +156,8 @@ public enum PermutationOrder {
         return new ReflectedPermutations<T>(k, domain);
       case MYRVOLD_RUSKEY:
         return new MyrvoldRuskeyPermutations<T>(k, domain);
-      case SWAP:
-        return new SwapPermutations<T>(k, domain);
+      case MULTISET_SWAP:
+        return new MultisetSwapPermutations<T>(k, domain);
       case STEINHAUS_JOHNSON_TROTTER:
         return new SteinhausJohnsonTrotterPermutations<T>(k, domain);
       case HEAP:

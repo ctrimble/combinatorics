@@ -54,7 +54,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
     this.values = newComponentArray(distinct);
     this.valueIndex = new HashMap<Object, Integer>(distinct * 2);
     for(int i = 0; i < distinct; i++) {
-      values[i] = this.domain.get(i).getValue();
+      values[i] = this.domain.get(i).value();
       valueIndex.put(values[i], i);
     }
   }
@@ -123,7 +123,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
    * {@inheritDoc}
    */
   @Override
-  public T[] get(long index) {
+  public T[] unrank(long index) {
     checkElementIndex(index, size);
     int[] state = new int[k];
     unrank(index, state);
@@ -134,7 +134,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
    * Returns the rank of the element, or -1 if it is not an element of this collection.
    */
   @Override
-  public long longIndexOf(T[] element) {
+  public long rank(T[] element) {
     if(element == null || element.length != k) {
       return -1;
     }
@@ -158,7 +158,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
     if(!(o instanceof Object[])) {
       return -1;
     }
-    return longIndexOf((T[])o);
+    return rank((T[])o);
   }
 
   /**

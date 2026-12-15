@@ -37,10 +37,10 @@ public class TwoChangePermutationsPerformanceTest {
   public MethodRule benchmarkRun = new BenchmarkRule();
 
   /** {1, 1, 2, 2, ..., 6, 6}: 4,082,400 permutations of length 10. */
-  private static final Domain<Integer> PAIRS = Domain.of(1, 2, 3, 4, 5, 6).repetition(2);
+  private static final Domain<Integer> PAIRS = Domain.of(1, 2, 3, 4, 5, 6).multiplicity(2);
 
   /** Each value of {1, ..., 10} twice: 189,280,476,000 permutations of length 12. */
-  private static final Domain<Integer> LARGE = Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).repetition(2);
+  private static final Domain<Integer> LARGE = Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).multiplicity(2);
 
   private static final int SAMPLES = 1_000_000;
 
@@ -58,7 +58,7 @@ public class TwoChangePermutationsPerformanceTest {
     long sum = 0;
     for(int i = 0; i < SAMPLES; i++) {
       long rank = Math.floorMod(random.nextLong(), size);
-      sum += permutations.longIndexOf(permutations.get(rank));
+      sum += permutations.rank(permutations.unrank(rank));
     }
     return sum;
   }

@@ -31,7 +31,7 @@ for (String[] pair : pairs) {
 }
 
 pairs.longSize();        // 6
-pairs.get(3L);           // the combination with rank 3, without iterating
+pairs.unrank(3L);           // the combination with rank 3, without iterating
 pairs.parallelStream();  // splits by rank range
 ```
 
@@ -48,7 +48,7 @@ pairs.parallelStream();  // splits by rank range
     or let every value repeat freely.
   </Card>
   <Card title="Rank and unrank" icon="random">
-    Every collection is a bijection with the natural numbers. `get(long)` unranks, `longIndexOf` ranks, and
+    Every collection is a bijection with the natural numbers. `unrank(long)` unranks, `rank(T[])` ranks, and
     `subList(long, long)` slices a range, in whatever order you chose.
   </Card>
   <Card title="Gray codes" icon="puzzle">

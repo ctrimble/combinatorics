@@ -4,7 +4,7 @@ description: Every combination and permutation order, what it needs from a domai
 ---
 
 An order decides which result comes next. Every order ranks, unranks, iterates and streams like the others, so
-`get(long)`, `longIndexOf`, `subList` and `parallelStream()` all follow the order you pick.
+`unrank(long)`, `rank(T[])`, `subList` and `parallelStream()` all follow the order you pick.
 
 Pick by what your algorithm does between steps:
 
@@ -31,13 +31,13 @@ Pick by what your algorithm does between steps:
 | [`LEXICOGRAPHIC`](/combinatorics/orders/permutations/lexicographic/) (default) | any | ordered by first value, then second, and so on |
 | [`TWO_CHANGE`](/combinatorics/orders/permutations/two-change/) | any | one change, and rarely two (a change replaces a value or swaps two positions) |
 | [`REFLECTED`](/combinatorics/orders/permutations/reflected/) | no repeated values, or unrestricted repetition | changes one position, or swaps two |
-| [`SWAP`](/combinatorics/orders/permutations/swap/) | any repeated values, permutations of the whole domain | swaps two positions |
+| [`MULTISET_SWAP`](/combinatorics/orders/permutations/multiset-swap/) | any repeated values, permutations of the whole domain | swaps two positions |
 | [`COOL_LEX`](/combinatorics/orders/permutations/cool-lex/) | any repeated values, permutations of the whole domain | moves one value to the front |
 | [`STEINHAUS_JOHNSON_TROTTER`](/combinatorics/orders/permutations/steinhaus-johnson-trotter/) | no repeated values | swaps two neighbouring positions |
 | [`HEAP`](/combinatorics/orders/permutations/heap/) | no repeated values | swaps two positions |
 | [`MYRVOLD_RUSKEY`](/combinatorics/orders/permutations/myrvold-ruskey/) | no repeated values | not a minimal change order; ranks and unranks in linear time |
 
-"Unrestricted repetition" means every value can repeat up to `k` times, as with `unrestrictedRepetition()`. "Restricted
+"Unrestricted repetition" means every value can repeat up to `k` times, as with `unlimited()`. "Restricted
 repetition" is anything in between, such as `{1, 1, 2, 2, 3}` choose 3, where 1 can appear twice but not three
 times. Orders that cannot handle a domain reject it when you call `order()`, and `supportedOrders()` lists the ones
 that can.

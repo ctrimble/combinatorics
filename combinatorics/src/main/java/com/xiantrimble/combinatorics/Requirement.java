@@ -67,14 +67,14 @@ enum Requirement {
       case UNIFORM_REPETITION: {
         boolean set = true;
         boolean unrestricted = true;
-        for(int count : domain.toRepetition()) {
+        for(int count : domain.multiplicities()) {
           set &= count == 1;
           unrestricted &= count >= k;
         }
         return set || unrestricted;
       }
       case NO_REPETITION:
-        for(int count : domain.maxRepetition(k).toRepetition()) {
+        for(int count : domain.maxMultiplicity(k).multiplicities()) {
           if(count > 1) {
             return false;
           }
@@ -136,9 +136,9 @@ enum Requirement {
     Domain.Element<?> once = null;
     Domain.Element<?> repeats = null;
     for(Domain.Element<?> element : domain) {
-      int count = Math.min(element.getRepetition(), k);
+      int count = Math.min(element.multiplicity(), k);
       if(count > 1 && count < k) {
-        return "value " + element.getValue() + " can only repeat " + count + " times and k is " + k;
+        return "value " + element.value() + " can only repeat " + count + " times and k is " + k;
       }
       if(count == 1 && once == null) {
         once = element;
@@ -148,16 +148,16 @@ enum Requirement {
       }
     }
     if(once != null && repeats != null) {
-      return "value " + once.getValue() + " appears once and value " + repeats.getValue() + " can repeat "
-          + Math.min(repeats.getRepetition(), k) + " times";
+      return "value " + once.value() + " appears once and value " + repeats.value() + " can repeat "
+          + Math.min(repeats.multiplicity(), k) + " times";
     }
     return "the domain " + domain + " does not fit k = " + k;
   }
 
   private static String repeated(Domain<?> domain) {
     for(Domain.Element<?> element : domain) {
-      if(element.getRepetition() > 1) {
-        return "value " + element.getValue() + " appears " + element.getRepetition() + " times";
+      if(element.multiplicity() > 1) {
+        return "value " + element.value() + " appears " + element.multiplicity() + " times";
       }
     }
     return "the domain " + domain + " has like elements";

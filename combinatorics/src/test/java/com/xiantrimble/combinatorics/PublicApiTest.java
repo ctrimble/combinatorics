@@ -39,10 +39,10 @@ public class PublicApiTest {
 
   private static final List<Class<?>> INTERNAL = Arrays.asList(
       AbstractCombinatoric.class, AbstractIndexedCombinatoric.class, Utils.class, MathUtils.class,
-      Combinations.class, ColexicographicCombinations.class, RevolvingDoorCombinations.class,
+      LexicographicCombinations.class, ColexicographicCombinations.class, RevolvingDoorCombinations.class,
       CoolLexCombinations.class, ChaseCombinations.class, EadesMcKayCombinations.class,
       LexicographicPermutations.class, ReflectedPermutations.class, MyrvoldRuskeyPermutations.class,
-      SwapPermutations.class, SteinhausJohnsonTrotterPermutations.class, HeapPermutations.class,
+      MultisetSwapPermutations.class, SteinhausJohnsonTrotterPermutations.class, HeapPermutations.class,
       CoolLexPermutations.class, TwoChangePermutations.class);
 
   @Test
@@ -61,7 +61,7 @@ public class PublicApiTest {
   @Test
   public void constructorsRefuseLikeTheFluentApi() {
     Domain<Integer> like = Domain.of(1, 1, 2);
-    Domain<Integer> restricted = Domain.of(1, 2, 3).repetition(2);
+    Domain<Integer> restricted = Domain.of(1, 2, 3).multiplicity(2);
     checkRefusal(CombinationOrder.COOL_LEX.name(), () -> new CoolLexCombinations<Integer>(3, restricted),
         () -> restricted.choose(3).order(CombinationOrder.COOL_LEX));
     checkRefusal(CombinationOrder.CHASE.name(), () -> new ChaseCombinations<Integer>(3, restricted),
@@ -77,8 +77,8 @@ public class PublicApiTest {
         () -> like.arrange(2).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER));
     checkRefusal(PermutationOrder.HEAP.name(), () -> new HeapPermutations<Integer>(2, like),
         () -> like.arrange(2).order(PermutationOrder.HEAP));
-    checkRefusal(PermutationOrder.SWAP.name(), () -> new SwapPermutations<Integer>(2, like),
-        () -> like.arrange(2).order(PermutationOrder.SWAP));
+    checkRefusal(PermutationOrder.MULTISET_SWAP.name(), () -> new MultisetSwapPermutations<Integer>(2, like),
+        () -> like.arrange(2).order(PermutationOrder.MULTISET_SWAP));
     checkRefusal(PermutationOrder.COOL_LEX.name(), () -> new CoolLexPermutations<Integer>(2, like),
         () -> like.arrange(2).order(PermutationOrder.COOL_LEX));
   }
@@ -106,10 +106,10 @@ public class PublicApiTest {
   public void fullLengthOrdersDifferOnlyInTheTrivialCases() {
     Domain<Integer> abc = Domain.of(1, 2, 3);
     for(int k = 0; k <= 4; k++) {
-      assertEquals("SWAP k=" + k, k == 3, PermutationOrder.SWAP.supports(k, abc));
+      assertEquals("MULTISET_SWAP k=" + k, k == 3, PermutationOrder.MULTISET_SWAP.supports(k, abc));
       assertEquals("COOL_LEX k=" + k, k != 1 && k != 2, PermutationOrder.COOL_LEX.supports(k, abc));
     }
-    assertFalse(PermutationOrder.SWAP.supports(-1, abc));
+    assertFalse(PermutationOrder.MULTISET_SWAP.supports(-1, abc));
     assertFalse(CombinationOrder.LEXICOGRAPHIC.supports(-1, abc));
   }
 }

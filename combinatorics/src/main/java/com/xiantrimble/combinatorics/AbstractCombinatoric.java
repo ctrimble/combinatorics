@@ -50,11 +50,11 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
   protected AbstractCombinatoric(int k, Domain<T> domain) {
     this.k = k;
-    this.domain = domain.maxRepetition(k);
+    this.domain = domain.maxMultiplicity(k);
     this.size = computeSize(this.k, this.domain);
-    this.componentType = this.domain.getComponentType();
+    this.componentType = this.domain.componentType();
     this.domainValues = this.domain.toValueArray();
-    this.domainRepetition = this.domain.toRepetition();
+    this.domainRepetition = this.domain.multiplicities();
   }
 
   /**
@@ -72,7 +72,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * {@inheritDoc}
    */
   @Override
-  public int getK() {
+  public int k() {
     return k;
   }
 
@@ -80,7 +80,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * {@inheritDoc}
    */
   @Override
-  public Domain<T> getDomain() {
+  public Domain<T> domain() {
     return domain;
   }
 
@@ -96,7 +96,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * {@inheritDoc}
    */
   @Override
-  public T[] get(long index) {
+  public T[] unrank(long index) {
     checkElementIndex(index, size);
     return iterator(index, index + 1, 0).next();
   }
@@ -280,13 +280,13 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     }
 
     @Override
-    public int getK() {
-      return AbstractCombinatoric.this.getK();
+    public int k() {
+      return AbstractCombinatoric.this.k();
     }
 
     @Override
-    public Domain<T> getDomain() {
-      return AbstractCombinatoric.this.getDomain();
+    public Domain<T> domain() {
+      return AbstractCombinatoric.this.domain();
     }
 
     @Override
@@ -299,7 +299,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
      * this range.
      */
     @Override
-    public long longIndexOf(T[] element) {
+    public long rank(T[] element) {
       return indexOfObject(element);
     }
 
@@ -315,9 +315,9 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     }
 
     @Override
-    public T[] get(long index) {
+    public T[] unrank(long index) {
       checkElementIndex(index, longSize());
-      return AbstractCombinatoric.this.get(index + fromIndex);
+      return AbstractCombinatoric.this.unrank(index + fromIndex);
     }
 
     @Override
@@ -349,7 +349,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   /**
    * Returns the index of an object in this collection, or -1 if the object is not an
    * element of this collection.  This implementation computes the rank of the candidate
-   * with {@link #longIndexOf(Object[])} and confirms it with {@link #get(long)};
+   * with {@link #rank(Object[])} and confirms it with {@link #unrank(long)};
    * subclasses that can validate candidates directly may override it.
    *
    * @param o the object to find.
@@ -366,12 +366,12 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     }
     long index;
     try {
-      index = longIndexOf((T[])candidate);
+      index = rank((T[])candidate);
     }
     catch (RuntimeException e) {
       return -1;
     }
-    if(index < 0 || index >= size || !Arrays.equals(get(index), candidate)) {
+    if(index < 0 || index >= size || !Arrays.equals(unrank(index), candidate)) {
       return -1;
     }
     return index;

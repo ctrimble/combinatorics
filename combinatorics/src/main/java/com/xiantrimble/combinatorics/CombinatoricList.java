@@ -46,7 +46,7 @@ final class CombinatoricList<T> extends AbstractList<T[]> implements RandomAcces
 
   @Override
   public T[] get(int index) {
-    return combinatoric.get(index);
+    return combinatoric.unrank(index);
   }
 
   @Override
@@ -65,7 +65,7 @@ final class CombinatoricList<T> extends AbstractList<T[]> implements RandomAcces
     if(!(o instanceof Object[])) {
       return -1;
     }
-    return (int)combinatoric.longIndexOf((T[])o);
+    return (int)combinatoric.rank((T[])o);
   }
 
   @Override

@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class CombinationsForEachChangeTest extends AbstractCombinationIteratorTest {
+public class LexicographicCombinationsForEachChangeTest extends AbstractCombinationIteratorTest {
 
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k) {

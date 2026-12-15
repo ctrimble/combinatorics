@@ -124,8 +124,8 @@ public class MyrvoldRuskeyPermutationsTest {
         assertEquals(new HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), new HashSet<List<Integer>>(actual));
         for(int r = 0; r < actual.size(); r++) {
           Integer[] element = actual.get(r).toArray(new Integer[k]);
-          assertEquals(r, permutations.longIndexOf(element));
-          assertArrayEquals(element, permutations.get((long)r));
+          assertEquals(r, permutations.rank(element));
+          assertArrayEquals(element, permutations.unrank((long)r));
         }
         // reverse iteration steps back through the carries.
         ListIterator<Integer[]> reverse = permutations.listIterator(permutations.longSize());
@@ -148,7 +148,7 @@ public class MyrvoldRuskeyPermutationsTest {
           pi[p] = element[p];
           inverse[element[p]] = p;
         }
-        assertEquals(rank1(n, pi, inverse), permutations.longIndexOf(element));
+        assertEquals(rank1(n, pi, inverse), permutations.rank(element));
       }
     }
   }
@@ -177,7 +177,7 @@ public class MyrvoldRuskeyPermutationsTest {
         for(int p = 0; p < k; p++) {
           tail[p] = pi[n - k + p];
         }
-        assertEquals(full % size, permutations.longIndexOf(tail));
+        assertEquals(full % size, permutations.rank(tail));
       }
     }
   }
@@ -200,19 +200,19 @@ public class MyrvoldRuskeyPermutationsTest {
         ranks.add(r - r % c[0]);
       }
       for(long r : ranks) {
-        Integer[] element = permutations.get(r);
-        assertEquals(r, permutations.longIndexOf(element));
+        Integer[] element = permutations.unrank(r);
+        assertEquals(r, permutations.rank(element));
         assertEquals(c[1], new HashSet<Integer>(Arrays.asList(element)).size());
         // a forward step from r, and a backward step from r, without unranking.
         CombinatoricIterator<Integer> forward = permutations.subList(r, size).iterator();
         assertArrayEquals(element, forward.next());
         if(r + 1 < size) {
-          assertArrayEquals(permutations.get(r + 1), forward.next());
+          assertArrayEquals(permutations.unrank(r + 1), forward.next());
         }
         if(r > 0) {
           ListIterator<Integer[]> backward = permutations.subList(r - 1, r + 1).listIterator(2);
           assertArrayEquals(element, backward.previous());
-          assertArrayEquals(permutations.get(r - 1), backward.previous());
+          assertArrayEquals(permutations.unrank(r - 1), backward.previous());
         }
       }
     }
@@ -221,12 +221,12 @@ public class MyrvoldRuskeyPermutationsTest {
   @Test
   public void nonMembers() {
     MyrvoldRuskeyPermutations<Integer> permutations = new MyrvoldRuskeyPermutations<Integer>(3, range(5));
-    assertEquals(-1, permutations.longIndexOf(new Integer[]{1, 1, 2}));
-    assertEquals(-1, permutations.longIndexOf(new Integer[]{1, 2}));
-    assertEquals(-1, permutations.longIndexOf(new Integer[]{1, 2, 7}));
+    assertEquals(-1, permutations.rank(new Integer[]{1, 1, 2}));
+    assertEquals(-1, permutations.rank(new Integer[]{1, 2}));
+    assertEquals(-1, permutations.rank(new Integer[]{1, 2, 7}));
     assertFalse(permutations.contains(new Integer[]{4, 4, 4}));
     assertTrue(permutations.contains(new Integer[]{4, 0, 2}));
-    assertEquals(-1, new MyrvoldRuskeyPermutations<Integer>(6, range(5)).longIndexOf(range(6)));
+    assertEquals(-1, new MyrvoldRuskeyPermutations<Integer>(6, range(5)).rank(range(6)));
   }
 
   @Test
@@ -245,8 +245,8 @@ public class MyrvoldRuskeyPermutationsTest {
   public void likeElementsAreUnsupported() {
     List<Domain<Integer>> unsupported = Arrays.asList(
         Domain.of(1, 1, 2),
-        Domain.of(1, 2, 3).repetition(2),
-        Domain.of(1, 2, 3).repetition(3));
+        Domain.of(1, 2, 3).multiplicity(2),
+        Domain.of(1, 2, 3).multiplicity(3));
     for(Domain<Integer> domain : unsupported) {
       assertFalse(PermutationOrder.MYRVOLD_RUSKEY.supports(2, domain));
       try {
@@ -263,7 +263,7 @@ public class MyrvoldRuskeyPermutationsTest {
       }
     }
     assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(2, Domain.of(1, 2, 3)));
-    assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(1, Domain.of(1, 2, 3).repetition(1)));
+    assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(1, Domain.of(1, 2, 3).multiplicity(1)));
     // with k = 1 no value can repeat, so like elements do not matter.
     assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(1, Domain.of(1, 1, 2)));
     assertEquals(2, new MyrvoldRuskeyPermutations<Integer>(1, Domain.of(1, 1, 2)).longSize());
