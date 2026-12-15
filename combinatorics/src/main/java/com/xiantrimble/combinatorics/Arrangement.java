@@ -32,6 +32,10 @@ import java.util.Set;
  * orders do.  {@link #supportedOrders()} lists the orders that fit.  Without an order, this
  * object is itself the permutations in lexicographic order.
  *
+ * <p>
+ * {@link #unrestrictedRepetition()}, {@link #repetition(int)}, {@link #maxRepetition(int)} and
+ * {@link #noRepetition()} change how many times each value can repeat, and go before the order.
+ *
  * @param <T> the element type.
  */
 public final class Arrangement<T> extends DelegatingCombinatoric<T> {
@@ -45,13 +49,49 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
   }
 
   /**
-   * Lets every value repeat up to {@code k} times, whatever its count in the domain: the
-   * permutations with unrestricted repetition.
+   * Lets every value repeat up to {@code k} times, whatever its repetition in the domain:
+   * the permutations with unrestricted repetition.
    *
    * @return the permutations of length {@code k} with unrestricted repetition.
    */
-  public Arrangement<T> withRepetition() {
+  public Arrangement<T> unrestrictedRepetition() {
     return new Arrangement<T>(domain.repetition(Math.max(k, 1)), k);
+  }
+
+  /**
+   * Lets every value repeat up to the specified number of times, whatever its repetition
+   * in the domain.
+   *
+   * @param repetition how many times every value can repeat.
+   * @return the permutations of length {@code k} where every value can repeat that many times.
+   * @throws IllegalArgumentException if the repetition is less than one.
+   * @see Domain#repetition(int)
+   */
+  public Arrangement<T> repetition(int repetition) {
+    return new Arrangement<T>(domain.repetition(repetition), k);
+  }
+
+  /**
+   * Limits how many times any value can repeat.  A value that repeats fewer times in the
+   * domain keeps its own limit.
+   *
+   * @param max the most times any value can repeat.
+   * @return the permutations of length {@code k} where no value repeats more than {@code max} times.
+   * @throws IllegalArgumentException if the maximum is negative.
+   * @see Domain#maxRepetition(int)
+   */
+  public Arrangement<T> maxRepetition(int max) {
+    return new Arrangement<T>(domain.maxRepetition(max), k);
+  }
+
+  /**
+   * Lets every value appear at most once, whatever its repetition in the domain: the same as
+   * {@code maxRepetition(1)}.
+   *
+   * @return the permutations of length {@code k} with no repeated values.
+   */
+  public Arrangement<T> noRepetition() {
+    return maxRepetition(1);
   }
 
   /**

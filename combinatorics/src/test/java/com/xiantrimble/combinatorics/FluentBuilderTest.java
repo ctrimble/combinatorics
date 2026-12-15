@@ -76,11 +76,49 @@ public class FluentBuilderTest {
   }
 
   @Test
-  public void withRepetitionLetsEveryValueRepeatKTimes() {
-    Selection<Integer> selection = Domain.of(1, 2).choose(2).withRepetition();
+  public void unrestrictedRepetitionLetsEveryValueRepeatKTimes() {
+    Selection<Integer> selection = Domain.of(1, 2).choose(2).unrestrictedRepetition();
     assertEquals(3, selection.longSize());
     assertEquals(Arrays.asList(Arrays.asList(1, 1), Arrays.asList(1, 2), Arrays.asList(2, 2)), lists(selection));
-    assertEquals(4, Domain.of(1, 2).arrange(2).withRepetition().longSize());
+    assertEquals(4, Domain.of(1, 2).arrange(2).unrestrictedRepetition().longSize());
+    assertEquals(1, Domain.of(1, 2).choose(0).unrestrictedRepetition().longSize());
+  }
+
+  @Test
+  public void repetitionSetsTheSameLimitForEveryValue() {
+    // the same as {1, 1, 2, 2, 3, 3} choose 4
+    Selection<Integer> selection = Domain.of(1, 1, 1, 2, 3).choose(4).repetition(2);
+    assertEquals(6, selection.longSize());
+    assertEquals(Arrays.asList(Arrays.asList(1, 1, 2, 2), Arrays.asList(1, 1, 2, 3), Arrays.asList(1, 1, 3, 3),
+        Arrays.asList(1, 2, 2, 3), Arrays.asList(1, 2, 3, 3), Arrays.asList(2, 2, 3, 3)), lists(selection));
+    assertEquals(Domain.of(1, 1, 2, 2).arrange(3).longSize(), Domain.of(1, 2).arrange(3).repetition(2).longSize());
+  }
+
+  @Test
+  public void maxRepetitionKeepsLowerLimits() {
+    // {1, 1, 2} choose 2: [1, 1], [1, 2]; at most twice changes nothing, at most once leaves [1, 2]
+    assertEquals(2, Domain.of(1, 1, 1, 2).choose(2).maxRepetition(2).longSize());
+    assertEquals(Arrays.asList(Arrays.asList(1, 2)), lists(Domain.of(1, 1, 1, 2).choose(2).maxRepetition(1)));
+    assertEquals(3, Domain.of(1, 1, 1, 2).arrange(2).maxRepetition(2).longSize());
+  }
+
+  @Test
+  public void noRepetitionLetsEveryValueAppearOnce() {
+    assertEquals(Arrays.asList(Arrays.asList(1, 2), Arrays.asList(1, 3), Arrays.asList(2, 3)),
+        lists(Domain.of(1, 1, 2, 3, 3).choose(2).noRepetition()));
+    assertEquals(6, Domain.of(1, 1, 2, 3, 3).arrange(2).noRepetition().longSize());
+    assertEquals(EnumSet.allOf(PermutationOrder.class),
+        Domain.of(1, 1, 2, 3).arrange(3).noRepetition().supportedOrders());
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void repetitionMustBePositive() {
+    Domain.of(1, 2).choose(2).repetition(0);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void maxRepetitionMustNotBeNegative() {
+    Domain.of(1, 2).arrange(2).maxRepetition(-1);
   }
 
   @Test

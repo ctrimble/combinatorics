@@ -6,10 +6,10 @@ description: Build a list of combinations or permutations from a Domain, a lengt
 Every list starts from a `Domain` and reads left to right:
 
 ```java
-Domain.of(values)          // the values to choose from
-    .choose(k)             // or .arrange(k) for permutations
-    .withRepetition()      // optional: let every value repeat up to k times
-    .order(order);         // optional: the order to list them in
+Domain.of(values)             // the values to choose from
+    .choose(k)                // or .arrange(k) for permutations
+    .unrestrictedRepetition() // optional: let every value repeat up to k times
+    .order(order);            // optional: the order to list them in
 ```
 
 The result is a `Combinatoric<T>`, which extends `java.util.List<T[]>`.
@@ -48,9 +48,10 @@ Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(S
 
 ## Repetition
 
-The number of copies of a value in the domain limits how often it can appear in a result. `withRepetition()` lifts
-that limit so every value can repeat up to `k` times, and `Domain.repetition(m)` sets the limit to `m` for every
-value. See [Repetition](/combinatorics/guides/repetition/).
+The number of copies of a value in the domain limits how often it can appear in a result. Four methods change that
+limit before you pick an order: `unrestrictedRepetition()` lets every value repeat up to `k` times, `repetition(n)` up
+to `n` times, `maxRepetition(n)` caps every value at `n` while keeping lower limits, and `noRepetition()` lets every
+value appear once. See [Repetition](/combinatorics/guides/repetition/).
 
 ## Orders
 

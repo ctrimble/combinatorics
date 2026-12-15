@@ -36,7 +36,7 @@ Pick by what your algorithm does between steps:
 | [`HEAP`](/combinatorics/orders/permutations/heap/) | no repeated values | swaps two positions |
 | [`MYRVOLD_RUSKEY`](/combinatorics/orders/permutations/myrvold-ruskey/) | no repeated values | not a minimal change order; ranks and unranks in linear time |
 
-"Unrestricted repetition" means every value can repeat up to `k` times, as with `withRepetition()`. "Restricted
+"Unrestricted repetition" means every value can repeat up to `k` times, as with `unrestrictedRepetition()`. "Restricted
 repetition" is anything in between, such as `{1, 1, 2, 2, 3}` choose 3, where 1 can appear twice but not three
 times. Orders that cannot handle a domain reject it when you call `order()`, and `supportedOrders()` lists the ones
 that can.

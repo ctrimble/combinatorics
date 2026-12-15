@@ -162,7 +162,7 @@ Combinatoric<Integer> door =
 
 // [1, 1], [1, 2], [2, 2], [2, 3], [1, 3], [3, 3]
 Combinatoric<Integer> multiset =
-    Domain.of(1, 2, 3).choose(2).withRepetition().order(CombinationOrder.REVOLVING_DOOR);
+    Domain.of(1, 2, 3).choose(2).unrestrictedRepetition().order(CombinationOrder.REVOLVING_DOOR);
 ```
 
 `CombinationOrder.EADES_MCKAY` is the Eades–McKay order (Eades and McKay
@@ -358,20 +358,32 @@ values, because no faster ranking is published.
 ### Repetition
 
 How many times a value appears in the domain limits how many times it can
-repeat in a result. `withRepetition()` lets every value repeat up to `k` times, which is
-unrestricted repetition, and `Domain.repetition(m)` sets any other limit for
-every value:
+repeat in a result. After `choose(k)` or `arrange(k)`, four methods change that
+limit before you pick an order:
+
+| Method | Every value can repeat |
+|--------|------------------------|
+| `unrestrictedRepetition()` | up to `k` times |
+| `repetition(n)` | up to `n` times, whatever the domain holds |
+| `maxRepetition(n)` | up to `n` times, or fewer if the domain holds fewer |
+| `noRepetition()` | once, the same as `maxRepetition(1)` |
 
 ```java
 // the 15 combinations of length 4 with repetition
-Combinatoric<Integer> multisets = Domain.of(1, 2, 3).choose(4).withRepetition();
+Combinatoric<Integer> multisets = Domain.of(1, 2, 3).choose(4).unrestrictedRepetition();
 
 // the 81 sequences of length 4 over {1, 2, 3}
-Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).withRepetition();
+Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).unrestrictedRepetition();
 
 // each value at most twice
-Combinatoric<Integer> pairs = Domain.of(1, 2, 3).repetition(2).choose(4);
+Combinatoric<Integer> pairs = Domain.of(1, 2, 3).choose(4).repetition(2);
+
+// [1, 2], [1, 3], [2, 3]: the repeated 1 and 3 are used once
+Combinatoric<Integer> distinct = Domain.of(1, 1, 2, 3, 3).choose(2).noRepetition();
 ```
+
+`Domain.repetition(n)` and `Domain.maxRepetition(n)` do the same to a domain
+directly.
 
 ### Streams
 

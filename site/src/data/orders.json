@@ -22,7 +22,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.LEXICOGRAPHIC)",
+        "code": "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(CombinationOrder.LEXICOGRAPHIC)",
         "size": 10,
         "rows": [
           [1, 1, 1],
@@ -75,7 +75,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.COLEXICOGRAPHIC)",
+        "code": "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(CombinationOrder.COLEXICOGRAPHIC)",
         "size": 10,
         "rows": [
           [1, 1, 1],
@@ -128,7 +128,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.REVOLVING_DOOR)",
+        "code": "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(CombinationOrder.REVOLVING_DOOR)",
         "size": 10,
         "rows": [
           [1, 1, 1],
@@ -181,7 +181,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.COOL_LEX)",
+        "code": "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(CombinationOrder.COOL_LEX)",
         "size": 10,
         "rows": [
           [1, 1, 1],
@@ -227,7 +227,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.CHASE)",
+        "code": "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(CombinationOrder.CHASE)",
         "size": 10,
         "rows": [
           [3, 3, 3],
@@ -273,7 +273,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).choose(3).withRepetition().order(CombinationOrder.EADES_MCKAY)",
+        "code": "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(CombinationOrder.EADES_MCKAY)",
         "size": 10,
         "rows": [
           [1, 1, 1],
@@ -353,7 +353,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.LEXICOGRAPHIC)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.LEXICOGRAPHIC)",
         "size": 27,
         "rows": [
           [1, 1, 1],
@@ -508,7 +508,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.REFLECTED)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.REFLECTED)",
         "size": 27,
         "rows": [
           [1, 1, 1],
@@ -611,7 +611,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.MYRVOLD_RUSKEY)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.MYRVOLD_RUSKEY)",
         "error": "MYRVOLD_RUSKEY needs values that do not repeat, but value 1 appears 3 times. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
@@ -671,7 +671,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.SWAP)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.SWAP)",
         "error": "SWAP needs every element of the domain, so k must be 9, but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
@@ -777,7 +777,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER)",
         "error": "STEINHAUS_JOHNSON_TROTTER needs values that do not repeat, but value 1 appears 3 times. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
@@ -851,7 +851,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.HEAP)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.HEAP)",
         "error": "HEAP needs values that do not repeat, but value 1 appears 3 times. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
@@ -911,7 +911,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.COOL_LEX)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.COOL_LEX)",
         "error": "COOL_LEX needs every element of the domain, so k must be 9, but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
@@ -1017,7 +1017,7 @@
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
-        "code": "Domain.of(1, 2, 3).arrange(3).withRepetition().order(PermutationOrder.TWO_CHANGE)",
+        "code": "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(PermutationOrder.TWO_CHANGE)",
         "size": 27,
         "rows": [
           [1, 1, 1],
