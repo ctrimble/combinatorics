@@ -63,7 +63,7 @@ import java.util.List;
  *
  * @param <T> the type of the elements being permuted.
  */
-public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
   /**
    * The repetition of each level.  Level {@code l} holds unique value
    * {@code distinct - 1 - l}, so the last level holds the first unique value, which is
@@ -90,7 +90,7 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
-  public TwoChangePermutations(int k, Domain<T> domain) {
+  TwoChangePermutations(int k, Domain<T> domain) {
     super(k, domain);
     this.levelCount = levelCounts(domainRepetition);
     this.below = new int[distinct];
@@ -119,7 +119,7 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
-  public TwoChangePermutations(int k, T[] domain) {
+  TwoChangePermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
   }
 

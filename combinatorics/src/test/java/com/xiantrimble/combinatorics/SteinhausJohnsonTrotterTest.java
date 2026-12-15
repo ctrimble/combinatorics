@@ -187,9 +187,9 @@ public class SteinhausJohnsonTrotterTest {
 
   @Test
   public void rejectsLikeElements() {
-    assertTrue(SteinhausJohnsonTrotterPermutations.supports(3, Domain.of(1, 2, 3)));
-    assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 1, 2)));
-    assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 2, 3).repetition(2)));
+    assertTrue(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(3, Domain.of(1, 2, 3)));
+    assertFalse(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(2, Domain.of(1, 1, 2)));
+    assertFalse(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(2, Domain.of(1, 2, 3).repetition(2)));
     try {
       Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
       fail("expected IllegalArgumentException");
@@ -201,8 +201,8 @@ public class SteinhausJohnsonTrotterTest {
 
   @Test
   public void acceptsLikeElementsWhenNoValueCanRepeat() {
-    assertTrue(SteinhausJohnsonTrotterPermutations.supports(1, Domain.of(1, 1, 2)));
-    assertTrue(SteinhausJohnsonTrotterPermutations.supports(0, Domain.of(1, 1, 2)));
+    assertTrue(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(1, Domain.of(1, 1, 2)));
+    assertTrue(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(0, Domain.of(1, 1, 2)));
     Combinatoric<Integer> permutations = Domain.of(1, 1, 2).arrange(1).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
     assertEquals(2, permutations.longSize());
     assertArrayEquals(new Integer[]{1}, permutations.get(0));

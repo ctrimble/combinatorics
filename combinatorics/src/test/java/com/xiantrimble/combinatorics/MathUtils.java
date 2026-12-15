@@ -16,16 +16,12 @@
 package com.xiantrimble.combinatorics;
 
 /**
- * Fast static replacements for the small set of methods that were taken from
- * {@code org.apache.commons.math.util.MathUtils}.
- *
- * The methods here are intentionally implemented in a minimal, allocation-free
- * fashion so that the hot combination and permutation counting loops in
- * {@link Counts} do not pay for a third-party call.
+ * Exact integer helpers that the tests use as an independent check on {@link Counts}.
+ * They were taken from {@code org.apache.commons.math.util.MathUtils}.
  *
  * @author Christian Trimble
  */
-public final class MathUtils {
+final class MathUtils {
 
   private MathUtils() {
   }

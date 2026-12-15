@@ -1,0 +1,115 @@
+/**
+ * Copyright (C) 2012 Christian Trimble (xiantrimble@gmail.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.xiantrimble.combinatorics;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Supplier;
+
+import org.junit.Test;
+
+/**
+ * Checks what the library exposes, and that every order refuses a configuration in the same
+ * way whether it is built through the fluent API or directly.
+ */
+public class PublicApiTest {
+
+  private static final List<Class<?>> PUBLIC = Arrays.asList(
+      Arrangement.class, CombinationOrder.class, Combinatoric.class, CombinatoricIterator.class,
+      Counts.class, Domain.class, PermutationOrder.class, Selection.class, Visitor.class);
+
+  private static final List<Class<?>> INTERNAL = Arrays.asList(
+      AbstractCombinatoric.class, AbstractIndexedCombinatoric.class, Utils.class, MathUtils.class,
+      Combinations.class, ColexicographicCombinations.class, RevolvingDoorCombinations.class,
+      CoolLexCombinations.class, ChaseCombinations.class, EadesMcKayCombinations.class,
+      LexicographicPermutations.class, ReflectedPermutations.class, MyrvoldRuskeyPermutations.class,
+      SwapPermutations.class, SteinhausJohnsonTrotterPermutations.class, HeapPermutations.class,
+      CoolLexPermutations.class, TwoChangePermutations.class);
+
+  @Test
+  public void onlyTheFluentApiIsPublic() {
+    for(Class<?> type : PUBLIC) {
+      assertTrue(type.getName(), Modifier.isPublic(type.getModifiers()));
+    }
+    for(Class<?> type : INTERNAL) {
+      assertFalse(type.getName(), Modifier.isPublic(type.getModifiers()));
+      for(java.lang.reflect.Constructor<?> constructor : type.getDeclaredConstructors()) {
+        assertFalse(constructor.toString(), Modifier.isPublic(constructor.getModifiers()));
+      }
+    }
+  }
+
+  @Test
+  public void constructorsRefuseLikeTheFluentApi() {
+    Domain<Integer> like = Domain.of(1, 1, 2);
+    Domain<Integer> restricted = Domain.of(1, 2, 3).repetition(2);
+    checkRefusal(CombinationOrder.COOL_LEX.name(), () -> new CoolLexCombinations<Integer>(3, restricted),
+        () -> restricted.choose(3).order(CombinationOrder.COOL_LEX));
+    checkRefusal(CombinationOrder.CHASE.name(), () -> new ChaseCombinations<Integer>(3, restricted),
+        () -> restricted.choose(3).order(CombinationOrder.CHASE));
+    checkRefusal(CombinationOrder.EADES_MCKAY.name(), () -> new EadesMcKayCombinations<Integer>(3, restricted),
+        () -> restricted.choose(3).order(CombinationOrder.EADES_MCKAY));
+    checkRefusal(PermutationOrder.REFLECTED.name(), () -> new ReflectedPermutations<Integer>(3, restricted),
+        () -> restricted.arrange(3).order(PermutationOrder.REFLECTED));
+    checkRefusal(PermutationOrder.MYRVOLD_RUSKEY.name(), () -> new MyrvoldRuskeyPermutations<Integer>(2, like),
+        () -> like.arrange(2).order(PermutationOrder.MYRVOLD_RUSKEY));
+    checkRefusal(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.name(),
+        () -> new SteinhausJohnsonTrotterPermutations<Integer>(2, like),
+        () -> like.arrange(2).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER));
+    checkRefusal(PermutationOrder.HEAP.name(), () -> new HeapPermutations<Integer>(2, like),
+        () -> like.arrange(2).order(PermutationOrder.HEAP));
+    checkRefusal(PermutationOrder.SWAP.name(), () -> new SwapPermutations<Integer>(2, like),
+        () -> like.arrange(2).order(PermutationOrder.SWAP));
+    checkRefusal(PermutationOrder.COOL_LEX.name(), () -> new CoolLexPermutations<Integer>(2, like),
+        () -> like.arrange(2).order(PermutationOrder.COOL_LEX));
+  }
+
+  private static void checkRefusal(String order, Supplier<?> direct, Supplier<?> fluent) {
+    String directMessage = refusal(direct);
+    String fluentMessage = refusal(fluent);
+    assertTrue(directMessage, directMessage.startsWith(order + " needs "));
+    // the fluent API adds the orders that do fit.
+    assertTrue(fluentMessage, fluentMessage.startsWith(directMessage));
+  }
+
+  private static String refusal(Supplier<?> action) {
+    try {
+      action.get();
+      fail("expected an IllegalArgumentException");
+      return null;
+    }
+    catch(IllegalArgumentException expected) {
+      return expected.getMessage();
+    }
+  }
+
+  @Test
+  public void fullLengthOrdersDifferOnlyInTheTrivialCases() {
+    Domain<Integer> abc = Domain.of(1, 2, 3);
+    for(int k = 0; k <= 4; k++) {
+      assertEquals("SWAP k=" + k, k == 3, PermutationOrder.SWAP.supports(k, abc));
+      assertEquals("COOL_LEX k=" + k, k != 1 && k != 2, PermutationOrder.COOL_LEX.supports(k, abc));
+    }
+    assertFalse(PermutationOrder.SWAP.supports(-1, abc));
+    assertFalse(CombinationOrder.LEXICOGRAPHIC.supports(-1, abc));
+  }
+}

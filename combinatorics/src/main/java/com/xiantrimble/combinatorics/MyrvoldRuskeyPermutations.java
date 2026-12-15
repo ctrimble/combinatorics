@@ -44,7 +44,7 @@ import java.util.Arrays;
  * <p>
  * Domains with like elements, including restricted and unrestricted repetition, are not
  * supported when {@code k} is at least two, and the constructor throws
- * {@link UnsupportedOperationException}.  The method
+ * {@link IllegalArgumentException}.  The method
  * relies on every value having its own position in a permutation of the whole domain, and
  * permutations that differ only by exchanging like elements do not fall on a set of mixed
  * radix digits that can be skipped, so there is no sound extension that keeps linear time
@@ -54,21 +54,18 @@ import java.util.Arrays;
  *
  * @param <T> the type of the elements being permuted.
  */
-public class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   /**
    * Creates the Myrvold and Ruskey permutations of length {@code k} over the domain.
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and {@code k} is
+   * @throws IllegalArgumentException if the domain has like elements and {@code k} is
    *     at least two.
    */
-  public MyrvoldRuskeyPermutations(int k, Domain<T> domain) {
-    super(k, domain);
-    if(!isSupported(domainRepetition)) {
-      throw new UnsupportedOperationException("Myrvold and Ruskey order only supports domains without like elements");
-    }
+  MyrvoldRuskeyPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.NO_REPETITION.check(PermutationOrder.MYRVOLD_RUSKEY.name(), k, domain));
   }
 
   /**
@@ -76,35 +73,11 @@ public class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T>
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and {@code k} is
+   * @throws IllegalArgumentException if the domain has like elements and {@code k} is
    *     at least two.
    */
-  public MyrvoldRuskeyPermutations(int k, T[] domain) {
+  MyrvoldRuskeyPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if the constructor accepts the domain: every value occurs once, or
-   * {@code k} is at most one, so no value can repeat.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @return true if {@link MyrvoldRuskeyPermutations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(domain.maxRepetition(k).toRepetition());
-  }
-
-  /**
-   * Checks the repetitions of a domain that is already restricted to {@code k}.
-   */
-  private static boolean isSupported(int[] repetition) {
-    for(int count : repetition) {
-      if(count > 1) {
-        return false;
-      }
-    }
-    return true;
   }
 
   @Override

@@ -36,7 +36,7 @@ import java.util.function.Consumer;
  *
  * @param <T> the type of the elements being combined or permuted.
  */
-public abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
+abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
   /** The unique values of the domain, indexed by state entries. */
   protected final T[] values;
   /** The number of distinct values in the domain. */

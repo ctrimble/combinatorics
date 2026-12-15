@@ -24,7 +24,7 @@ import java.util.List;
  * 
  * @author Christian Trimble
  */
-public class Utils {
+final class Utils {
   /**
    * Returns a new array for the type T.
    * 

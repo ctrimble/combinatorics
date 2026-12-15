@@ -48,13 +48,13 @@ import java.util.Arrays;
  *
  * <p>
  * When {@code k} is less than the size of the domain, no rankable swap order is known,
- * and the constructor throws {@link UnsupportedOperationException}.
+ * and the constructor throws {@link IllegalArgumentException}.
  *
  * @author Christian Trimble
  *
  * @param <T> the type of the elements being permuted.
  */
-public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The number of elements, which is also the length of the permutations. */
   private final int n;
   /**
@@ -75,11 +75,11 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations, which must be the total size of the domain.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if {@code k} is not the total size of the domain.
+   * @throws IllegalArgumentException if {@code k} is not the total size of the domain.
    * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
-  public SwapPermutations(int k, Domain<T> domain) {
-    super(k, checked(k, domain));
+  SwapPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.FULL_LENGTH.check(PermutationOrder.SWAP.name(), k, domain));
     int[] m = domainRepetition;
     this.n = k;
     this.levelCount = new int[distinct];
@@ -104,31 +104,11 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations, which must be the number of elements.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if {@code k} is not the number of elements.
+   * @throws IllegalArgumentException if {@code k} is not the number of elements.
    * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
-  public SwapPermutations(int k, T[] domain) {
+  SwapPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if swap order supports the permutations of length {@code k} over the
-   * domain, so the constructor accepts it: {@code k} is the total size of the domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @return true if {@link SwapPermutations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return k == domain.totalSize();
-  }
-
-  private static <T> Domain<T> checked(int k, Domain<T> domain) {
-    if(!supports(k, domain)) {
-      throw new UnsupportedOperationException(
-          "Swap order only supports permutations of every element of the domain, k = " + domain.totalSize() + ", not " + k);
-    }
-    return domain;
   }
 
   @Override

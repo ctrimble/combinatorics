@@ -23,7 +23,7 @@ package com.xiantrimble.combinatorics;
  *
  * @param <T> The type of element being combined.
  */
-public class Combinations<T>
+final class Combinations<T>
     extends AbstractIndexedCombinatoric<T>
 {
   /** The repetition of each unique value. */
@@ -42,7 +42,7 @@ public class Combinations<T>
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
    */
-  public Combinations(int k, T[] domain) {
+  Combinations(int k, T[] domain) {
     this(k, Domain.of(domain));
   }
 
@@ -52,7 +52,7 @@ public class Combinations<T>
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
    */
-  public Combinations(int k, Domain<T> domain) {
+  Combinations(int k, Domain<T> domain) {
     super(k, domain);
     this.m = domainRepetition;
     this.above = new long[k + 1][distinct + 1];

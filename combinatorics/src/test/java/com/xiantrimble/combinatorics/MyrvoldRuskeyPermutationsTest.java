@@ -248,12 +248,12 @@ public class MyrvoldRuskeyPermutationsTest {
         Domain.of(1, 2, 3).repetition(2),
         Domain.of(1, 2, 3).repetition(3));
     for(Domain<Integer> domain : unsupported) {
-      assertFalse(MyrvoldRuskeyPermutations.supports(2, domain));
+      assertFalse(PermutationOrder.MYRVOLD_RUSKEY.supports(2, domain));
       try {
         new MyrvoldRuskeyPermutations<Integer>(2, domain);
         fail();
       }
-      catch (UnsupportedOperationException expected) {
+      catch (IllegalArgumentException expected) {
       }
       try {
         domain.arrange(2).order(PermutationOrder.MYRVOLD_RUSKEY);
@@ -262,10 +262,10 @@ public class MyrvoldRuskeyPermutationsTest {
       catch (IllegalArgumentException expected) {
       }
     }
-    assertTrue(MyrvoldRuskeyPermutations.supports(2, Domain.of(1, 2, 3)));
-    assertTrue(MyrvoldRuskeyPermutations.supports(1, Domain.of(1, 2, 3).repetition(1)));
+    assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(2, Domain.of(1, 2, 3)));
+    assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(1, Domain.of(1, 2, 3).repetition(1)));
     // with k = 1 no value can repeat, so like elements do not matter.
-    assertTrue(MyrvoldRuskeyPermutations.supports(1, Domain.of(1, 1, 2)));
+    assertTrue(PermutationOrder.MYRVOLD_RUSKEY.supports(1, Domain.of(1, 1, 2)));
     assertEquals(2, new MyrvoldRuskeyPermutations<Integer>(1, Domain.of(1, 1, 2)).longSize());
   }
 }

@@ -114,23 +114,23 @@ public class OrderingOracleTest {
     add(parameters, "colex", domain.choose(k).order(CombinationOrder.COLEXICOGRAPHIC), false, Expected.COLEXICOGRAPHIC, true);
     add(parameters, "lexPerm", domain.arrange(k).order(PermutationOrder.LEXICOGRAPHIC), true, Expected.LEXICOGRAPHIC, true);
     add(parameters, "revolvingDoor", domain.choose(k).order(CombinationOrder.REVOLVING_DOOR), false, Expected.REVOLVING_DOOR, true);
-    if(ReflectedPermutations.supports(k, domain)) {
+    if(PermutationOrder.REFLECTED.supports(k, domain)) {
       add(parameters, "reflected", domain.arrange(k).order(PermutationOrder.REFLECTED), true, Expected.REFLECTED, true);
     }
-    if(MyrvoldRuskeyPermutations.supports(k, domain)) {
+    if(PermutationOrder.MYRVOLD_RUSKEY.supports(k, domain)) {
       add(parameters, "myrvoldRuskey", domain.arrange(k).order(PermutationOrder.MYRVOLD_RUSKEY), true, Expected.MYRVOLD_RUSKEY, true);
     }
-    if(SwapPermutations.supports(k, domain)) {
+    if(PermutationOrder.SWAP.supports(k, domain)) {
       add(parameters, "swap", domain.arrange(k).order(PermutationOrder.SWAP), true, Expected.SWAP, true);
     }
-    if(SteinhausJohnsonTrotterPermutations.supports(k, domain)) {
+    if(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(k, domain)) {
       add(parameters, "sjt", domain.arrange(k).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), true, Expected.STEINHAUS_JOHNSON_TROTTER, true);
     }
     // CoolLexTest checks the cool-lex orders themselves.
-    if(CoolLexCombinations.supports(k, domain)) {
+    if(CombinationOrder.COOL_LEX.supports(k, domain)) {
       add(parameters, "coolLex", domain.choose(k).order(CombinationOrder.COOL_LEX), false, Expected.ANY, true);
     }
-    if(CoolLexPermutations.supports(k, domain)) {
+    if(PermutationOrder.COOL_LEX.supports(k, domain)) {
       add(parameters, "coolLexPerm", domain.arrange(k).order(PermutationOrder.COOL_LEX), true, Expected.ANY, true);
     }
     add(parameters, "twoChange", domain.arrange(k).order(PermutationOrder.TWO_CHANGE), true, Expected.ANY, true);

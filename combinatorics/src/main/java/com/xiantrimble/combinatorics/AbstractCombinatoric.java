@@ -25,20 +25,20 @@ import java.util.Arrays;
  *
  * @param <T> the type of the elements being combined or permuted.
  */
-public abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
+abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
   /** The length of each result. */
-  protected int k;
+  protected final int k;
   /** The domain being operated on. */
-  protected Domain<T> domain;
+  protected final Domain<T> domain;
   /** A view of the domain as a 2-dimensional array for fast lookups. */
-  protected T[][] domainValues;
+  protected final T[][] domainValues;
   /** A view of the domain repetition. */
-  protected int[] domainRepetition;
+  protected final int[] domainRepetition;
   /** The length of this collection. */
-  protected long size;
+  protected final long size;
   /** The component type for the arrays that will be returned. */
-  protected Class<T> componentType;
+  protected final Class<T> componentType;
 
   /**
    * @param k the length of the results.

@@ -41,7 +41,7 @@ package com.xiantrimble.combinatorics;
  * {@code n + k - 1} values by {@code x[i] = c[i] + i}, so each step changes one element of
  * the combination without passing another element.  Restricted repetition, where a value
  * can repeat more than once but fewer than {@code k} times, throws
- * {@link UnsupportedOperationException}; use {@link #supports(int, Domain)} to check a
+ * {@link IllegalArgumentException}; use {@link CombinationOrder#supports(int, Domain)} to check a
  * domain first.
  *
  * <p>
@@ -54,7 +54,7 @@ package com.xiantrimble.combinatorics;
  *
  * @param <T> the type of the elements being combined.
  */
-public class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
+final class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
   /**
    * The kinds of list.  The second and third parts of {@code E} are grouped as
    * {@code G(n - 1, t - 1)} followed by the largest value, where
@@ -86,11 +86,11 @@ public class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public EadesMcKayCombinations(int k, Domain<T> domain) {
-    super(k, domain, "Eades–McKay order", E, PRESENT_FIRST, CHILD);
+  EadesMcKayCombinations(int k, Domain<T> domain) {
+    super(k, domain, CombinationOrder.EADES_MCKAY.name(), E, PRESENT_FIRST, CHILD);
   }
 
   /**
@@ -98,23 +98,10 @@ public class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public EadesMcKayCombinations(int k, T[] domain) {
+  EadesMcKayCombinations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if Eades–McKay order is defined for the combinations of length {@code k}
-   * over the domain, so the constructor accepts it: every value occurs once, or every value
-   * can repeat {@code k} times.
-   *
-   * @param k the length of the combinations.
-   * @param domain the domain.
-   * @return true if {@link EadesMcKayCombinations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toRepetition());
   }
 }

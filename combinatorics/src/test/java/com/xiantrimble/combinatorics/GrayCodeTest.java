@@ -218,7 +218,7 @@ public class GrayCodeTest {
       Domain<Integer> domain = domain(m);
       int total = Arrays.stream(m).sum();
       for(int k = 0; k <= Math.min(total, 6); k++) {
-        if(!ReflectedPermutations.supports(k, domain)) {
+        if(!PermutationOrder.REFLECTED.supports(k, domain)) {
           continue;
         }
         List<List<Integer>> expected = GrayCodeOracle.reflected(domain, k);
@@ -235,11 +235,11 @@ public class GrayCodeTest {
   public void reflectedRejectsRestrictedRepetition() {
     // 2 copies of each value, so a value can repeat more than once but fewer than 3 times.
     Domain<Integer> domain = Domain.of(1, 1, 2, 2, 3, 3);
-    assertTrue(ReflectedPermutations.supports(2, domain));
-    assertFalse(ReflectedPermutations.supports(3, domain));
-    assertFalse(ReflectedPermutations.supports(2, Domain.of(1, 2, 2)));
-    assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3)));
-    assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3).repetition(3)));
+    assertTrue(PermutationOrder.REFLECTED.supports(2, domain));
+    assertFalse(PermutationOrder.REFLECTED.supports(3, domain));
+    assertFalse(PermutationOrder.REFLECTED.supports(2, Domain.of(1, 2, 2)));
+    assertTrue(PermutationOrder.REFLECTED.supports(3, Domain.of(1, 2, 3)));
+    assertTrue(PermutationOrder.REFLECTED.supports(3, Domain.of(1, 2, 3).repetition(3)));
     try {
       domain.arrange(3).order(PermutationOrder.REFLECTED);
       fail("expected IllegalArgumentException");
@@ -394,9 +394,9 @@ public class GrayCodeTest {
   @Test
   public void swapRejectsShorterLengths() {
     Domain<Integer> domain = Domain.of(1, 1, 2, 2, 3, 3);
-    assertTrue(SwapPermutations.supports(6, domain));
-    assertFalse(SwapPermutations.supports(5, domain));
-    assertFalse(SwapPermutations.supports(7, domain));
+    assertTrue(PermutationOrder.SWAP.supports(6, domain));
+    assertFalse(PermutationOrder.SWAP.supports(5, domain));
+    assertFalse(PermutationOrder.SWAP.supports(7, domain));
     try {
       domain.arrange(5).order(PermutationOrder.SWAP);
       fail("expected IllegalArgumentException");

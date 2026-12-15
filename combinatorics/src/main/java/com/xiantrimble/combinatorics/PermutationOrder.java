@@ -40,65 +40,55 @@ import java.util.Set;
 public enum PermutationOrder {
   /**
    * Permutations are ordered by their first element, then by their second element, and
-   * so on, where values compare in domain order.  This is the order of
-   * {@link LexicographicPermutations}, and the order of an {@link Arrangement} that has
-   * not been given one.
+   * so on, where values compare in domain order.  This is the order of an
+   * {@link Arrangement} that has not been given one.
    */
   LEXICOGRAPHIC(Requirement.NONE),
 
   /**
-   * The Gray code order that reflects lexicographic order.  This is the order of
-   * {@link ReflectedPermutations}: a minimal change order when the domain has no like
-   * elements or when every value can repeat {@code k} times.  Other domains throw
-   * {@link UnsupportedOperationException}.
+   * The Gray code order that reflects lexicographic order: a minimal change order, defined
+   * when the domain has no like elements or when every value can repeat {@code k} times.
    */
   REFLECTED(Requirement.UNIFORM_REPETITION),
 
   /**
-   * The order of Myrvold and Ruskey, built for ranking and unranking in linear time.  This
-   * is the order of {@link MyrvoldRuskeyPermutations}.  Only domains without like elements
-   * are supported; others throw {@link UnsupportedOperationException}.
+   * The order of Myrvold and Ruskey, built for ranking and unranking in linear time.  It is
+   * defined for domains without like elements.
    */
   MYRVOLD_RUSKEY(Requirement.NO_REPETITION),
 
   /**
    * A Gray code order where each permutation differs from the one before it by swapping
-   * two positions.  This is the order of {@link SwapPermutations}: it supports any like
-   * elements, including restricted repetition, but only permutations of every element of
-   * the domain.  Shorter lengths throw {@link UnsupportedOperationException}.
+   * two positions.  It supports any like elements, including restricted repetition, but only
+   * permutations of every element of the domain.
    */
   SWAP(Requirement.FULL_LENGTH),
 
   /**
-   * Steinhaus–Johnson–Trotter order, or plain changes.  This is the order of
-   * {@link SteinhausJohnsonTrotterPermutations}: each permutation differs from the one
-   * before it by swapping two adjacent positions, or, when {@code k} is smaller than the
-   * domain, by changing the value in one position.  Domains with like elements throw
-   * {@link UnsupportedOperationException}.
+   * Steinhaus–Johnson–Trotter order, or plain changes: each permutation differs from the
+   * one before it by swapping two adjacent positions, or, when {@code k} is smaller than the
+   * domain, by changing the value in one position.  It is defined for domains without like
+   * elements.
    */
   STEINHAUS_JOHNSON_TROTTER(Requirement.NO_REPETITION),
 
   /**
    * The order of Heap's algorithm, where each permutation differs from the one before it
-   * by swapping two positions.  This is the order of {@link HeapPermutations}.  Shorter
-   * permutations differ by a swap or by replacing one value.  Domains with like elements
-   * throw {@link UnsupportedOperationException}.
+   * by swapping two positions.  Shorter permutations differ by a swap or by replacing one
+   * value.  It is defined for domains without like elements.
    */
   HEAP(Requirement.NO_REPETITION),
 
   /**
    * The prefix shift order of Williams, in which each permutation moves one element to the
-   * front of the one before it.  This is the order of {@link CoolLexPermutations}: it
-   * supports any like elements, but only permutations of the whole domain, so {@code k}
-   * must be the size of the domain.  Other lengths throw
-   * {@link UnsupportedOperationException}.
+   * front of the one before it.  It supports any like elements, but only permutations of the
+   * whole domain.
    */
-  COOL_LEX(Requirement.FULL_LENGTH),
+  COOL_LEX(Requirement.FULL_LENGTH_OR_TRIVIAL),
 
   /**
    * A near Gray code order for any domain and any length, including shorter permutations
-   * with restricted repetition.  This is the order of {@link TwoChangePermutations}: most
-   * permutations differ from the one before them by one change, replacing one element or
+   * with restricted repetition.  Most permutations differ from the one before them by one change, replacing one element or
    * swapping two, and no step makes more than two changes in any domain we checked.  Prefer
    * {@link #REFLECTED} or {@link #SWAP} where they apply, since every one of their steps is
    * one change.
@@ -120,25 +110,7 @@ public enum PermutationOrder {
    * @return true if this order supports the length and domain.
    */
   public boolean supports(int k, Domain<?> domain) {
-    if(k < 0) {
-      return false;
-    }
-    switch (this) {
-      case REFLECTED:
-        return ReflectedPermutations.supports(k, domain);
-      case MYRVOLD_RUSKEY:
-        return MyrvoldRuskeyPermutations.supports(k, domain);
-      case SWAP:
-        return SwapPermutations.supports(k, domain);
-      case STEINHAUS_JOHNSON_TROTTER:
-        return SteinhausJohnsonTrotterPermutations.supports(k, domain);
-      case HEAP:
-        return HeapPermutations.supports(k, domain);
-      case COOL_LEX:
-        return CoolLexPermutations.supports(k, domain);
-      default:
-        return true;
-    }
+    return requirement.supports(k, domain);
   }
 
   /**

@@ -31,45 +31,40 @@ import java.util.Set;
 public enum CombinationOrder {
   /**
    * Combinations are ordered by their first element, then by their second element, and
-   * so on.  This is the order of {@link Combinations}, and the order of a {@link Selection}
-   * that has not been given one.
+   * so on.  This is the order of a {@link Selection} that has not been given one.
    */
   LEXICOGRAPHIC(Requirement.NONE),
 
   /**
    * Combinations are ordered by their last element, then by their next to last element,
-   * and so on.  This is the order of {@link ColexicographicCombinations}.
+   * and so on.
    */
   COLEXICOGRAPHIC(Requirement.NONE),
 
   /**
    * A Gray code in which each combination differs from the one before it by exchanging
-   * one element for another, including for domains with like elements.  This is the order
-   * of {@link RevolvingDoorCombinations}.
+   * one element for another, including for domains with like elements.
    */
   REVOLVING_DOOR(Requirement.NONE),
 
   /**
    * The prefix shift order of Ruskey and Williams, in which each combination differs from
-   * the one before it by one or two elements.  This is the order of
-   * {@link CoolLexCombinations}: it is defined when the domain has no like elements or when
-   * every value can repeat {@code k} times.  Other domains throw
-   * {@link UnsupportedOperationException}.
+   * the one before it by one or two elements.  It is defined when the domain has no like
+   * elements or when every value can repeat {@code k} times.
    */
   COOL_LEX(Requirement.UNIFORM_REPETITION),
 
   /**
    * Chase's sequence, a Gray code in which each step moves one element to a neighbouring
-   * value or two values away over a value that is not in the combination.  This is the
-   * order of {@link ChaseCombinations}.  Domains with restricted repetition are not
-   * supported.
+   * value or two values away over a value that is not in the combination.  It is defined
+   * when the domain has no like elements or when every value can repeat {@code k} times.
    */
   CHASE(Requirement.UNIFORM_REPETITION),
 
   /**
    * The Eades–McKay order, a Gray code in which each step exchanges one element for another
-   * and no element of the combination lies between the two.  This is the order of
-   * {@link EadesMcKayCombinations}.  Domains with restricted repetition are not supported.
+   * and no element of the combination lies between the two.  It is defined when the domain
+   * has no like elements or when every value can repeat {@code k} times.
    */
   EADES_MCKAY(Requirement.UNIFORM_REPETITION);
 
@@ -88,19 +83,7 @@ public enum CombinationOrder {
    * @return true if this order supports the length and domain.
    */
   public boolean supports(int k, Domain<?> domain) {
-    if(k < 0) {
-      return false;
-    }
-    switch (this) {
-      case COOL_LEX:
-        return CoolLexCombinations.supports(k, domain);
-      case CHASE:
-        return ChaseCombinations.supports(k, domain);
-      case EADES_MCKAY:
-        return EadesMcKayCombinations.supports(k, domain);
-      default:
-        return true;
-    }
+    return requirement.supports(k, domain);
   }
 
   /**
