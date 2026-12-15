@@ -128,7 +128,7 @@ public class MyrvoldRuskeyPermutationsTest {
           assertArrayEquals(element, permutations.get((long)r));
         }
         // reverse iteration steps back through the carries.
-        ListIterator<Integer[]> reverse = permutations.listIterator(permutations.size());
+        ListIterator<Integer[]> reverse = permutations.listIterator(permutations.longSize());
         for(int r = actual.size() - 1; r >= 0; r--) {
           assertEquals(actual.get(r), Arrays.asList(reverse.previous()));
         }

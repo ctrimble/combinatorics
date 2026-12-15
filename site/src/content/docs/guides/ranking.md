@@ -19,9 +19,10 @@ long rank = chase.longIndexOf(new Integer[] {1, 3, 5});    // 4
 
 ## Large lists
 
-A `Combinatoric` is a `List<T[]>`, so the `int` methods (`size()`, `get(int)`, `subList(int, int)`) work too. Lists
-can be far larger than `Integer.MAX_VALUE`, so use the `long` versions: `longSize()`, `get(long)` and
-`subList(long, long)`.
+Lists can be far larger than `Integer.MAX_VALUE`, so every size and index is a `long`: `longSize()`, `get(long)`,
+`longIndexOf` and `subList(long, long)`. A `Combinatoric` is not a `java.util.List`, because its results are arrays,
+which compare by identity. Where an API needs a `List`, `asList()` returns an unmodifiable view of a list with at most
+`Integer.MAX_VALUE` results.
 
 ```java
 import java.util.Arrays;

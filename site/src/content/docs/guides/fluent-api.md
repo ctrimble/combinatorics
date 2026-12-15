@@ -12,7 +12,8 @@ Domain.of(values)             // the values to choose from
     .order(order);            // optional: the order to list them in
 ```
 
-The result is a `Combinatoric<T>`, which extends `java.util.List<T[]>`.
+The result is a `Combinatoric<T>`, an `Iterable<T[]>` that is indexed and sliced by `long` rank. Its `asList()` gives a
+`java.util.List<T[]>` view where an API needs one.
 
 ## Domains
 

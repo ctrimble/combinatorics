@@ -7,9 +7,9 @@ Documentation, with a page for every order, is at
 <https://ctrimble.github.io/combinatorics/>.
 
 - **Combinations** and **permutations** are exposed as `Combinatoric`
-  collections that extend `java.util.List`, so they can be iterated, indexed,
-  and sub-listed (including sub-ranges that exceed `int` range via `long`
-  APIs).
+  collections that can be iterated, streamed, indexed and sliced by `long`
+  rank, so they can hold far more than `Integer.MAX_VALUE` results. `asList()`
+  gives a `java.util.List` view where an API needs one.
 - Handles **repeated elements** in a domain correctly (e.g. `{1,1,2,2,3}`).
 - Supports **counting** the number of combinations/permutations without
   materializing them.
@@ -71,7 +71,7 @@ as the lowest value. `sorted()` puts the values in their natural order, and
 
 ### Iterating Combinations
 
-`Combinatoric<T>` extends `List<T[]>`, so each combination is a `T[]` of length
+`Combinatoric<T>` is an `Iterable<T[]>`, so each combination is a `T[]` of length
 `k` which can be iterated directly (including with `for`-each loops):
 
 ```java
@@ -459,14 +459,19 @@ that compares successive states.
 
 ### Indexing and Sub-ranges
 
-Because `Combinatoric` extends `List`, collections can be indexed and sliced by
-position. Large collections use the `long`-based APIs (`longSize`, `get(long)`,
-`subList(long, long)`):
+Collections are indexed and sliced by `long` rank (`longSize()`, `get(long)`,
+`subList(long, long)`), so they can be far larger than `Integer.MAX_VALUE`.
+
+A `Combinatoric` is not a `java.util.List`: its elements are arrays, which
+compare by identity, so `List` equality and hashing would be meaningless. Where
+an API needs a `List`, `asList()` returns an unmodifiable view of a collection
+with at most `Integer.MAX_VALUE` elements:
 
 ```java
 import com.xiantrimble.combinatorics.Combinatoric;
 import com.xiantrimble.combinatorics.Domain;
 import java.util.Arrays;
+import java.util.List;
 
 int k = 6;
 Integer[] domain = new Integer[40];
@@ -486,6 +491,9 @@ for (Integer[] combination : combinations.subList(100L, 500L)) {
 
 // membership is found by rank, not by scanning
 boolean present = combinations.contains(new Integer[] {1, 2, 3, 4, 5, 6});
+
+// a List view of the first ten, for APIs that need one
+List<Integer[]> firstTen = combinations.subList(0L, 10L).asList();
 ```
 
 ### Counting Combinations and Permutations

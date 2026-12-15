@@ -15,8 +15,6 @@
  */
 package com.xiantrimble.combinatorics;
 
-import java.util.AbstractList;
-import java.util.ListIterator;
 import java.util.Spliterator;
 
 /**
@@ -26,7 +24,7 @@ import java.util.Spliterator;
  *
  * @param <T> the element type.
  */
-abstract class DelegatingCombinatoric<T> extends AbstractList<T[]> implements Combinatoric<T> {
+abstract class DelegatingCombinatoric<T> implements Combinatoric<T> {
   private volatile Combinatoric<T> delegate;
 
   /**
@@ -66,33 +64,8 @@ abstract class DelegatingCombinatoric<T> extends AbstractList<T[]> implements Co
   }
 
   @Override
-  public int size() {
-    return delegate().size();
-  }
-
-  @Override
-  public T[] get(int index) {
-    return delegate().get(index);
-  }
-
-  @Override
   public T[] get(long index) {
     return delegate().get(index);
-  }
-
-  @Override
-  public int indexOf(T[] element) {
-    return delegate().indexOf(element);
-  }
-
-  @Override
-  public int indexOf(Object o) {
-    return delegate().indexOf(o);
-  }
-
-  @Override
-  public int lastIndexOf(Object o) {
-    return delegate().lastIndexOf(o);
   }
 
   @Override
@@ -101,8 +74,8 @@ abstract class DelegatingCombinatoric<T> extends AbstractList<T[]> implements Co
   }
 
   @Override
-  public boolean contains(Object o) {
-    return delegate().contains(o);
+  public boolean contains(T[] element) {
+    return delegate().contains(element);
   }
 
   @Override
@@ -111,22 +84,17 @@ abstract class DelegatingCombinatoric<T> extends AbstractList<T[]> implements Co
   }
 
   @Override
-  public ListIterator<T[]> listIterator() {
+  public CombinatoricIterator<T> listIterator() {
     return delegate().listIterator();
   }
 
   @Override
-  public ListIterator<T[]> listIterator(int index) {
+  public CombinatoricIterator<T> listIterator(long index) {
     return delegate().listIterator(index);
   }
 
   @Override
   public Combinatoric<T> subList(long fromIndex, long toIndex) {
-    return delegate().subList(fromIndex, toIndex);
-  }
-
-  @Override
-  public java.util.List<T[]> subList(int fromIndex, int toIndex) {
     return delegate().subList(fromIndex, toIndex);
   }
 
@@ -138,5 +106,10 @@ abstract class DelegatingCombinatoric<T> extends AbstractList<T[]> implements Co
   @Override
   public void forEachChange(Visitor<? super T> visitor) {
     delegate().forEachChange(visitor);
+  }
+
+  @Override
+  public String toString() {
+    return delegate().toString();
   }
 }
