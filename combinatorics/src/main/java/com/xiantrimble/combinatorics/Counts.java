@@ -32,9 +32,9 @@ import java.util.Arrays;
  * @author Christian Trimble
  *
  */
-public final class CombMathUtils {
+public final class Counts {
 
-  private CombMathUtils() {
+  private Counts() {
   }
 
   /**

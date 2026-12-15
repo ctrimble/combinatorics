@@ -58,37 +58,37 @@ public class CombinationFunctionTest {
 
   @Test
   public void checkResult() {
-    assertThat("the correct permutations were returned", CombMathUtils.c(k, m, offset, length), equalTo(expected));
+    assertThat("the correct permutations were returned", Counts.c(k, m, offset, length), equalTo(expected));
 
     if(offset == 0 && length == m.length) {
-      assertThat("the correct permutations were returned without offset and length", CombMathUtils.c(k, m), equalTo(expected));
+      assertThat("the correct permutations were returned without offset and length", Counts.c(k, m), equalTo(expected));
     }
   }
 
   @Test
   public void checkCompareGreaterThan() {
-    assertThat("greater than is bounded properly", CombMathUtils.compareC(k, m, offset, length, expected - 1), equalTo(1));
+    assertThat("greater than is bounded properly", Counts.compareC(k, m, offset, length, expected - 1), equalTo(1));
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater than is bounded properly without offset and length", CombMathUtils.compareC(k, m, expected - 1), equalTo(1));
+      assertThat("greater than is bounded properly without offset and length", Counts.compareC(k, m, expected - 1), equalTo(1));
     }
   }
 
   @Test
   public void checkCompareLessThan() {
-    assertThat("less than bound correct", CombMathUtils.compareC(k, m, offset, length, expected + 1), equalTo(-1));
+    assertThat("less than bound correct", Counts.compareC(k, m, offset, length, expected + 1), equalTo(-1));
 
     if(offset == 0 && length == m.length) {
-      assertThat("less than is bounded properly without offset and length", CombMathUtils.compareC(k, m, expected + 1), equalTo(-1));
+      assertThat("less than is bounded properly without offset and length", Counts.compareC(k, m, expected + 1), equalTo(-1));
     }
   }
 
   @Test
   public void checkCompareEqualTo() {
-    assertThat("equal to is correct", CombMathUtils.compareC(k, m, offset, length, expected), equalTo(0));
+    assertThat("equal to is correct", Counts.compareC(k, m, offset, length, expected), equalTo(0));
 
     if(offset == 0 && length == m.length) {
-      assertThat("equal to is correct without offset and length", CombMathUtils.compareC(k, m, expected), equalTo(0));
+      assertThat("equal to is correct without offset and length", Counts.compareC(k, m, expected), equalTo(0));
     }
   }
 }

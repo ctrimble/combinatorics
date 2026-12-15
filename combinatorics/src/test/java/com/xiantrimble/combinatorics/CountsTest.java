@@ -26,19 +26,19 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Checks the long and exact counts in {@link CombMathUtils}.
+ * Checks the long and exact counts in {@link Counts}.
  */
-public class CountingTest {
+public class CountsTest {
 
   @Test
   public void exactCountsMatchKnownValues() {
-    assertEquals(BigInteger.valueOf(10), CombMathUtils.exactC(3, 1, 1, 1, 1, 1));
-    assertEquals(BigInteger.valueOf(60), CombMathUtils.exactP(3, 1, 1, 1, 1, 1));
-    assertEquals(BigInteger.valueOf(3), CombMathUtils.exactP(3, 2, 1));
-    assertEquals(BigInteger.valueOf(2), CombMathUtils.exactC(2, 2, 1));
-    assertEquals(BigInteger.ONE, CombMathUtils.exactC(0, 3));
-    assertEquals(new BigInteger("51090942171709440000"), CombMathUtils.exactP(21, ones(21)));
-    assertEquals(new BigInteger("14226520737620288370"), CombMathUtils.exactC(33, ones(67)));
+    assertEquals(BigInteger.valueOf(10), Counts.exactC(3, 1, 1, 1, 1, 1));
+    assertEquals(BigInteger.valueOf(60), Counts.exactP(3, 1, 1, 1, 1, 1));
+    assertEquals(BigInteger.valueOf(3), Counts.exactP(3, 2, 1));
+    assertEquals(BigInteger.valueOf(2), Counts.exactC(2, 2, 1));
+    assertEquals(BigInteger.ONE, Counts.exactC(0, 3));
+    assertEquals(new BigInteger("51090942171709440000"), Counts.exactP(21, ones(21)));
+    assertEquals(new BigInteger("14226520737620288370"), Counts.exactC(33, ones(67)));
   }
 
   @Test
@@ -50,10 +50,10 @@ public class CountingTest {
         long combinations = Domain.of(values).choose(k).stream().count();
         long permutations = Domain.of(values).arrange(k).stream().count();
         String label = Arrays.toString(repetition) + " k=" + k;
-        assertEquals("c " + label, combinations, CombMathUtils.c(k, repetition));
-        assertEquals("p " + label, permutations, CombMathUtils.p(k, repetition));
-        assertEquals("exactC " + label, BigInteger.valueOf(combinations), CombMathUtils.exactC(k, repetition));
-        assertEquals("exactP " + label, BigInteger.valueOf(permutations), CombMathUtils.exactP(k, repetition));
+        assertEquals("c " + label, combinations, Counts.c(k, repetition));
+        assertEquals("p " + label, permutations, Counts.p(k, repetition));
+        assertEquals("exactC " + label, BigInteger.valueOf(combinations), Counts.exactC(k, repetition));
+        assertEquals("exactP " + label, BigInteger.valueOf(permutations), Counts.exactP(k, repetition));
       }
     }
   }
@@ -74,8 +74,8 @@ public class CountingTest {
       for(int k = 0; k <= total; k++) {
         String label = repetition.length + " values " + Arrays.toString(repetition) + " k=" + k;
         int length = k;
-        check("c " + label, CombMathUtils.exactC(k, repetition), () -> CombMathUtils.c(length, repetition));
-        check("p " + label, CombMathUtils.exactP(k, repetition), () -> CombMathUtils.p(length, repetition));
+        check("c " + label, Counts.exactC(k, repetition), () -> Counts.c(length, repetition));
+        check("p " + label, Counts.exactP(k, repetition), () -> Counts.p(length, repetition));
       }
     }
   }
@@ -83,36 +83,36 @@ public class CountingTest {
   @Test
   public void permutationsNoLongerOverflowInTheMiddle() {
     // 40! does not fit in a long, but the count does
-    assertEquals(137846528820L, CombMathUtils.p(40, 20, 20));
-    assertEquals(2432902008176640000L, CombMathUtils.p(20, ones(20)));
+    assertEquals(137846528820L, Counts.p(40, 20, 20));
+    assertEquals(2432902008176640000L, Counts.p(20, ones(20)));
   }
 
   @Test
   public void countsPastLongMaxValueThrow() {
-    assertEquals(7219428434016265740L, CombMathUtils.c(33, ones(66)));
-    assertThrows(ArithmeticException.class, () -> CombMathUtils.c(33, ones(67)));
-    assertThrows(ArithmeticException.class, () -> CombMathUtils.p(21, ones(21)));
-    assertThrows(ArithmeticException.class, () -> CombMathUtils.pAll(ones(21)));
+    assertEquals(7219428434016265740L, Counts.c(33, ones(66)));
+    assertThrows(ArithmeticException.class, () -> Counts.c(33, ones(67)));
+    assertThrows(ArithmeticException.class, () -> Counts.p(21, ones(21)));
+    assertThrows(ArithmeticException.class, () -> Counts.pAll(ones(21)));
   }
 
   @Test
   public void comparisonsHandleCountsPastLongMaxValue() {
-    assertEquals(1, Integer.signum(CombMathUtils.compareC(33, ones(67), Long.MAX_VALUE)));
-    assertEquals(1, Integer.signum(CombMathUtils.compareP(21, ones(21), Long.MAX_VALUE)));
-    assertEquals(0, CombMathUtils.compareP(20, ones(20), 2432902008176640000L));
+    assertEquals(1, Integer.signum(Counts.compareC(33, ones(67), Long.MAX_VALUE)));
+    assertEquals(1, Integer.signum(Counts.compareP(21, ones(21), Long.MAX_VALUE)));
+    assertEquals(0, Counts.compareP(20, ones(20), 2432902008176640000L));
   }
 
   @Test
   public void edgeCases() {
-    assertEquals(0, CombMathUtils.c(-1, 1, 2));
-    assertEquals(BigInteger.ZERO, CombMathUtils.exactP(-1, 1, 2));
-    assertEquals(1, CombMathUtils.c(0));
-    assertEquals(0, CombMathUtils.p(1));
-    assertEquals(0, CombMathUtils.c(4, 1, 2));
-    assertEquals(1, CombMathUtils.cAll(3, 2, 1));
-    assertEquals(60, CombMathUtils.pAll(3, 2, 1));
-    assertThrows(IllegalArgumentException.class, () -> CombMathUtils.c(1, 1, -1));
-    assertThrows(IllegalArgumentException.class, () -> CombMathUtils.exactP(1, -1));
+    assertEquals(0, Counts.c(-1, 1, 2));
+    assertEquals(BigInteger.ZERO, Counts.exactP(-1, 1, 2));
+    assertEquals(1, Counts.c(0));
+    assertEquals(0, Counts.p(1));
+    assertEquals(0, Counts.c(4, 1, 2));
+    assertEquals(1, Counts.cAll(3, 2, 1));
+    assertEquals(60, Counts.pAll(3, 2, 1));
+    assertThrows(IllegalArgumentException.class, () -> Counts.c(1, 1, -1));
+    assertThrows(IllegalArgumentException.class, () -> Counts.exactP(1, -1));
   }
 
   private static void check(String label, BigInteger exact, java.util.function.LongSupplier count) {

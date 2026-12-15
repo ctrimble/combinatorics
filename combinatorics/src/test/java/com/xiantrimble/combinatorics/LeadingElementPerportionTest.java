@@ -122,7 +122,7 @@ public class LeadingElementPerportionTest {
       // compute the expected result.
       int[] m = Arrays.copyOf(kM, kM.length);
       m[i]--;
-      long expected = CombMathUtils.p(permutations.getK() - 1, m);
+      long expected = Counts.p(permutations.getK() - 1, m);
 
       // verify that the computed size is the same as the expected size.
       assertEquals(expected, s);

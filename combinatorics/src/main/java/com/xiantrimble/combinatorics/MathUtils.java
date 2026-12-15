@@ -21,7 +21,7 @@ package com.xiantrimble.combinatorics;
  *
  * The methods here are intentionally implemented in a minimal, allocation-free
  * fashion so that the hot combination and permutation counting loops in
- * {@link CombMathUtils} do not pay for a third-party call.
+ * {@link Counts} do not pay for a third-party call.
  *
  * @author Christian Trimble
  */

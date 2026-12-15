@@ -123,7 +123,7 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
    * @return the exact number of permutations.
    */
   public BigInteger exactSize() {
-    return CombMathUtils.exactP(k, domain.toRepetition());
+    return Counts.exactP(k, domain.toRepetition());
   }
 
   @Override
