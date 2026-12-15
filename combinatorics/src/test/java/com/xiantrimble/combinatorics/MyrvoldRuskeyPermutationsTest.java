@@ -43,7 +43,7 @@ public class MyrvoldRuskeyPermutationsTest {
    * paper's recursive unrank1: the last k positions of the full permutation of the rank.
    */
   static List<List<Integer>> oracle(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.uniqueElements();
+    List<Integer> values = domain.distinct();
     int n = values.size();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     if(k > n) {

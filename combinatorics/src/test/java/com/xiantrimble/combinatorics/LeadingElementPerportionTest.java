@@ -77,8 +77,8 @@ public class LeadingElementPerportionTest {
       leadingTwos[i] /= leadingGcd[i];
     }
 
-    int totalOnes = permutations.domain().rankView().get(0).multiplicity();
-    int totalTwos = permutations.domain().rankView().get(1).multiplicity();
+    int totalOnes = permutations.domain().entries().get(0).multiplicity();
+    int totalTwos = permutations.domain().entries().get(1).multiplicity();
 
     // Turn the total into a proper fraction.
     int totalGcd = MathUtils.gcd(totalOnes, totalTwos);

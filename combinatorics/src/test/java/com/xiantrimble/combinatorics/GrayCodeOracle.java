@@ -33,7 +33,7 @@ final class GrayCodeOracle {
    * increasing order, and a group is reversed when t is odd.
    */
   static List<List<Integer>> revolvingDoor(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.uniqueElements();
+    List<Integer> values = domain.distinct();
     int[] m = domain.multiplicities();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     for(int[] copies : revolvingDoor(m, m.length, k)) {
@@ -75,7 +75,7 @@ final class GrayCodeOracle {
    * are listed in reverse.
    */
   static List<List<Integer>> reflected(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.uniqueElements();
+    List<Integer> values = domain.distinct();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     for(List<Integer> indices : reflected(domain.multiplicities(), k)) {
       List<Integer> permutation = new ArrayList<Integer>();
@@ -119,7 +119,7 @@ final class GrayCodeOracle {
    * second permutation of the other elements.
    */
   static List<List<Integer>> swap(Domain<Integer> domain) {
-    List<Integer> values = domain.uniqueElements();
+    List<Integer> values = domain.distinct();
     int[] m = domain.multiplicities();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     for(List<Integer> indices : swap(m, 0)) {

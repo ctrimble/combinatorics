@@ -308,7 +308,7 @@ public class OrderingOracleTest {
   static List<List<Integer>> enumerate(Domain<Integer> domain, int k, boolean permutation) {
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     int[] available = domain.multiplicities();
-    List<Integer> values = domain.uniqueElements();
+    List<Integer> values = domain.distinct();
     BiFunction<Integer, Integer, Void>[] recurse = new BiFunction[1];
     Integer[] current = new Integer[k];
     recurse[0] = (position, minimum) -> {
