@@ -189,7 +189,7 @@ public class SteinhausJohnsonTrotterTest {
   public void rejectsLikeElements() {
     assertTrue(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(3, Domain.of(1, 2, 3)));
     assertFalse(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(2, Domain.of(1, 1, 2)));
-    assertFalse(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(2, Domain.of(1, 2, 3).repetition(2)));
+    assertFalse(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(2, Domain.of(1, 2, 3).multiplicity(2)));
     try {
       Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
       fail("expected IllegalArgumentException");
@@ -205,8 +205,8 @@ public class SteinhausJohnsonTrotterTest {
     assertTrue(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.supports(0, Domain.of(1, 1, 2)));
     Combinatoric<Integer> permutations = Domain.of(1, 1, 2).arrange(1).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
     assertEquals(2, permutations.longSize());
-    assertArrayEquals(new Integer[]{1}, permutations.get(0));
-    assertArrayEquals(new Integer[]{2}, permutations.get(1));
+    assertArrayEquals(new Integer[]{1}, permutations.unrank(0));
+    assertArrayEquals(new Integer[]{2}, permutations.unrank(1));
   }
 
   /** Ranks and steps agree with unranking at random ranks of large collections. */
@@ -216,16 +216,16 @@ public class SteinhausJohnsonTrotterTest {
     Set<Integer> distinct = new HashSet<Integer>();
     for(int sample = 0; sample < 200; sample++) {
       long rank = Math.floorMod(random.nextLong(), size);
-      Integer[] element = combinatoric.get(rank);
+      Integer[] element = combinatoric.unrank(rank);
       distinct.clear();
       distinct.addAll(Arrays.asList(element));
-      assertEquals(combinatoric.getK(), distinct.size());
-      assertEquals(rank, combinatoric.longIndexOf(element));
+      assertEquals(combinatoric.k(), distinct.size());
+      assertEquals(rank, combinatoric.rank(element));
       ListIterator<Integer[]> iterator = combinatoric.subList(rank, Math.min(size, rank + 3)).listIterator();
       List<Integer> previous = null;
       for(long r = rank; iterator.hasNext(); r++) {
         Integer[] next = iterator.next();
-        assertEquals(Arrays.toString(combinatoric.get(r)), Arrays.toString(next));
+        assertEquals(Arrays.toString(combinatoric.unrank(r)), Arrays.toString(next));
         if(previous != null) {
           assertTrue(minimalChange(previous, Arrays.asList(next)));
         }
@@ -233,7 +233,7 @@ public class SteinhausJohnsonTrotterTest {
       }
       while(iterator.hasPrevious()) {
         int index = iterator.previousIndex();
-        assertEquals(Arrays.toString(combinatoric.get(rank + index)), Arrays.toString(iterator.previous()));
+        assertEquals(Arrays.toString(combinatoric.unrank(rank + index)), Arrays.toString(iterator.previous()));
       }
     }
   }
@@ -252,7 +252,7 @@ public class SteinhausJohnsonTrotterTest {
     Combinatoric<Integer> permutations = new SteinhausJohnsonTrotterPermutations<Integer>(2, values(40));
     List<List<Integer>> forward = list(permutations);
     for(int i = 0; i < forward.size(); i++) {
-      assertEquals(i, permutations.longIndexOf(forward.get(i).toArray(new Integer[2])));
+      assertEquals(i, permutations.rank(forward.get(i).toArray(new Integer[2])));
     }
     ListIterator<Integer[]> iterator = permutations.listIterator(forward.size());
     for(int i = forward.size() - 1; i >= 0; i--) {

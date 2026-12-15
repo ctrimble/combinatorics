@@ -38,7 +38,7 @@ public abstract class AbstractIndexOfTest {
   public void iterationMatchesIndexOf() {
     int index = 0;
     for(Element[] element : combinatoric) {
-      long indexOf = combinatoric.longIndexOf(element);
+      long indexOf = combinatoric.rank(element);
       assertEquals(index, indexOf);
       index++;
     }
@@ -47,8 +47,8 @@ public abstract class AbstractIndexOfTest {
   @Test
   public void shouldBeInverseOfGet() {
     for(Element[] element : combinatoric) {
-      long index = combinatoric.longIndexOf(element);
-      Element[] roundTrip = combinatoric.get(index);
+      long index = combinatoric.rank(element);
+      Element[] roundTrip = combinatoric.unrank(index);
       assertThat(String.format("indexOf is the inverse of get at %d", index), roundTrip, is(element));
     }
   }

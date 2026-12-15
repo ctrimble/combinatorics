@@ -59,7 +59,7 @@ public class PermutationRankBenchmark {
     }
     Integer[][] elements = new Integer[samples][];
     for(int i = 0; i < samples; i++) {
-      elements[i] = permutations.get(ranks[i]);
+      elements[i] = permutations.unrank(ranks[i]);
     }
     long iterated = Math.min(size, 2_000_000L);
     double unrank = Double.MAX_VALUE;
@@ -70,12 +70,12 @@ public class PermutationRankBenchmark {
     for(int round = 0; round <= ROUNDS; round++) {
       long start = System.nanoTime();
       for(int i = 0; i < samples; i++) {
-        sink += permutations.get(ranks[i])[0];
+        sink += permutations.unrank(ranks[i])[0];
       }
       double u = (System.nanoTime() - start) / (double)samples;
       start = System.nanoTime();
       for(int i = 0; i < samples; i++) {
-        sink += permutations.longIndexOf(elements[i]);
+        sink += permutations.rank(elements[i]);
       }
       double r = (System.nanoTime() - start) / (double)samples;
       start = System.nanoTime();

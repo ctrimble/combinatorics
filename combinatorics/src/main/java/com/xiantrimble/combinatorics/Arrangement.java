@@ -33,8 +33,8 @@ import java.util.Set;
  * object is itself the permutations in lexicographic order.
  *
  * <p>
- * {@link #unrestrictedRepetition()}, {@link #repetition(int)}, {@link #maxRepetition(int)} and
- * {@link #noRepetition()} change how many times each value can repeat, and go before the order.
+ * {@link #unlimited()}, {@link #multiplicity(int)}, {@link #maxMultiplicity(int)} and
+ * {@link #distinctOnly()} change how many times each value can repeat, and go before the order.
  *
  * @param <T> the element type.
  */
@@ -49,26 +49,26 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
   }
 
   /**
-   * Lets every value repeat up to {@code k} times, whatever its repetition in the domain:
+   * Lets every value repeat up to {@code k} times, whatever its multiplicity in the domain:
    * the permutations with unrestricted repetition.
    *
    * @return the permutations of length {@code k} with unrestricted repetition.
    */
-  public Arrangement<T> unrestrictedRepetition() {
-    return new Arrangement<T>(domain.repetition(Math.max(k, 1)), k);
+  public Arrangement<T> unlimited() {
+    return new Arrangement<T>(domain.multiplicity(Math.max(k, 1)), k);
   }
 
   /**
-   * Lets every value repeat up to the specified number of times, whatever its repetition
+   * Lets every value repeat up to the specified number of times, whatever its multiplicity
    * in the domain.
    *
-   * @param repetition how many times every value can repeat.
+   * @param multiplicity how many times every value can repeat.
    * @return the permutations of length {@code k} where every value can repeat that many times.
-   * @throws IllegalArgumentException if the repetition is less than one.
-   * @see Domain#repetition(int)
+   * @throws IllegalArgumentException if the multiplicity is less than one.
+   * @see Domain#multiplicity(int)
    */
-  public Arrangement<T> repetition(int repetition) {
-    return new Arrangement<T>(domain.repetition(repetition), k);
+  public Arrangement<T> multiplicity(int multiplicity) {
+    return new Arrangement<T>(domain.multiplicity(multiplicity), k);
   }
 
   /**
@@ -78,20 +78,20 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
    * @param max the most times any value can repeat.
    * @return the permutations of length {@code k} where no value repeats more than {@code max} times.
    * @throws IllegalArgumentException if the maximum is negative.
-   * @see Domain#maxRepetition(int)
+   * @see Domain#maxMultiplicity(int)
    */
-  public Arrangement<T> maxRepetition(int max) {
-    return new Arrangement<T>(domain.maxRepetition(max), k);
+  public Arrangement<T> maxMultiplicity(int max) {
+    return new Arrangement<T>(domain.maxMultiplicity(max), k);
   }
 
   /**
-   * Lets every value appear at most once, whatever its repetition in the domain: the same as
-   * {@code maxRepetition(1)}.
+   * Lets every value appear at most once, whatever its multiplicity in the domain: the same as
+   * {@code maxMultiplicity(1)}.
    *
    * @return the permutations of length {@code k} with no repeated values.
    */
-  public Arrangement<T> noRepetition() {
-    return maxRepetition(1);
+  public Arrangement<T> distinctOnly() {
+    return maxMultiplicity(1);
   }
 
   /**
@@ -123,7 +123,7 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
    * @return the exact number of permutations.
    */
   public BigInteger exactSize() {
-    return Counts.exactP(k, domain.toRepetition());
+    return Counts.exactP(k, domain.multiplicities());
   }
 
   @Override

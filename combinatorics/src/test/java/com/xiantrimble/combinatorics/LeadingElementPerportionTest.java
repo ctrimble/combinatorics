@@ -60,8 +60,8 @@ public class LeadingElementPerportionTest {
 
   @Test
   public void twoElementsPerportional() {
-    int[] leadingOnes = new int[permutations.getK()];
-    int[] leadingTwos = new int[permutations.getK()];
+    int[] leadingOnes = new int[permutations.k()];
+    int[] leadingTwos = new int[permutations.k()];
     for(Element[] element : permutations) {
       for(int i = 0; i < element.length; i++) {
         leadingOnes[i] += element[i] == ONE ? 1 : 0;
@@ -70,22 +70,22 @@ public class LeadingElementPerportionTest {
     }
 
     // Turn the leading arrays into proper fractions.
-    int[] leadingGcd = new int[permutations.getK()];
-    for(int i = 0; i < permutations.getK(); i++) {
+    int[] leadingGcd = new int[permutations.k()];
+    for(int i = 0; i < permutations.k(); i++) {
       leadingGcd[i] = MathUtils.gcd(leadingOnes[i], leadingTwos[i]);
       leadingOnes[i] /= leadingGcd[i];
       leadingTwos[i] /= leadingGcd[i];
     }
 
-    int totalOnes = permutations.getDomain().rankView().get(0).getRepetition();
-    int totalTwos = permutations.getDomain().rankView().get(1).getRepetition();
+    int totalOnes = permutations.domain().rankView().get(0).multiplicity();
+    int totalTwos = permutations.domain().rankView().get(1).multiplicity();
 
     // Turn the total into a proper fraction.
     int totalGcd = MathUtils.gcd(totalOnes, totalTwos);
     totalOnes /= totalGcd;
     totalTwos /= totalGcd;
 
-    for(int i = 0; i < permutations.getK(); i++) {
+    for(int i = 0; i < permutations.k(); i++) {
       assertEquals("The wrong perportion of ones were found at index " + i, totalOnes, leadingOnes[i]);
       assertEquals("The wrong perportion of twos were found at index " + i, totalTwos, leadingTwos[i]);
     }
@@ -100,8 +100,8 @@ public class LeadingElementPerportionTest {
   @Test
   public void alwaysDivisible() {
     long size = permutations.longSize();
-    int kTotalM = permutations.getDomain().totalSize();
-    for(int m : permutations.getDomain().toRepetition()) {
+    int kTotalM = permutations.domain().totalSize();
+    for(int m : permutations.domain().multiplicities()) {
       long gcd = MathUtils.gcd(kTotalM, m);
       long den = kTotalM / gcd;
       assertEquals("Greatest common divisor is not denominator", den, MathUtils.gcd(size, den));
@@ -111,8 +111,8 @@ public class LeadingElementPerportionTest {
   @Test
   public void relativeComputation() {
     long kS = permutations.longSize();
-    int kTotalM = permutations.getDomain().totalSize();
-    int[] kM = permutations.getDomain().toRepetition();
+    int kTotalM = permutations.domain().totalSize();
+    int[] kM = permutations.domain().multiplicities();
     for(int i = 0; i < kM.length; i++) {
       long gcd = MathUtils.gcd(kTotalM, kM[i]);
       long num = kM[i] / gcd;
@@ -122,7 +122,7 @@ public class LeadingElementPerportionTest {
       // compute the expected result.
       int[] m = Arrays.copyOf(kM, kM.length);
       m[i]--;
-      long expected = Counts.p(permutations.getK() - 1, m);
+      long expected = Counts.p(permutations.k() - 1, m);
 
       // verify that the computed size is the same as the expected size.
       assertEquals(expected, s);

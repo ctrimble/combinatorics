@@ -62,7 +62,7 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.toRepetition());
+    return Counts.p(k, domain.multiplicities());
   }
 
   /**

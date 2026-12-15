@@ -138,8 +138,8 @@ public class ForEachChangeTest {
     for(Integer[] values : DOMAINS) {
       domains.add(Domain.of(values));
     }
-    domains.add(Domain.of(1, 2, 3).repetition(3));
-    domains.add(Domain.of(1, 2, 3).repetition(2));
+    domains.add(Domain.of(1, 2, 3).multiplicity(3));
+    domains.add(Domain.of(1, 2, 3).multiplicity(2));
     return domains;
   }
 
@@ -194,9 +194,9 @@ public class ForEachChangeTest {
         permutations.elements);
     assertEquals(list(new LexicographicPermutations<Integer>(3, Domain.of(1, 1, 2, 3))),
         run(Domain.of(1, 1, 2, 3).arrange(3)).elements);
-    assertEquals(list(new Combinations<Integer>(3, Domain.of(1, 1, 2, 3, 4))),
+    assertEquals(list(new LexicographicCombinations<Integer>(3, Domain.of(1, 1, 2, 3, 4))),
         run(Domain.of(1, 1, 2, 3, 4).choose(3)).elements);
-    assertEquals(list(new Combinations<Integer>(2, Domain.of(1, 2, 3))),
+    assertEquals(list(new LexicographicCombinations<Integer>(2, Domain.of(1, 2, 3))),
         run(Domain.of(1, 2, 3).choose(2)).elements);
   }
 
@@ -233,7 +233,7 @@ public class ForEachChangeTest {
     Domain<Integer> set = Domain.of(1, 2, 3, 4, 5);
     assertOneChangePerStep(set.arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER));
     assertOneChangePerStep(set.arrange(4).order(PermutationOrder.REFLECTED));
-    assertOneChangePerStep(Domain.of(1, 2).repetition(3).arrange(3).order(PermutationOrder.REFLECTED));
+    assertOneChangePerStep(Domain.of(1, 2).multiplicity(3).arrange(3).order(PermutationOrder.REFLECTED));
   }
 
   private static void assertOneChangePerStep(Combinatoric<Integer> combinatoric) {
@@ -258,7 +258,7 @@ public class ForEachChangeTest {
     assertTrue(empty.elements.isEmpty());
 
     Recorder combinations = run(Domain.of(1, 2, 3, 4).choose(2).subList(2L, 5L));
-    assertEquals(list(new Combinations<Integer>(2, Domain.of(1, 2, 3, 4)).subList(2L, 5L)), combinations.elements);
+    assertEquals(list(new LexicographicCombinations<Integer>(2, Domain.of(1, 2, 3, 4)).subList(2L, 5L)), combinations.elements);
   }
 
   @Test

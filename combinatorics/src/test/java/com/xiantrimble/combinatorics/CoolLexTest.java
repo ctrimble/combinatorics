@@ -167,7 +167,7 @@ public class CoolLexTest {
       for(int k = 0; k <= 6; k++) {
         List<String> expected = coolLexBitstrings(n - 1, k);
         List<String> actual = new ArrayList<String>();
-        Domain<Integer> domain = Domain.of(range(n)).repetition(Math.max(k, 1));
+        Domain<Integer> domain = Domain.of(range(n)).multiplicity(Math.max(k, 1));
         for(List<Integer> combination : list(new CoolLexCombinations<Integer>(k, domain))) {
           actual.add(starsAndBars(combination, n));
         }
@@ -312,7 +312,7 @@ public class CoolLexTest {
     assertTrue(CombinationOrder.COOL_LEX.supports(2, restricted));
     assertFalse(CombinationOrder.COOL_LEX.supports(3, restricted));
     assertTrue(CombinationOrder.COOL_LEX.supports(3, Domain.of(1, 2, 3, 4)));
-    assertTrue(CombinationOrder.COOL_LEX.supports(3, Domain.of(1, 2).repetition(3)));
+    assertTrue(CombinationOrder.COOL_LEX.supports(3, Domain.of(1, 2).multiplicity(3)));
     assertTrue(PermutationOrder.COOL_LEX.supports(6, restricted));
     assertTrue(PermutationOrder.COOL_LEX.supports(0, restricted));
     assertTrue(PermutationOrder.COOL_LEX.supports(7, restricted));
@@ -348,26 +348,26 @@ public class CoolLexTest {
     long size = combinatoric.longSize();
     for(int sample = 0; sample < 200; sample++) {
       long rank = Math.floorMod(random.nextLong(), size);
-      Integer[] element = combinatoric.get(rank);
-      assertEquals(rank, combinatoric.longIndexOf(element));
+      Integer[] element = combinatoric.unrank(rank);
+      assertEquals(rank, combinatoric.rank(element));
       ListIterator<Integer[]> iterator = combinatoric.subList(rank, Math.min(size, rank + 3)).listIterator();
       for(long r = rank; iterator.hasNext(); r++) {
-        assertEquals(Arrays.toString(combinatoric.get(r)), Arrays.toString(iterator.next()));
+        assertEquals(Arrays.toString(combinatoric.unrank(r)), Arrays.toString(iterator.next()));
       }
       while(iterator.hasPrevious()) {
         int index = iterator.previousIndex();
-        assertEquals(Arrays.toString(combinatoric.get(rank + index)), Arrays.toString(iterator.previous()));
+        assertEquals(Arrays.toString(combinatoric.unrank(rank + index)), Arrays.toString(iterator.previous()));
       }
     }
     // the ends.
-    assertEquals(0, combinatoric.longIndexOf(combinatoric.get(0L)));
-    assertEquals(size - 1, combinatoric.longIndexOf(combinatoric.get(size - 1)));
+    assertEquals(0, combinatoric.rank(combinatoric.unrank(0L)));
+    assertEquals(size - 1, combinatoric.rank(combinatoric.unrank(size - 1)));
   }
 
   @Test
   public void largeCombinationRanks() {
     checkLargeRanks(new CoolLexCombinations<Integer>(17, range(40)), 1);
-    checkLargeRanks(new CoolLexCombinations<Integer>(20, Domain.of(range(10)).repetition(20)), 2);
+    checkLargeRanks(new CoolLexCombinations<Integer>(20, Domain.of(range(10)).multiplicity(20)), 2);
     checkLargeRanks(new CoolLexCombinations<Integer>(30, range(60)), 3);
   }
 

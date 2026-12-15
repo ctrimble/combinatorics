@@ -8,7 +8,7 @@ sidebar:
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
-`PermutationOrder.TWO_CHANGE` covers the domains and lengths that reflected and swap order reject, including shorter permutations with restricted repetition. A change replaces the value in one position or swaps two positions. Most steps make one change, a few make two, and none make more.
+`PermutationOrder.TWO_CHANGE` covers the domains and lengths that reflected and multiset swap order reject, including shorter permutations with restricted repetition. A change replaces the value in one position or swaps two positions. Most steps make one change, a few make two, and none make more.
 
 - **Each step:** one change, and rarely two; a change replaces a value or swaps two positions
 - **Domains:** any domain and any length
@@ -16,7 +16,7 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 
 ## What it supports
 
-Two-change order supports every domain and every length. Where [reflected](/combinatorics/orders/permutations/reflected/) or [swap](/combinatorics/orders/permutations/swap/) order applies, prefer them: even domains without repeated values can get a two-change step here, such as `[2, 1, 3]` to `[2, 3, 4]` in the 3-permutations of `{1, 2, 3, 4}`.
+Two-change order supports every domain and every length. Where [reflected](/combinatorics/orders/permutations/reflected/) or [swap](/combinatorics/orders/permutations/multiset-swap/) order applies, prefer them: even domains without repeated values can get a two-change step here, such as `[2, 1, 3]` to `[2, 3, 4]` in the 3-permutations of `{1, 2, 3, 4}`.
 
 Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
 

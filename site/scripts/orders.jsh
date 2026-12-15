@@ -61,8 +61,8 @@ List<Case> combinationCases(CombinationOrder o) {
   return List.of(
       new Case("set", "Distinct values", "Domain.of(1, 2, 3, 4, 5).choose(3)" + ord,
           () -> Domain.of(1, 2, 3, 4, 5).choose(3).order(o)),
-      new Case("unrestricted", "Unrestricted repetition", "Domain.of(1, 2, 3).choose(3).unrestrictedRepetition()" + ord,
-          () -> Domain.of(1, 2, 3).choose(3).unrestrictedRepetition().order(o)),
+      new Case("unrestricted", "Unrestricted repetition", "Domain.of(1, 2, 3).choose(3).unlimited()" + ord,
+          () -> Domain.of(1, 2, 3).choose(3).unlimited().order(o)),
       new Case("restricted", "Restricted repetition", "Domain.of(1, 1, 2, 2, 3).choose(3)" + ord,
           () -> Domain.of(1, 1, 2, 2, 3).choose(3).order(o)));
 }
@@ -74,8 +74,8 @@ List<Case> permutationCases(PermutationOrder o) {
           () -> Domain.of(1, 2, 3, 4).arrange(4).order(o)),
       new Case("set-short", "Distinct values, shorter", "Domain.of(1, 2, 3, 4).arrange(2)" + ord,
           () -> Domain.of(1, 2, 3, 4).arrange(2).order(o)),
-      new Case("unrestricted", "Unrestricted repetition", "Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition()" + ord,
-          () -> Domain.of(1, 2, 3).arrange(3).unrestrictedRepetition().order(o)),
+      new Case("unrestricted", "Unrestricted repetition", "Domain.of(1, 2, 3).arrange(3).unlimited()" + ord,
+          () -> Domain.of(1, 2, 3).arrange(3).unlimited().order(o)),
       new Case("multiset", "Repeated values, every element", "Domain.of(1, 1, 2, 2, 3).arrange(5)" + ord,
           () -> Domain.of(1, 1, 2, 2, 3).arrange(5).order(o)),
       new Case("multiset-short", "Repeated values, shorter", "Domain.of(1, 1, 2, 2, 3).arrange(3)" + ord,

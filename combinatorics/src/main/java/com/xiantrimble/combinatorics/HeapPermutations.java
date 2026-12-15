@@ -133,7 +133,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.toRepetition());
+    return Counts.p(k, domain.multiplicities());
   }
 
   /** The first arrangement: the first k values in the last k positions. */

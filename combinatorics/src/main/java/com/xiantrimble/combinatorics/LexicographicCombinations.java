@@ -23,7 +23,7 @@ package com.xiantrimble.combinatorics;
  *
  * @param <T> The type of element being combined.
  */
-final class Combinations<T>
+final class LexicographicCombinations<T>
     extends AbstractIndexedCombinatoric<T>
 {
   /** The repetition of each unique value. */
@@ -37,22 +37,22 @@ final class Combinations<T>
   private final int[] suffixTotal;
 
   /**
-   * Creates a new Combinations object over the domain.
+   * Creates a new LexicographicCombinations object over the domain.
    * 
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
    */
-  Combinations(int k, T[] domain) {
+  LexicographicCombinations(int k, T[] domain) {
     this(k, Domain.of(domain));
   }
 
   /**
-   * Creates a new Combinations object over the domain.
+   * Creates a new LexicographicCombinations object over the domain.
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
    */
-  Combinations(int k, Domain<T> domain) {
+  LexicographicCombinations(int k, Domain<T> domain) {
     super(k, domain);
     this.m = domainRepetition;
     this.above = new long[k + 1][distinct + 1];
@@ -82,7 +82,7 @@ final class Combinations<T>
    */
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.toRepetition());
+    return Counts.c(k, domain.multiplicities());
   }
 
   /**

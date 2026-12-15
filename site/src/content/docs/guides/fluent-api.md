@@ -8,7 +8,7 @@ Every list starts from a `Domain` and reads left to right:
 ```java
 Domain.of(values)             // the values to choose from
     .choose(k)                // or .arrange(k) for permutations
-    .unrestrictedRepetition() // optional: let every value repeat up to k times
+    .unlimited() // optional: let every value repeat up to k times
     .order(order);            // optional: the order to list them in
 ```
 
@@ -50,8 +50,8 @@ Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(S
 ## Repetition
 
 The number of copies of a value in the domain limits how often it can appear in a result. Four methods change that
-limit before you pick an order: `unrestrictedRepetition()` lets every value repeat up to `k` times, `repetition(n)` up
-to `n` times, `maxRepetition(n)` caps every value at `n` while keeping lower limits, and `noRepetition()` lets every
+limit before you pick an order: `unlimited()` lets every value repeat up to `k` times, `multiplicity(n)` up
+to `n` times, `maxMultiplicity(n)` caps every value at `n` while keeping lower limits, and `distinctOnly()` lets every
 value appear once. See [Repetition](/combinatorics/guides/repetition/).
 
 ## Orders
@@ -69,8 +69,8 @@ permutations of the whole domain. `order()` checks this, and throws `IllegalArgu
 fit. The message says why, and names the orders that do:
 
 ```java
-Domain.of(1, 1, 2, 2).arrange(3).order(PermutationOrder.SWAP);
-// IllegalArgumentException: SWAP needs every element of the domain, so k must be 4, but k is 3.
+Domain.of(1, 1, 2, 2).arrange(3).order(PermutationOrder.MULTISET_SWAP);
+// IllegalArgumentException: MULTISET_SWAP needs every element of the domain, so k must be 4, but k is 3.
 // These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE.
 ```
 
@@ -97,14 +97,14 @@ BigInteger combinationCount = domain.choose(6).exactSize();  // 20
 BigInteger permutationCount = domain.arrange(6).exactSize(); // 1490
 ```
 
-The `Counts` class counts straight from a domain's `toRepetition()`. `c(k, repetition)` and `p(k, repetition)` return
+The `Counts` class counts straight from a domain's `multiplicities()`. `c(k, multiplicities)` and `p(k, multiplicities)` return
 a `long` and throw `ArithmeticException` past `Long.MAX_VALUE`; `exactC` and `exactP` return the exact count as a
 `BigInteger`:
 
 ```java
 import com.xiantrimble.combinatorics.Counts;
 
-int[] repetition = domain.toRepetition();             // [4, 3, 2, 1]
-long combinationCount = Counts.c(6, repetition);      // 20
-BigInteger exactCount = Counts.exactP(6, repetition); // 1490
+int[] multiplicities = domain.multiplicities();          // [4, 3, 2, 1]
+long combinationCount = Counts.c(6, multiplicities);      // 20
+BigInteger exactCount = Counts.exactP(6, multiplicities); // 1490
 ```

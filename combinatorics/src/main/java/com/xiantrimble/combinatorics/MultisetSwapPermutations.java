@@ -54,7 +54,7 @@ import java.util.Arrays;
  *
  * @param <T> the type of the elements being permuted.
  */
-final class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The number of elements, which is also the length of the permutations. */
   private final int n;
   /**
@@ -78,8 +78,8 @@ final class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @throws IllegalArgumentException if {@code k} is not the total size of the domain.
    * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
-  SwapPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.FULL_LENGTH.check(PermutationOrder.SWAP.name(), k, domain));
+  MultisetSwapPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.FULL_LENGTH.check(PermutationOrder.MULTISET_SWAP.name(), k, domain));
     int[] m = domainRepetition;
     this.n = k;
     this.levelCount = new int[distinct];
@@ -107,13 +107,13 @@ final class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @throws IllegalArgumentException if {@code k} is not the number of elements.
    * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
-  SwapPermutations(int k, T[] domain) {
+  MultisetSwapPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
   }
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    int[] m = domain.toRepetition();
+    int[] m = domain.multiplicities();
     int column = 0;
     for(int count : m) {
       column = Math.max(column, count);

@@ -30,16 +30,16 @@ import com.carrotsearch.junitbenchmarks.BenchmarkRule;
  * multisets with restricted repetition.  Remove the {@link Ignore} annotations to run.
  */
 @SuppressWarnings("deprecation")
-public class SwapPermutationsPerformanceTest {
+public class MultisetSwapPermutationsPerformanceTest {
 
   @Rule
   public MethodRule benchmarkRun = new BenchmarkRule();
 
   /** {1, 1, 2, 2, ..., 6, 6}: 7,484,400 permutations. */
-  private static final Domain<Integer> PAIRS = Domain.of(1, 2, 3, 4, 5, 6).repetition(2);
+  private static final Domain<Integer> PAIRS = Domain.of(1, 2, 3, 4, 5, 6).multiplicity(2);
 
   /** Each value of {1, ..., 10} twice: about 2.4 * 10^15 permutations. */
-  private static final Domain<Integer> LARGE = Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).repetition(2);
+  private static final Domain<Integer> LARGE = Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).multiplicity(2);
 
   private static final int SAMPLES = 1_000_000;
 
@@ -57,7 +57,7 @@ public class SwapPermutationsPerformanceTest {
     long sum = 0;
     for(int i = 0; i < SAMPLES; i++) {
       long rank = Math.floorMod(random.nextLong(), size);
-      sum += permutations.longIndexOf(permutations.get(rank));
+      sum += permutations.rank(permutations.unrank(rank));
     }
     return sum;
   }
@@ -66,7 +66,7 @@ public class SwapPermutationsPerformanceTest {
   @Test
   @Ignore
   public void iterateSwap() {
-    iterate(new SwapPermutations<Integer>(12, PAIRS));
+    iterate(new MultisetSwapPermutations<Integer>(12, PAIRS));
   }
 
   @BenchmarkOptions(callgc = false, benchmarkRounds = 3, warmupRounds = 1, concurrency = 1)
@@ -80,14 +80,14 @@ public class SwapPermutationsPerformanceTest {
   @Test
   @Ignore
   public void parallelStreamSwap() {
-    new SwapPermutations<Integer>(12, PAIRS).parallelStream().mapToLong(e -> e[0]).sum();
+    new MultisetSwapPermutations<Integer>(12, PAIRS).parallelStream().mapToLong(e -> e[0]).sum();
   }
 
   @BenchmarkOptions(callgc = false, benchmarkRounds = 3, warmupRounds = 1, concurrency = 1)
   @Test
   @Ignore
   public void rankAndUnrankSwap() {
-    rankAndUnrank(new SwapPermutations<Integer>(20, LARGE));
+    rankAndUnrank(new MultisetSwapPermutations<Integer>(20, LARGE));
   }
 
   @BenchmarkOptions(callgc = false, benchmarkRounds = 3, warmupRounds = 1, concurrency = 1)

@@ -16,7 +16,7 @@ groups and can include at most five permutations.
 
 Stachowiak (1992) characterizes the multisets whose permutations have a neighbouring swap Gray code; the same parity
 count rules out most multisets where fewer than two values repeat an odd number of times.
-[Swap order](/combinatorics/orders/permutations/swap/) swaps any two positions, which avoids the problem.
+[Multiset swap order](/combinatorics/orders/permutations/multiset-swap/) swaps any two positions, which avoids the problem.
 
 ## Changing one position
 
@@ -31,10 +31,10 @@ without swapping them. Every domain with 4 or fewer elements gives a Gray code i
 domain does depends on the order of its values. That is why
 [reflected order](/combinatorics/orders/permutations/reflected/) rejects restricted repetition.
 
-## Shorter lengths with swap order
+## Shorter lengths with multiset swap order
 
 No rankable Gray code is known when `k` is less than the size of a domain with restricted repetition. No order built
-like swap order, one value at a time, gives one for the 4-permutations of `{1, 1, 2, 2, 3, 3}` (54 permutations), even
+like multiset swap order, one value at a time, gives one for the 4-permutations of `{1, 1, 2, 2, 3, 3}` (54 permutations), even
 though a search finds a Gray code for them.
 
 A rankable order where a few steps make two changes does exist, and is

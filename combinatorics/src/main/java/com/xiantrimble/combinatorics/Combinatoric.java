@@ -26,8 +26,8 @@ import java.util.stream.StreamSupport;
  *
  * <p>
  * A combinatoric collection is a bijection between its elements and the natural
- * numbers {@code 0 .. longSize() - 1}: {@link #get(long)} maps a rank to its element
- * and {@link #longIndexOf(Object[])} maps an element back to its rank.  Iteration,
+ * numbers {@code 0 .. longSize() - 1}: {@link #unrank(long)} maps a rank to its element
+ * and {@link #rank(Object[])} maps an element back to its rank.  Iteration,
  * and {@link #stream()}, visit the elements in rank order.
  *
  * <p>
@@ -35,7 +35,7 @@ import java.util.stream.StreamSupport;
  * which compare by identity, and it can hold far more than {@link Integer#MAX_VALUE}
  * elements, so the {@code int} methods and element-wise {@code equals} and
  * {@code hashCode} of {@code List} would be wrong.  Every index here is a {@code long}, and
- * {@link #contains(Object[])} and {@link #longIndexOf(Object[])} compare elements by their
+ * {@link #contains(Object[])} and {@link #rank(Object[])} compare elements by their
  * values.  Use {@link #asList()} where an API needs a {@code List}.  {@code equals} and
  * {@code hashCode} are those of {@link Object}.
  *
@@ -55,14 +55,14 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * 
    * @return the number of elements in each combination or permutation.
    */
-  public int getK();
+  public int k();
 
   /**
    * The elements that are combined or permuted by this combinatoric collection.
    * 
    * @return the elements that are combined or permuted by this combinatoric collection.
    */
-  public Domain<T> getDomain();
+  public Domain<T> domain();
 
   /**
    * The number of elements in this combinatoric collection.
@@ -93,22 +93,22 @@ public interface Combinatoric<T> extends Iterable<T[]> {
 
   /**
    * Returns the index (rank) of an element in this combinatoric collection, or -1 if the
-   * array is not an element of this collection.  This is the inverse of {@link #get(long)}.
+   * array is not an element of this collection.  This is the inverse of {@link #unrank(long)}.
    *
    * @param element the array to find.
    * @return the index of the element, or -1 if it is not an element of this collection.
    */
-  public long longIndexOf(T[] element);
+  public long rank(T[] element);
 
   /**
    * Returns the element at the specified index (rank).  This is the inverse of
-   * {@link #longIndexOf(Object[])}.  Each call returns a new array.
+   * {@link #rank(Object[])}.  Each call returns a new array.
    *
    * @param index the index of the element.
    * @return the element at the index.
    * @throws IndexOutOfBoundsException if the index is out of range.
    */
-  public T[] get(long index);
+  public T[] unrank(long index);
 
   /**
    * An iterator over the elements of this collection, in rank order, starting at the first

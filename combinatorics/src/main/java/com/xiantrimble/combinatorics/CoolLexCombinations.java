@@ -37,7 +37,7 @@ package com.xiantrimble.combinatorics;
  * <li>When the domain has no like elements, the bitstring has one position for each value
  * and {@code t = k} ones.</li>
  * <li>When every value can repeat {@code k} times, for example with
- * {@link Domain#repetition(int)}, a combination with {@code c[v]} copies of each
+ * {@link Domain#multiplicity(int)}, a combination with {@code c[v]} copies of each
  * value {@code v} is written as {@code 1^c[0] 0 1^c[1] 0 ... 0 1^c[n - 1]} (stars and
  * bars), so the bitstring has {@code k} ones and {@code n - 1} zeros for {@code n} unique
  * values.</li>
@@ -110,7 +110,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.toRepetition());
+    return Counts.c(k, domain.multiplicities());
   }
 
   /**

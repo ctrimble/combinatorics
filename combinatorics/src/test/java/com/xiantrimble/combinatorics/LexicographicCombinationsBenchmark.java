@@ -18,10 +18,10 @@ package com.xiantrimble.combinatorics;
 import java.util.Arrays;
 import java.util.NoSuchElementException;
 
-public class CombinationsBenchmark<T>
+public class LexicographicCombinationsBenchmark<T>
     extends AbstractCombinatoric<T>
 {
-  public CombinationsBenchmark(int k, T[] domain) {
+  public LexicographicCombinationsBenchmark(int k, T[] domain) {
     super(k, domain);
   }
 
@@ -32,7 +32,7 @@ public class CombinationsBenchmark<T>
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.toRepetition());
+    return Counts.c(k, domain.multiplicities());
   }
 
   protected class CombinationIterator
@@ -47,7 +47,7 @@ public class CombinationsBenchmark<T>
       super(nextIndex);
       next = newComponentArray(k);
       previous = newComponentArray(k);
-      domainRepetition = domain.toRepetition();
+      domainRepetition = domain.multiplicities();
       indices = new DomainPointer[domainRepetition.length];
       indices[indices.length - 1] = new DomainPointer();
       for(int i = domainRepetition.length - 1; i > 0; i--) {
@@ -164,8 +164,8 @@ public class CombinationsBenchmark<T>
   }
 
   @Override
-  public long longIndexOf(T[] element) {
-    throw new UnsupportedOperationException("longIndexOf(T[]) not implemented yet.");
+  public long rank(T[] element) {
+    throw new UnsupportedOperationException("rank(T[]) not implemented yet.");
   }
 
   @Override

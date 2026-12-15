@@ -26,7 +26,7 @@ package com.xiantrimble.combinatorics;
  * Two kinds of domain are supported, and both give a minimal change order:
  * <ul>
  * <li>When every value can repeat {@code k} times, for example with
- * {@link Domain#repetition(int)}, this is the reflected {@code n}-ary Gray code of
+ * {@link Domain#multiplicity(int)}, this is the reflected {@code n}-ary Gray code of
  * Knuth, <i>The Art of Computer Programming</i>, Volume 4A, section 7.2.1.1: each
  * permutation differs from the one before it in one position, by a neighbouring value.</li>
  * <li>When the domain has no like elements, each permutation differs from the one before
@@ -84,7 +84,7 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.toRepetition());
+    return Counts.p(k, domain.multiplicities());
   }
 
   /**

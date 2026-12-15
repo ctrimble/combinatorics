@@ -119,7 +119,7 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.toRepetition());
+    return Counts.p(k, domain.multiplicities());
   }
 
   private long binomial(int a, int t) {

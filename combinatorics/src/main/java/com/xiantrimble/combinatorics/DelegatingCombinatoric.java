@@ -49,13 +49,13 @@ abstract class DelegatingCombinatoric<T> implements Combinatoric<T> {
   }
 
   @Override
-  public int getK() {
-    return delegate().getK();
+  public int k() {
+    return delegate().k();
   }
 
   @Override
-  public Domain<T> getDomain() {
-    return delegate().getDomain();
+  public Domain<T> domain() {
+    return delegate().domain();
   }
 
   @Override
@@ -64,13 +64,13 @@ abstract class DelegatingCombinatoric<T> implements Combinatoric<T> {
   }
 
   @Override
-  public T[] get(long index) {
-    return delegate().get(index);
+  public T[] unrank(long index) {
+    return delegate().unrank(index);
   }
 
   @Override
-  public long longIndexOf(T[] element) {
-    return delegate().longIndexOf(element);
+  public long rank(T[] element) {
+    return delegate().rank(element);
   }
 
   @Override

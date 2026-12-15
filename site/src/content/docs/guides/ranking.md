@@ -3,8 +3,8 @@ title: Ranking and sub-ranges
 description: Jump to any result by rank, find the rank of a result, and slice a list by rank range.
 ---
 
-Every `Combinatoric` is a bijection with the natural numbers, in the order you chose. `get(long)` unranks, giving
-the result at a rank, and `longIndexOf` ranks, giving the rank of a result. Neither iterates.
+Every `Combinatoric` is a bijection with the natural numbers, in the order you chose. `unrank(long)` unranks, giving
+the result at a rank, and `rank(T[])` ranks, giving the rank of a result. Neither iterates.
 
 ```java
 import com.xiantrimble.combinatorics.CombinationOrder;
@@ -13,14 +13,14 @@ import com.xiantrimble.combinatorics.Domain;
 
 Combinatoric<Integer> chase = Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.CHASE);
 
-Integer[] fifth = chase.get(4L);                           // [1, 3, 5]
-long rank = chase.longIndexOf(new Integer[] {1, 3, 5});    // 4
+Integer[] fifth = chase.unrank(4L);                        // [1, 3, 5]
+long rank = chase.rank(new Integer[] {1, 3, 5});// 4
 ```
 
 ## Large lists
 
-Lists can be far larger than `Integer.MAX_VALUE`, so every size and index is a `long`: `longSize()`, `get(long)`,
-`longIndexOf` and `subList(long, long)`. A `Combinatoric` is not a `java.util.List`, because its results are arrays,
+Lists can be far larger than `Integer.MAX_VALUE`, so every size and index is a `long`: `longSize()`, `unrank(long)`,
+`rank(T[])` and `subList(long, long)`. A `Combinatoric` is not a `java.util.List`, because its results are arrays,
 which compare by identity. Where an API needs a `List`, `asList()` returns an unmodifiable view of a list with at most
 `Integer.MAX_VALUE` results.
 
@@ -35,7 +35,7 @@ for (int i = 0; i < values.length; i++) {
 Combinatoric<Integer> combinations = Domain.of(values).choose(6);
 
 // the 1,000,000th combination
-System.out.println(Arrays.toString(combinations.get(1_000_000L)));
+System.out.println(Arrays.toString(combinations.unrank(1_000_000L)));
 
 // the results at ranks 100 to 499
 for (Integer[] combination : combinations.subList(100L, 500L)) {

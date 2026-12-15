@@ -68,7 +68,7 @@ final class ChangeWalker {
    */
   static <T> void changes(AbstractIndexedCombinatoric<T> indexed, long fromIndex, long toIndex, Visitor<? super T> visitor) {
     final T[] values = indexed.values;
-    int[] current = new int[indexed.getK()];
+    int[] current = new int[indexed.k()];
     int[] scratch = indexed.newScratch();
     indexed.unrank(fromIndex, current);
     int[] previous = current.clone();

@@ -37,8 +37,8 @@ public class FluentBuilderTest {
   public void valuesKeepTheOrderTheyFirstAppear() {
     Domain<String> domain = Domain.of("b", "a", "b");
     assertEquals(Arrays.asList("b", "a"), values(domain));
-    assertArrayEquals(new int[]{2, 1}, domain.toRepetition());
-    assertArrayEquals(new String[]{"b", "b"}, domain.choose(2).get(0));
+    assertArrayEquals(new int[]{2, 1}, domain.multiplicities());
+    assertArrayEquals(new String[]{"b", "b"}, domain.choose(2).unrank(0));
   }
 
   @Test
@@ -59,7 +59,7 @@ public class FluentBuilderTest {
     Domain<Integer> domain = Domain.of(1, 2, 3, 4);
     assertEquals(lists(domain.choose(2).order(CombinationOrder.LEXICOGRAPHIC)), lists(domain.choose(2)));
     assertEquals(6, domain.choose(2).longSize());
-    assertEquals(2, domain.choose(2).getK());
+    assertEquals(2, domain.choose(2).k());
   }
 
   @Test
@@ -71,54 +71,54 @@ public class FluentBuilderTest {
 
   @Test
   public void arrangeAllUsesEveryElement() {
-    assertEquals(3, Domain.of(1, 2, 3).arrangeAll().getK());
+    assertEquals(3, Domain.of(1, 2, 3).arrangeAll().k());
     assertEquals(6, Domain.of(1, 2, 3).arrangeAll().longSize());
   }
 
   @Test
   public void unrestrictedRepetitionLetsEveryValueRepeatKTimes() {
-    Selection<Integer> selection = Domain.of(1, 2).choose(2).unrestrictedRepetition();
+    Selection<Integer> selection = Domain.of(1, 2).choose(2).unlimited();
     assertEquals(3, selection.longSize());
     assertEquals(Arrays.asList(Arrays.asList(1, 1), Arrays.asList(1, 2), Arrays.asList(2, 2)), lists(selection));
-    assertEquals(4, Domain.of(1, 2).arrange(2).unrestrictedRepetition().longSize());
-    assertEquals(1, Domain.of(1, 2).choose(0).unrestrictedRepetition().longSize());
+    assertEquals(4, Domain.of(1, 2).arrange(2).unlimited().longSize());
+    assertEquals(1, Domain.of(1, 2).choose(0).unlimited().longSize());
   }
 
   @Test
   public void repetitionSetsTheSameLimitForEveryValue() {
     // the same as {1, 1, 2, 2, 3, 3} choose 4
-    Selection<Integer> selection = Domain.of(1, 1, 1, 2, 3).choose(4).repetition(2);
+    Selection<Integer> selection = Domain.of(1, 1, 1, 2, 3).choose(4).multiplicity(2);
     assertEquals(6, selection.longSize());
     assertEquals(Arrays.asList(Arrays.asList(1, 1, 2, 2), Arrays.asList(1, 1, 2, 3), Arrays.asList(1, 1, 3, 3),
         Arrays.asList(1, 2, 2, 3), Arrays.asList(1, 2, 3, 3), Arrays.asList(2, 2, 3, 3)), lists(selection));
-    assertEquals(Domain.of(1, 1, 2, 2).arrange(3).longSize(), Domain.of(1, 2).arrange(3).repetition(2).longSize());
+    assertEquals(Domain.of(1, 1, 2, 2).arrange(3).longSize(), Domain.of(1, 2).arrange(3).multiplicity(2).longSize());
   }
 
   @Test
   public void maxRepetitionKeepsLowerLimits() {
     // {1, 1, 2} choose 2: [1, 1], [1, 2]; at most twice changes nothing, at most once leaves [1, 2]
-    assertEquals(2, Domain.of(1, 1, 1, 2).choose(2).maxRepetition(2).longSize());
-    assertEquals(Arrays.asList(Arrays.asList(1, 2)), lists(Domain.of(1, 1, 1, 2).choose(2).maxRepetition(1)));
-    assertEquals(3, Domain.of(1, 1, 1, 2).arrange(2).maxRepetition(2).longSize());
+    assertEquals(2, Domain.of(1, 1, 1, 2).choose(2).maxMultiplicity(2).longSize());
+    assertEquals(Arrays.asList(Arrays.asList(1, 2)), lists(Domain.of(1, 1, 1, 2).choose(2).maxMultiplicity(1)));
+    assertEquals(3, Domain.of(1, 1, 1, 2).arrange(2).maxMultiplicity(2).longSize());
   }
 
   @Test
   public void noRepetitionLetsEveryValueAppearOnce() {
     assertEquals(Arrays.asList(Arrays.asList(1, 2), Arrays.asList(1, 3), Arrays.asList(2, 3)),
-        lists(Domain.of(1, 1, 2, 3, 3).choose(2).noRepetition()));
-    assertEquals(6, Domain.of(1, 1, 2, 3, 3).arrange(2).noRepetition().longSize());
+        lists(Domain.of(1, 1, 2, 3, 3).choose(2).distinctOnly()));
+    assertEquals(6, Domain.of(1, 1, 2, 3, 3).arrange(2).distinctOnly().longSize());
     assertEquals(EnumSet.allOf(PermutationOrder.class),
-        Domain.of(1, 1, 2, 3).arrange(3).noRepetition().supportedOrders());
+        Domain.of(1, 1, 2, 3).arrange(3).distinctOnly().supportedOrders());
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void repetitionMustBePositive() {
-    Domain.of(1, 2).choose(2).repetition(0);
+    Domain.of(1, 2).choose(2).multiplicity(0);
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void maxRepetitionMustNotBeNegative() {
-    Domain.of(1, 2).arrange(2).maxRepetition(-1);
+    Domain.of(1, 2).arrange(2).maxMultiplicity(-1);
   }
 
   @Test
@@ -184,11 +184,11 @@ public class FluentBuilderTest {
   @Test
   public void fullLengthMessageNamesTheLength() {
     try {
-      Domain.of(1, 2, 3).arrange(2).order(PermutationOrder.SWAP);
-      fail("SWAP should reject a shorter length.");
+      Domain.of(1, 2, 3).arrange(2).order(PermutationOrder.MULTISET_SWAP);
+      fail("MULTISET_SWAP should reject a shorter length.");
     } catch(IllegalArgumentException e) {
       assertTrue(e.getMessage(),
-          e.getMessage().startsWith("SWAP needs every element of the domain, so k must be 3, but k is 2."));
+          e.getMessage().startsWith("MULTISET_SWAP needs every element of the domain, so k must be 3, but k is 2."));
     }
   }
 
@@ -250,7 +250,7 @@ public class FluentBuilderTest {
   private static <T> List<T> values(Domain<T> domain) {
     List<T> values = new ArrayList<>();
     for(Domain.Element<T> element : domain) {
-      values.add(element.getValue());
+      values.add(element.value());
     }
     return values;
   }
