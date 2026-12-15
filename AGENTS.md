@@ -24,12 +24,14 @@ goal to the `verify` phase and fails the build if a POM is not formatted. Run
 `mvn format` (or `mvn tidy:pom` for POMs only) locally to stay in sync.
 
 ## Branch Guidelines
-- When working on the `opencode-develop` branch, make logical commits for each group of changes
-- This ensures proper version control and easier code review
+- Branch from `develop` and make logical commits for each group of changes
+- Keep history linear: rebase onto `develop` rather than merging it in
 
 ## Important Notes
 - This is a multi-module Maven project with core library and CLI modules
 - The CLI tool is built as an executable jar using maven-shade-plugin
-- Core library uses Apache Commons Math and Javolution dependencies
-- Tests use JUnit 4, Mockito, and JUnit-Benchmarks
+- The core library has no runtime dependencies
+- Library tests use JUnit 4; the performance tests use JUnit-Benchmarks and are ignored by default
+- CLI tests use JUnit 5
+- CI runs on GitHub Actions (`.github/workflows`)
 - The project uses GitFlow branching strategy (as indicated in pom.xml)
