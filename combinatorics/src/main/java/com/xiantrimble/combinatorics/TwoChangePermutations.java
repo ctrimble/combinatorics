@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * The permutations of length {@code k} of any domain in two-change order, a rankable
- * order for every length and every multiplicity, including shorter permutations with
+ * order for every length and every repetition, including shorter permutations with
  * restricted repetition, where {@link ReflectedPermutations} and {@link SwapPermutations}
  * do not apply.
  *
@@ -38,7 +38,7 @@ import java.util.List;
  * prefer it.
  *
  * <p>
- * The order peels the first unique value {@code t}, with multiplicity {@code m}.  Every
+ * The order peels the first unique value {@code t}, with repetition {@code m}.  Every
  * permutation is a permutation of the other elements, of some length {@code k - j},
  * together with a bit string of length {@code k} that marks the {@code j} positions of
  * {@code t} with 0.  Permutations are grouped by {@code j}, from {@code min(m, k)} copies
@@ -65,7 +65,7 @@ import java.util.List;
  */
 public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
   /**
-   * The multiplicity of each level.  Level {@code l} holds unique value
+   * The repetition of each level.  Level {@code l} holds unique value
    * {@code distinct - 1 - l}, so the last level holds the first unique value, which is
    * peeled first.
    */
@@ -92,7 +92,7 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   public TwoChangePermutations(int k, Domain<T> domain) {
     super(k, domain);
-    this.levelCount = levelCounts(domainMultiplicity);
+    this.levelCount = levelCounts(domainRepetition);
     this.below = new int[distinct];
     for(int l = 1; l < distinct; l++) {
       below[l] = below[l - 1] + levelCount[l - 1];
@@ -123,11 +123,11 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     this(k, Domain.of(domain));
   }
 
-  private static int[] levelCounts(int[] multiplicity) {
-    int distinct = multiplicity.length;
+  private static int[] levelCounts(int[] repetition) {
+    int distinct = repetition.length;
     int[] counts = new int[distinct];
     for(int l = 0; l < distinct; l++) {
-      counts[l] = multiplicity[distinct - 1 - l];
+      counts[l] = repetition[distinct - 1 - l];
     }
     return counts;
   }
@@ -185,7 +185,7 @@ public class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    int[] counts = levelCounts(domain.toMultiplicity());
+    int[] counts = levelCounts(domain.toRepetition());
     if(counts.length == 0) {
       return k == 0 ? 1 : 0;
     }

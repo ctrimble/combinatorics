@@ -34,8 +34,8 @@ import org.junit.Test;
  */
 public class GrayCodeTest {
 
-  /** Every multiplicity vector over up to {@code n} values, with multiplicities up to {@code max}. */
-  private static List<int[]> multiplicities(int n, int max) {
+  /** Every repetition vector over up to {@code n} values, with repetitions up to {@code max}. */
+  private static List<int[]> repetitions(int n, int max) {
     List<int[]> result = new ArrayList<int[]>();
     for(int size = 1; size <= n; size++) {
       int[] m = new int[size];
@@ -100,7 +100,7 @@ public class GrayCodeTest {
 
   @Test
   public void revolvingDoorExchangesOneElement() {
-    for(int[] m : multiplicities(5, 3)) {
+    for(int[] m : repetitions(5, 3)) {
       Domain<Integer> domain = domain(m);
       int total = Arrays.stream(m).sum();
       for(int k = 0; k <= total; k++) {
@@ -117,7 +117,7 @@ public class GrayCodeTest {
 
   @Test
   public void revolvingDoorMatchesTheRecursiveDefinition() {
-    for(int[] m : multiplicities(4, 4)) {
+    for(int[] m : repetitions(4, 4)) {
       Domain<Integer> domain = domain(m);
       int total = Arrays.stream(m).sum();
       for(int k = 0; k <= total; k++) {
@@ -193,7 +193,7 @@ public class GrayCodeTest {
         values[i] = i;
       }
       for(int k = 0; k <= 5; k++) {
-        Domain<Integer> domain = Domain.of(values).withMultiplicity(Math.max(k, 1));
+        Domain<Integer> domain = Domain.of(values).repetition(Math.max(k, 1));
         List<Integer[]> elements = list(new ReflectedPermutations<Integer>(k, domain));
         assertEquals(Math.round(Math.pow(n, k)), elements.size());
         for(int i = 1; i < elements.size(); i++) {
@@ -214,7 +214,7 @@ public class GrayCodeTest {
 
   @Test
   public void reflectedMatchesTheRecursiveDefinition() {
-    for(int[] m : multiplicities(4, 3)) {
+    for(int[] m : repetitions(4, 3)) {
       Domain<Integer> domain = domain(m);
       int total = Arrays.stream(m).sum();
       for(int k = 0; k <= Math.min(total, 6); k++) {
@@ -239,7 +239,7 @@ public class GrayCodeTest {
     assertFalse(ReflectedPermutations.supports(3, domain));
     assertFalse(ReflectedPermutations.supports(2, Domain.of(1, 2, 2)));
     assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3)));
-    assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3).withMultiplicity(3)));
+    assertTrue(ReflectedPermutations.supports(3, Domain.of(1, 2, 3).repetition(3)));
     try {
       domain.arrange(3).order(PermutationOrder.REFLECTED);
       fail("expected IllegalArgumentException");
@@ -275,7 +275,7 @@ public class GrayCodeTest {
       values[i] = i % 13;
     }
     checkLargeRanks(new RevolvingDoorCombinations<Integer>(17, values), 1);
-    checkLargeRanks(new RevolvingDoorCombinations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(20)), 2);
+    checkLargeRanks(new RevolvingDoorCombinations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).repetition(20)), 2);
   }
 
   @Test
@@ -285,7 +285,7 @@ public class GrayCodeTest {
       values[i] = i;
     }
     checkLargeRanks(new ReflectedPermutations<Integer>(9, values), 3);
-    checkLargeRanks(new ReflectedPermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(15)), 4);
+    checkLargeRanks(new ReflectedPermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).repetition(15)), 4);
   }
 
   @Test
@@ -296,7 +296,7 @@ public class GrayCodeTest {
     }
     for(int k = 1; k <= 3; k++) {
       // a set, and unrestricted repetition.
-      Domain<Integer> domain = k == 3 ? Domain.of(values).withMultiplicity(3) : Domain.of(values);
+      Domain<Integer> domain = k == 3 ? Domain.of(values).repetition(3) : Domain.of(values);
       Combinatoric<Integer> permutations = new ReflectedPermutations<Integer>(k, domain);
       List<List<Integer>> expected = GrayCodeOracle.reflected(domain, k);
       List<List<Integer>> forward = new ArrayList<List<Integer>>();
@@ -335,7 +335,7 @@ public class GrayCodeTest {
 
   @Test
   public void swapPermutationsSwapTwoPositions() {
-    for(int[] m : multiplicities(4, 3)) {
+    for(int[] m : repetitions(4, 3)) {
       int total = Arrays.stream(m).sum();
       if(total > 9) {
         continue;
@@ -361,7 +361,7 @@ public class GrayCodeTest {
 
   @Test
   public void swapMatchesTheRecursiveDefinition() {
-    for(int[] m : multiplicities(4, 3)) {
+    for(int[] m : repetitions(4, 3)) {
       int total = Arrays.stream(m).sum();
       if(total > 8) {
         continue;
@@ -408,7 +408,7 @@ public class GrayCodeTest {
 
   @Test
   public void largeSwapRanks() {
-    checkLargeRanks(new SwapPermutations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(2)), 5);
+    checkLargeRanks(new SwapPermutations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).repetition(2)), 5);
     checkLargeRanks(new SwapPermutations<Integer>(15, Domain.of(1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5)), 6);
     Integer[] values = new Integer[20];
     for(int i = 0; i < values.length; i++) {
@@ -426,7 +426,7 @@ public class GrayCodeTest {
 
   @Test(expected = ArithmeticException.class)
   public void swapRejectsMoreThanLongMaxValuePermutations() {
-    new SwapPermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).withMultiplicity(2));
+    new SwapPermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).repetition(2));
   }
 
   /**
@@ -502,7 +502,7 @@ public class GrayCodeTest {
     int cases = 0;
     long steps = 0;
     long twoChangeSteps = 0;
-    for(int[] m : multiplicities(4, 3)) {
+    for(int[] m : repetitions(4, 3)) {
       int total = Arrays.stream(m).sum();
       if(total > 9) {
         continue;
@@ -542,7 +542,7 @@ public class GrayCodeTest {
 
   @Test
   public void twoChangeIteratesBothWays() {
-    for(int[] m : multiplicities(3, 3)) {
+    for(int[] m : repetitions(3, 3)) {
       int total = Arrays.stream(m).sum();
       Domain<Integer> domain = domain(m);
       for(int k = 0; k <= total; k++) {
@@ -601,10 +601,10 @@ public class GrayCodeTest {
 
   @Test
   public void largeTwoChangeRanks() {
-    checkLargeRanks(new TwoChangePermutations<Integer>(20, Domain.of(0, 1, 2, 3, 4).withMultiplicity(5)), 9);
-    checkLargeRanks(new TwoChangePermutations<Integer>(12, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(2)), 10);
+    checkLargeRanks(new TwoChangePermutations<Integer>(20, Domain.of(0, 1, 2, 3, 4).repetition(5)), 9);
+    checkLargeRanks(new TwoChangePermutations<Integer>(12, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).repetition(2)), 10);
     checkLargeRanks(new TwoChangePermutations<Integer>(15, Domain.of(1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5)), 11);
-    checkLargeRanks(new TwoChangePermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).withMultiplicity(15)), 12);
+    checkLargeRanks(new TwoChangePermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).repetition(15)), 12);
     Integer[] values = new Integer[20];
     for(int i = 0; i < values.length; i++) {
       values[i] = i;
@@ -621,6 +621,6 @@ public class GrayCodeTest {
 
   @Test(expected = ArithmeticException.class)
   public void twoChangeRejectsMoreThanLongMaxValuePermutations() {
-    new TwoChangePermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).withMultiplicity(2));
+    new TwoChangePermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).repetition(2));
   }
 }

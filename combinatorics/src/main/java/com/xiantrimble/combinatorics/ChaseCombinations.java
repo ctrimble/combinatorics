@@ -110,6 +110,6 @@ public class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
    * @return true if {@link ChaseCombinations} supports the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toMultiplicity());
+    return isSupported(k, domain.toRepetition());
   }
 }

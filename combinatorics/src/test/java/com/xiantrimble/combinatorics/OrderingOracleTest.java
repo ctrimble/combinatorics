@@ -81,8 +81,8 @@ public class OrderingOracleTest {
     // unrestricted and restricted repetition.
     Domain<Integer> abc = Domain.of(1, 2, 3);
     for(int k = 1; k <= 4; k++) {
-      addAll(parameters, abc.withMultiplicity(k), k);
-      addAll(parameters, abc.withMultiplicity(2), k);
+      addAll(parameters, abc.repetition(k), k);
+      addAll(parameters, abc.repetition(2), k);
     }
     // the empty combination and permutation.
     add(parameters, "lex", new Combinations<Integer>(0, abc), false, Expected.LEXICOGRAPHIC, true);
@@ -256,7 +256,7 @@ public class OrderingOracleTest {
     }
     // every sequence over the values that is not an element.
     HashSet<List<Integer>> members = new HashSet<List<Integer>>(actual);
-    for(List<Integer> candidate : enumerate(combinatoric.getDomain().withMultiplicity(Math.max(k, 1)), k, true)) {
+    for(List<Integer> candidate : enumerate(combinatoric.getDomain().repetition(Math.max(k, 1)), k, true)) {
       if(!members.contains(candidate)) {
         assertFalse(candidate.toString(), combinatoric.contains(candidate.toArray(new Integer[k])));
       }
@@ -307,7 +307,7 @@ public class OrderingOracleTest {
    */
   static List<List<Integer>> enumerate(Domain<Integer> domain, int k, boolean permutation) {
     List<List<Integer>> result = new ArrayList<List<Integer>>();
-    int[] available = domain.toMultiplicity();
+    int[] available = domain.toRepetition();
     List<Integer> values = domain.uniqueElements();
     BiFunction<Integer, Integer, Void>[] recurse = new BiFunction[1];
     Integer[] current = new Integer[k];

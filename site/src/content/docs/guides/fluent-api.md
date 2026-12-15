@@ -49,7 +49,7 @@ Domain<String> letters = Stream.of("a", "b", "b", "c").collect(Domain.toDomain(S
 ## Repetition
 
 The number of copies of a value in the domain limits how often it can appear in a result. `withRepetition()` lifts
-that limit so every value can repeat up to `k` times, and `Domain.withMultiplicity(m)` sets the limit to `m` for every
+that limit so every value can repeat up to `k` times, and `Domain.repetition(m)` sets the limit to `m` for every
 value. See [Repetition](/combinatorics/guides/repetition/).
 
 ## Orders
@@ -95,14 +95,14 @@ BigInteger combinationCount = domain.choose(6).exactSize();  // 20
 BigInteger permutationCount = domain.arrange(6).exactSize(); // 1490
 ```
 
-`CombMathUtils` counts straight from a domain's `toMultiplicity()`. `c(k, multiplicity)` and `p(k, multiplicity)` return
+`CombMathUtils` counts straight from a domain's `toRepetition()`. `c(k, repetition)` and `p(k, repetition)` return
 a `long` and throw `ArithmeticException` past `Long.MAX_VALUE`; `exactC` and `exactP` return the exact count as a
 `BigInteger`:
 
 ```java
 import com.xiantrimble.combinatorics.CombMathUtils;
 
-int[] multiplicity = domain.toMultiplicity();                 // [4, 3, 2, 1]
-long combinationCount = CombMathUtils.c(6, multiplicity);     // 20
-BigInteger exactCount = CombMathUtils.exactP(6, multiplicity); // 1490
+int[] repetition = domain.toRepetition();                    // [4, 3, 2, 1]
+long combinationCount = CombMathUtils.c(6, repetition);      // 20
+BigInteger exactCount = CombMathUtils.exactP(6, repetition); // 1490
 ```

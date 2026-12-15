@@ -192,7 +192,7 @@ public class HeapPermutationsTest {
         HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values);
         HashSet<List<Integer>> members = new HashSet<List<Integer>>(list(permutations));
         // every sequence of the values, with repeats.
-        for(List<Integer> candidate : OrderingOracleTest.enumerate(Domain.of(values).withMultiplicity(k), k, true)) {
+        for(List<Integer> candidate : OrderingOracleTest.enumerate(Domain.of(values).repetition(k), k, true)) {
           Integer[] element = candidate.toArray(new Integer[k]);
           assertEquals(candidate.toString(), members.contains(candidate), permutations.contains(element));
           if(!members.contains(candidate)) {
@@ -315,12 +315,12 @@ public class HeapPermutationsTest {
   public void rejectsLikeElements() {
     assertTrue(HeapPermutations.supports(3, Domain.of(1, 2, 3)));
     assertFalse(HeapPermutations.supports(2, Domain.of(1, 2, 2)));
-    assertFalse(HeapPermutations.supports(2, Domain.of(1, 2, 3).withMultiplicity(2)));
-    assertTrue(HeapPermutations.supports(2, Domain.of(1, 2, 3).withMultiplicity(1)));
+    assertFalse(HeapPermutations.supports(2, Domain.of(1, 2, 3).repetition(2)));
+    assertTrue(HeapPermutations.supports(2, Domain.of(1, 2, 3).repetition(1)));
     // no value can repeat in a permutation of length 1.
     assertTrue(HeapPermutations.supports(1, Domain.of(1, 1, 2)));
     assertEquals(Arrays.asList(Arrays.asList(1), Arrays.asList(2)), list(new HeapPermutations<Integer>(1, Domain.of(1, 1, 2))));
-    for(Domain<Integer> domain : Arrays.asList(Domain.of(1, 1, 2, 3), Domain.of(1, 2, 3).withMultiplicity(3))) {
+    for(Domain<Integer> domain : Arrays.asList(Domain.of(1, 1, 2, 3), Domain.of(1, 2, 3).repetition(3))) {
       try {
         domain.arrange(3).order(PermutationOrder.HEAP);
         fail("expected IllegalArgumentException for " + domain);

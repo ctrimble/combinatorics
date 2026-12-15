@@ -26,7 +26,7 @@ package com.xiantrimble.combinatorics;
 public class Combinations<T>
     extends AbstractIndexedCombinatoric<T>
 {
-  /** The multiplicity of each unique value. */
+  /** The repetition of each unique value. */
   private final int[] m;
   /**
    * {@code above[j][v]} is the number of combinations of length {@code j} that only use
@@ -54,7 +54,7 @@ public class Combinations<T>
    */
   public Combinations(int k, Domain<T> domain) {
     super(k, domain);
-    this.m = domainMultiplicity;
+    this.m = domainRepetition;
     this.above = new long[k + 1][distinct + 1];
     for(int v = 0; v <= distinct; v++) {
       above[0][v] = 1;
@@ -82,7 +82,7 @@ public class Combinations<T>
    */
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.c(k, domain.toMultiplicity());
+    return CombMathUtils.c(k, domain.toRepetition());
   }
 
   /**

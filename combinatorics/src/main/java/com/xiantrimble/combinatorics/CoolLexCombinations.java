@@ -37,7 +37,7 @@ package com.xiantrimble.combinatorics;
  * <li>When the domain has no like elements, the bitstring has one position for each value
  * and {@code t = k} ones.</li>
  * <li>When every value can repeat {@code k} times, for example with
- * {@link Domain#withMultiplicity(int)}, a combination with {@code c[v]} copies of each
+ * {@link Domain#repetition(int)}, a combination with {@code c[v]} copies of each
  * value {@code v} is written as {@code 1^c[0] 0 1^c[1] 0 ... 0 1^c[n - 1]} (stars and
  * bars), so the bitstring has {@code k} ones and {@code n - 1} zeros for {@code n} unique
  * values.</li>
@@ -78,12 +78,12 @@ public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    */
   public CoolLexCombinations(int k, Domain<T> domain) {
     super(k, domain);
-    if(!isSupported(k, domainMultiplicity)) {
+    if(!isSupported(k, domainRepetition)) {
       throw new UnsupportedOperationException(
           "Cool-lex combinations are only defined when the domain has no like elements or every value can repeat k times");
     }
     boolean set = true;
-    for(int count : domainMultiplicity) {
+    for(int count : domainRepetition) {
       set &= count == 1;
     }
     this.repetition = !set;
@@ -122,13 +122,13 @@ public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    * @return true if {@link CoolLexCombinations} supports the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toMultiplicity());
+    return isSupported(k, domain.toRepetition());
   }
 
-  private static boolean isSupported(int k, int[] multiplicity) {
+  private static boolean isSupported(int k, int[] repetition) {
     boolean set = true;
     boolean unrestricted = true;
-    for(int count : multiplicity) {
+    for(int count : repetition) {
       set &= count == 1;
       unrestricted &= count >= k;
     }
@@ -137,7 +137,7 @@ public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.c(k, domain.toMultiplicity());
+    return CombMathUtils.c(k, domain.toRepetition());
   }
 
   /**

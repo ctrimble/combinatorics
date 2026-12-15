@@ -68,7 +68,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
    */
   protected TopDownGrayCombinations(int k, Domain<T> domain, String name, int top, byte[] presentFirst, byte[] child) {
     super(k, domain);
-    if(!isSupported(k, domainMultiplicity)) {
+    if(!isSupported(k, domainRepetition)) {
       throw new UnsupportedOperationException(
           name + " is only defined when the domain has no like elements or every value can repeat k times");
     }
@@ -76,7 +76,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
     this.presentFirst = presentFirst;
     this.child = child;
     boolean set = true;
-    for(int count : domainMultiplicity) {
+    for(int count : domainRepetition) {
       set &= count == 1;
     }
     this.repetition = !set;
@@ -94,10 +94,10 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
    * Returns true if the order is defined for the combinations of length {@code k} over the
    * domain: every value occurs once, or every value can repeat {@code k} times.
    */
-  static boolean isSupported(int k, int[] multiplicity) {
+  static boolean isSupported(int k, int[] repetition) {
     boolean set = true;
     boolean unrestricted = true;
-    for(int count : multiplicity) {
+    for(int count : repetition) {
       set &= count == 1;
       unrestricted &= count >= k;
     }
@@ -106,7 +106,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.c(k, domain.toMultiplicity());
+    return CombMathUtils.c(k, domain.toRepetition());
   }
 
   /** The position of the element in slot {@code i}. */

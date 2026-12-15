@@ -37,8 +37,8 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
   protected Domain<T> domain;
   /** A view of the domain as a 2-dimensional array for fast lookups. */
   protected T[][] domainValues;
-  /** A view of the domain multiplicity. */
-  protected int[] domainMultiplicity;
+  /** A view of the domain repetition. */
+  protected int[] domainRepetition;
   /** The length of this collection. */
   protected long size;
   /** The component type for the arrays that will be returned. */
@@ -54,11 +54,11 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
 
   protected AbstractCombinatoric(int k, Domain<T> domain) {
     this.k = k;
-    this.domain = domain.restrictRank(k);
+    this.domain = domain.maxRepetition(k);
     this.size = computeSize(this.k, this.domain);
     this.componentType = this.domain.getComponentType();
     this.domainValues = this.domain.toValueArray();
-    this.domainMultiplicity = this.domain.toMultiplicity();
+    this.domainRepetition = this.domain.toRepetition();
   }
 
   /**

@@ -213,13 +213,13 @@ public final class Comb implements Callable<Integer> {
       throw new ParameterException(spec.commandLine(), "K must not be negative, but was " + k);
     }
 
-    int[] multiplicities = new int[distinct.size()];
+    int[] repetitions = new int[distinct.size()];
     for(Integer id : domain) {
-      multiplicities[id]++;
+      repetitions[id]++;
     }
     BigInteger total = type == Type.COMBINATION
-        ? CombMathUtils.exactC(k, multiplicities)
-        : CombMathUtils.exactP(k, multiplicities);
+        ? CombMathUtils.exactC(k, repetitions)
+        : CombMathUtils.exactP(k, repetitions);
 
     try {
       if(count) {

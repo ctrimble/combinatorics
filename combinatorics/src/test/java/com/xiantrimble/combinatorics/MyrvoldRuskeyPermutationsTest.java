@@ -245,8 +245,8 @@ public class MyrvoldRuskeyPermutationsTest {
   public void likeElementsAreUnsupported() {
     List<Domain<Integer>> unsupported = Arrays.asList(
         Domain.of(1, 1, 2),
-        Domain.of(1, 2, 3).withMultiplicity(2),
-        Domain.of(1, 2, 3).withMultiplicity(3));
+        Domain.of(1, 2, 3).repetition(2),
+        Domain.of(1, 2, 3).repetition(3));
     for(Domain<Integer> domain : unsupported) {
       assertFalse(MyrvoldRuskeyPermutations.supports(2, domain));
       try {
@@ -263,7 +263,7 @@ public class MyrvoldRuskeyPermutationsTest {
       }
     }
     assertTrue(MyrvoldRuskeyPermutations.supports(2, Domain.of(1, 2, 3)));
-    assertTrue(MyrvoldRuskeyPermutations.supports(1, Domain.of(1, 2, 3).withMultiplicity(1)));
+    assertTrue(MyrvoldRuskeyPermutations.supports(1, Domain.of(1, 2, 3).repetition(1)));
     // with k = 1 no value can repeat, so like elements do not matter.
     assertTrue(MyrvoldRuskeyPermutations.supports(1, Domain.of(1, 1, 2)));
     assertEquals(2, new MyrvoldRuskeyPermutations<Integer>(1, Domain.of(1, 1, 2)).longSize());

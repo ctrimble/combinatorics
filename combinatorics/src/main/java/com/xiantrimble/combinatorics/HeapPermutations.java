@@ -105,7 +105,7 @@ public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   public HeapPermutations(int k, Domain<T> domain) {
     super(k, domain);
-    if(!isSupported(domainMultiplicity)) {
+    if(!isSupported(domainRepetition)) {
       throw new UnsupportedOperationException("Heap's order needs a domain without like elements");
     }
     this.n = distinct;
@@ -144,11 +144,11 @@ public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @return true if the constructor accepts the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(domain.restrictRank(k).toMultiplicity());
+    return isSupported(domain.maxRepetition(k).toRepetition());
   }
 
-  private static boolean isSupported(int[] multiplicity) {
-    for(int count : multiplicity) {
+  private static boolean isSupported(int[] repetition) {
+    for(int count : repetition) {
       if(count > 1) {
         return false;
       }
@@ -158,7 +158,7 @@ public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.p(k, domain.toMultiplicity());
+    return CombMathUtils.p(k, domain.toRepetition());
   }
 
   /** The first arrangement: the first k values in the last k positions. */

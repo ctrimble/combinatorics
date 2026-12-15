@@ -15,7 +15,7 @@ positions. Four of the six permutations (`1122`, `1221`, `2112`, `2211`) have an
 groups and can include at most five permutations.
 
 Stachowiak (1992) characterizes the multisets whose permutations have a neighbouring swap Gray code; the same parity
-count rules out most multisets where fewer than two values have an odd multiplicity.
+count rules out most multisets where fewer than two values repeat an odd number of times.
 [Swap order](/combinatorics/orders/permutations/swap/) swaps any two positions, which avoids the problem.
 
 ## Changing one position

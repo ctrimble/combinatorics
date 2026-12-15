@@ -153,7 +153,7 @@ by a minimal change, and they rank, unrank and stream like every other order.
 
 `CombinationOrder.REVOLVING_DOOR` extends Knuth's revolving door order (TAOCP
 7.2.1.3) to domains with like elements. Each combination differs from the one
-before it by exchanging one element for another, whatever the multiplicities:
+before it by exchanging one element for another, however values repeat:
 
 ```java
 // [1, 2], [2, 3], [1, 3], [3, 4], [2, 4], [1, 4]
@@ -292,8 +292,8 @@ elements and 4 unique values, each repeated at most 3 times.
   swap changes the parity, so a listing alternates between the two groups and
   can include at most five permutations. Stachowiak (1992) characterizes the
   multisets whose permutations have an adjacent swap Gray code; the same parity
-  count rules out most multisets where fewer than two values have an odd
-  multiplicity. `SWAP` swaps any two positions, which avoids the problem.
+  count rules out most multisets where fewer than two values repeat an odd
+  number of times. `SWAP` swaps any two positions, which avoids the problem.
 - **Changing one position:** the 3-permutations of `{1, 1, 1, 2}` (`111`,
   `112`, `121`, `211`) have no Gray code where each step only changes the value
   of one position, because `112`, `121` and `211` each differ from the others in
@@ -357,9 +357,9 @@ values, because no faster ranking is published.
 
 ### Repetition
 
-The multiplicity of each value in the domain limits how many times it can
-repeat. `withRepetition()` lets every value repeat up to `k` times, which is
-unrestricted repetition, and `Domain.withMultiplicity` sets any other limit for
+How many times a value appears in the domain limits how many times it can
+repeat in a result. `withRepetition()` lets every value repeat up to `k` times, which is
+unrestricted repetition, and `Domain.repetition(m)` sets any other limit for
 every value:
 
 ```java
@@ -370,7 +370,7 @@ Combinatoric<Integer> multisets = Domain.of(1, 2, 3).choose(4).withRepetition();
 Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).withRepetition();
 
 // each value at most twice
-Combinatoric<Integer> pairs = Domain.of(1, 2, 3).withMultiplicity(2).choose(4);
+Combinatoric<Integer> pairs = Domain.of(1, 2, 3).repetition(2).choose(4);
 ```
 
 ### Streams
@@ -487,15 +487,15 @@ BigInteger permutationCount = domain.arrange(6).exactSize();
 `long`, so `order()` throws `ArithmeticException` when there are more than
 `Long.MAX_VALUE` results.
 
-`CombMathUtils` counts straight from a domain's `toMultiplicity()`, without
-building a list. `c(k, multiplicity)` and `p(k, multiplicity)` return a `long`
+`CombMathUtils` counts straight from a domain's `toRepetition()`, without
+building a list. `c(k, repetition)` and `p(k, repetition)` return a `long`
 and throw `ArithmeticException` past `Long.MAX_VALUE`, while `exactC` and
 `exactP` return the exact count as a `BigInteger`:
 
 ```java
 import com.xiantrimble.combinatorics.CombMathUtils;
 
-int[] multiplicity = domain.toMultiplicity();                 // [4, 3, 2, 1]
-long combinationCount = CombMathUtils.c(6, multiplicity);     // 20
-BigInteger exactCount = CombMathUtils.exactP(6, multiplicity); // 1490
+int[] repetition = domain.toRepetition();                    // [4, 3, 2, 1]
+long combinationCount = CombMathUtils.c(6, repetition);      // 20
+BigInteger exactCount = CombMathUtils.exactP(6, repetition); // 1490
 ```

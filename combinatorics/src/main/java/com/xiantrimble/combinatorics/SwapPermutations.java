@@ -26,7 +26,7 @@ import java.util.Arrays;
  *
  * <p>
  * The order is a reflected product.  Let {@code v} be the first unique value of the
- * domain, with multiplicity {@code s}, and let {@code t} be the number of other elements.
+ * domain, with repetition {@code s}, and let {@code t} be the number of other elements.
  * A permutation is the permutation of the other elements, in swap order, together with a
  * bit string of length {@code s + t} that marks the positions of {@code v} with 0 and the
  * positions of the other elements with 1.  The bit strings are listed in the homogeneous
@@ -58,7 +58,7 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The number of elements, which is also the length of the permutations. */
   private final int n;
   /**
-   * The multiplicity of each level.  Level {@code l} holds unique value
+   * The repetition of each level.  Level {@code l} holds unique value
    * {@code distinct - 1 - l}, so the last level holds the first unique value, which is
    * peeled first.
    */
@@ -80,7 +80,7 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   public SwapPermutations(int k, Domain<T> domain) {
     super(k, checked(k, domain));
-    int[] m = domainMultiplicity;
+    int[] m = domainRepetition;
     this.n = k;
     this.levelCount = new int[distinct];
     this.levelLength = new int[distinct];
@@ -133,7 +133,7 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    int[] m = domain.toMultiplicity();
+    int[] m = domain.toRepetition();
     int column = 0;
     for(int count : m) {
       column = Math.max(column, count);
