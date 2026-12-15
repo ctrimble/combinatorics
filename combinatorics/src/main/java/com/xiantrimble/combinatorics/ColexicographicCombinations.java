@@ -82,7 +82,7 @@ public class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.c(k, domain.toRepetition());
+    return Counts.c(k, domain.toRepetition());
   }
 
   @Override

@@ -123,7 +123,7 @@ public final class Selection<T> extends DelegatingCombinatoric<T> {
    * @return the exact number of combinations.
    */
   public BigInteger exactSize() {
-    return CombMathUtils.exactC(k, domain.toRepetition());
+    return Counts.exactC(k, domain.toRepetition());
   }
 
   @Override

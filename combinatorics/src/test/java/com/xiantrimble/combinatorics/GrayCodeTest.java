@@ -343,7 +343,7 @@ public class GrayCodeTest {
       Domain<Integer> domain = domain(m);
       Combinatoric<Integer> permutations = new SwapPermutations<Integer>(total, domain);
       List<Integer[]> elements = list(permutations);
-      assertEquals(CombMathUtils.p(total, m), permutations.longSize());
+      assertEquals(Counts.p(total, m), permutations.longSize());
       assertEquals(permutations.longSize(), elements.size());
       List<List<Integer>> distinct = new ArrayList<List<Integer>>();
       for(Integer[] element : elements) {
@@ -512,7 +512,7 @@ public class GrayCodeTest {
         String label = Arrays.toString(m) + " k=" + k;
         Combinatoric<Integer> permutations = new TwoChangePermutations<Integer>(k, domain);
         List<Integer[]> elements = list(permutations);
-        assertEquals(label, CombMathUtils.p(k, m), permutations.longSize());
+        assertEquals(label, Counts.p(k, m), permutations.longSize());
         assertEquals(label, permutations.longSize(), elements.size());
         java.util.Set<List<Integer>> actual = new java.util.HashSet<List<Integer>>();
         for(Integer[] element : elements) {
@@ -596,7 +596,7 @@ public class GrayCodeTest {
     Combinatoric<Integer> permutations = Domain.of(1, 1, 2, 2, 3, 3).arrange(5).order(PermutationOrder.TWO_CHANGE);
     assertTrue(permutations instanceof TwoChangePermutations);
     assertEquals("[1, 1, 2, 2, 3]", Arrays.toString(permutations.get(0L)));
-    assertEquals(CombMathUtils.p(5, 2, 2, 2), permutations.longSize());
+    assertEquals(Counts.p(5, 2, 2, 2), permutations.longSize());
   }
 
   @Test

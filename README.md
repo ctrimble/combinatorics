@@ -499,15 +499,15 @@ BigInteger permutationCount = domain.arrange(6).exactSize();
 `long`, so `order()` throws `ArithmeticException` when there are more than
 `Long.MAX_VALUE` results.
 
-`CombMathUtils` counts straight from a domain's `toRepetition()`, without
+The `Counts` class counts straight from a domain's `toRepetition()`, without
 building a list. `c(k, repetition)` and `p(k, repetition)` return a `long`
 and throw `ArithmeticException` past `Long.MAX_VALUE`, while `exactC` and
 `exactP` return the exact count as a `BigInteger`:
 
 ```java
-import com.xiantrimble.combinatorics.CombMathUtils;
+import com.xiantrimble.combinatorics.Counts;
 
-int[] repetition = domain.toRepetition();                    // [4, 3, 2, 1]
-long combinationCount = CombMathUtils.c(6, repetition);      // 20
-BigInteger exactCount = CombMathUtils.exactP(6, repetition); // 1490
+int[] repetition = domain.toRepetition();             // [4, 3, 2, 1]
+long combinationCount = Counts.c(6, repetition);      // 20
+BigInteger exactCount = Counts.exactP(6, repetition); // 1490
 ```

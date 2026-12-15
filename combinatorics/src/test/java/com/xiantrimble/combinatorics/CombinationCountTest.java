@@ -84,7 +84,7 @@ public class CombinationCountTest {
   @Test
   public void testResult()
   {
-    long actual = CombMathUtils.c(k, m);
+    long actual = Counts.c(k, m);
     assertEquals(result, actual);
   }
 

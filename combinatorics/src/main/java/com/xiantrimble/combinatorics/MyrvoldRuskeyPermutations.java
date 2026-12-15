@@ -107,7 +107,7 @@ public class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T>
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.p(k, domain.toRepetition());
+    return Counts.p(k, domain.toRepetition());
   }
 
   @Override

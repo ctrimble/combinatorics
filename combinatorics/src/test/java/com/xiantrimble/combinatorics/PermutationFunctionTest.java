@@ -58,37 +58,37 @@ public class PermutationFunctionTest {
 
   @Test
   public void checkResult() {
-    assertThat("the correct permutations were returned", CombMathUtils.p(k, m, offset, length), equalTo(expected));
+    assertThat("the correct permutations were returned", Counts.p(k, m, offset, length), equalTo(expected));
 
     if(offset == 0 && length == m.length) {
-      assertThat("the correct permutations were returned without offset and length", CombMathUtils.p(k, m), equalTo(expected));
+      assertThat("the correct permutations were returned without offset and length", Counts.p(k, m), equalTo(expected));
     }
   }
 
   @Test
   public void checkCompareGreaterThan() {
-    assertThat("greater is bounded properly", CombMathUtils.compareP(k, m, offset, length, expected - 1), equalTo(1));
+    assertThat("greater is bounded properly", Counts.compareP(k, m, offset, length, expected - 1), equalTo(1));
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater is bounded properly without offset and length", CombMathUtils.compareP(k, m, offset, length, expected - 1), equalTo(1));
+      assertThat("greater is bounded properly without offset and length", Counts.compareP(k, m, offset, length, expected - 1), equalTo(1));
     }
   }
 
   @Test
   public void checkCompareLessThan() {
-    assertThat("less than is bounded properly", CombMathUtils.compareP(k, m, offset, length, expected + 1), equalTo(-1));
+    assertThat("less than is bounded properly", Counts.compareP(k, m, offset, length, expected + 1), equalTo(-1));
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater is bounded properly without offset and length", CombMathUtils.compareP(k, m, offset, length, expected + 1), equalTo(-1));
+      assertThat("greater is bounded properly without offset and length", Counts.compareP(k, m, offset, length, expected + 1), equalTo(-1));
     }
   }
 
   @Test
   public void checkCompareEqualTo() {
-    assertThat("equality is correct", CombMathUtils.compareP(k, m, offset, length, expected), equalTo(0));
+    assertThat("equality is correct", Counts.compareP(k, m, offset, length, expected), equalTo(0));
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater is bounded properly without offset and length", CombMathUtils.compareP(k, m, offset, length, expected), equalTo(0));
+      assertThat("greater is bounded properly without offset and length", Counts.compareP(k, m, offset, length, expected), equalTo(0));
     }
   }
 }

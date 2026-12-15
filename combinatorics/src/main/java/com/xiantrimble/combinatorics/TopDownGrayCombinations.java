@@ -106,7 +106,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.c(k, domain.toRepetition());
+    return Counts.c(k, domain.toRepetition());
   }
 
   /** The position of the element in slot {@code i}. */
