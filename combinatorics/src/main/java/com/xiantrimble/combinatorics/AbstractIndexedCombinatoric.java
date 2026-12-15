@@ -16,7 +16,6 @@
 package com.xiantrimble.combinatorics;
 
 import java.util.HashMap;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -160,15 +159,6 @@ public abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatori
       return -1;
     }
     return longIndexOf((T[])o);
-  }
-
-  /**
-   * Returns a bidirectional list iterator that starts at the index.
-   */
-  @Override
-  public ListIterator<T[]> listIterator(int index) {
-    checkPositionIndex(index, size);
-    return iterator(0, size, index);
   }
 
   /**

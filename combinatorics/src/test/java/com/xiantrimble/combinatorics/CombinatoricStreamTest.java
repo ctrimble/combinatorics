@@ -47,7 +47,13 @@ public class CombinatoricStreamTest {
   public void countIsExactForLargeCollections() {
     Combinatoric<Integer> combinations = large();
     assertEquals(5586853480L, combinations.longSize());
-    assertEquals(Integer.MAX_VALUE, combinations.size());
+    try {
+      combinations.asList();
+      fail("expected an ArithmeticException");
+    }
+    catch(ArithmeticException expected) {
+      // a List cannot hold more than Integer.MAX_VALUE elements.
+    }
     // a sized stream reports the count without traversing.
     assertEquals(5586853480L, combinations.stream().count());
     assertEquals(5586853480L, combinations.spliterator().getExactSizeIfKnown());
@@ -178,20 +184,71 @@ public class CombinatoricStreamTest {
   }
 
   @Test
-  public void subListIsAList() {
+  public void subListFindsOnlyItsRange() {
     Combinatoric<Integer> combinations = Domain.of(1, 2, 3, 4).choose(2);
     Combinatoric<Integer> sub = combinations.subList(1L, 4L);
+    assertEquals(3, sub.longSize());
+    assertTrue(sub.contains(new Integer[]{1, 4}));
+    assertFalse(sub.contains(new Integer[]{1, 2}));
+    assertEquals(1, sub.longIndexOf(new Integer[]{1, 4}));
+    // members of the parent before and after the range are not in the range.
+    assertEquals(-1, sub.longIndexOf(new Integer[]{1, 2}));
+    assertEquals(-1, sub.longIndexOf(new Integer[]{3, 4}));
+    // not members at all.
+    assertEquals(-1, sub.longIndexOf(new Integer[]{2, 1}));
+    assertEquals(-1, sub.longIndexOf(new Integer[]{1, 9}));
+    assertEquals(Arrays.asList(1, 4), Arrays.asList(sub.listIterator(1).next()));
+    assertEquals(Arrays.asList(1, 3), Arrays.asList(sub.listIterator(1).previous()));
+    assertFalse(combinations.contains(new Integer[]{2, 1}));
+  }
+
+  @Test
+  public void asListIsAListView() {
+    Combinatoric<Integer> combinations = Domain.of(1, 2, 3, 4).choose(2);
+    List<Integer[]> sub = combinations.subList(1L, 4L).asList();
+    assertEquals(3, sub.size());
     Object[] array = sub.toArray();
     assertEquals(3, array.length);
     Integer[][] typed = sub.toArray(new Integer[0][]);
     assertArrayEquals(new Integer[]{1, 3}, typed[0]);
     assertArrayEquals(new Integer[]{2, 3}, typed[2]);
+    assertArrayEquals(new Integer[]{1, 4}, sub.get(1));
     assertTrue(sub.contains(new Integer[]{1, 4}));
     assertFalse(sub.contains(new Integer[]{1, 2}));
+    assertFalse(sub.contains("not an element"));
     assertEquals(1, sub.indexOf(new Integer[]{1, 4}));
+    assertEquals(1, sub.lastIndexOf(new Integer[]{1, 4}));
     assertEquals(-1, sub.indexOf(new Integer[]{3, 4}));
-    assertEquals(Arrays.asList(1, 4), Arrays.asList(sub.listIterator(1).next()));
-    assertFalse(combinations.contains(new Integer[]{2, 1}));
+    assertEquals(2, sub.subList(1, 3).size());
+    assertArrayEquals(new Integer[]{2, 3}, sub.subList(1, 3).get(1));
+    assertEquals("[[1, 3], [1, 4], [2, 3]]", sub.toString());
+    assertEquals(3, sub.stream().count());
+    try {
+      sub.add(new Integer[]{3, 4});
+      fail("expected an UnsupportedOperationException");
+    }
+    catch(UnsupportedOperationException expected) {
+      // the view is unmodifiable.
+    }
+  }
+
+  @Test
+  public void isNotAList() {
+    Combinatoric<Integer> combinations = Domain.of(1, 2, 3).choose(2);
+    assertFalse(combinations instanceof java.util.Collection);
+    assertFalse(combinations.subList(0L, 2L) instanceof java.util.Collection);
+    assertFalse(Domain.of(1, 2, 3).choose(2).order(CombinationOrder.COOL_LEX) instanceof java.util.Collection);
+  }
+
+  @Test
+  public void toStringDescribesTheCollection() {
+    Combinatoric<Integer> combinations = Domain.of(1, 2, 3).choose(2).order(CombinationOrder.COLEXICOGRAPHIC);
+    String description = combinations.toString();
+    assertTrue(description, description.contains("k=2"));
+    assertTrue(description, description.contains("size=3"));
+    assertTrue(description, combinations.subList(1L, 3L).toString().endsWith(".subList(1, 3)"));
+    // a selection with no order chosen describes its lexicographic combinations.
+    assertTrue(Domain.of(1, 2, 3).choose(2).toString().contains("size=3"));
   }
 
   private static void assertOutOfBounds(Runnable action) {

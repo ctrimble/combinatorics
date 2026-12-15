@@ -201,8 +201,8 @@ public class OrderingOracleTest {
       Integer[] element = combinatoric.get((long)i);
       assertEquals(actual.get(i), Arrays.asList(element));
       assertEquals(i, combinatoric.longIndexOf(element));
-      assertEquals(i, combinatoric.indexOf(element));
-      assertEquals(i, combinatoric.indexOf((Object)element));
+      assertEquals(i, combinatoric.asList().indexOf(element));
+      assertEquals(i, combinatoric.asList().indexOf((Object)element));
       assertTrue(combinatoric.contains(element));
     }
   }
@@ -245,14 +245,14 @@ public class OrderingOracleTest {
   public void nonMembersAreNotFound() {
     int k = combinatoric.getK();
     assertFalse(combinatoric.contains(new Integer[k + 1]));
-    assertFalse(combinatoric.contains("not an element"));
+    assertFalse(combinatoric.asList().contains("not an element"));
     assertFalse(combinatoric.contains(null));
     if(k > 0) {
       Integer[] unknown = new Integer[k];
       Arrays.fill(unknown, 99);
       assertFalse(combinatoric.contains(unknown));
-      assertEquals(-1, combinatoric.indexOf(unknown));
-      assertEquals(-1, combinatoric.indexOf((Object)unknown));
+      assertEquals(-1, combinatoric.longIndexOf(unknown));
+      assertEquals(-1, combinatoric.asList().indexOf((Object)unknown));
     }
     // every sequence over the values that is not an element.
     HashSet<List<Integer>> members = new HashSet<List<Integer>>(actual);

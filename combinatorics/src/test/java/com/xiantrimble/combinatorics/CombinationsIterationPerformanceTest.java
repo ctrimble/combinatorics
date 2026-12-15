@@ -48,7 +48,7 @@ public class CombinationsIterationPerformanceTest {
   {
     Combinations<Integer> combinations = new Combinations<Integer>(7, new Integer[]{1, 1, 2, 2, 2, 3, 3, 4, 4, 5});
     ArrayList<Integer[]> values = new ArrayList<Integer[]>();
-    values.addAll(combinations);
+    values.addAll(combinations.asList());
     ArrayList<Integer[]> result = new ArrayList<Integer[]>();
     result.add(values.get(0));
     values.remove(0);

@@ -17,6 +17,8 @@ package com.xiantrimble.combinatorics;
 
 import java.util.List;
 import java.util.Spliterator;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * The root interface for combinations and permutations. The individual elements
@@ -29,6 +31,15 @@ import java.util.Spliterator;
  * and {@link #stream()}, visit the elements in rank order.
  *
  * <p>
+ * A combinatoric collection is {@link Iterable}, not a {@link List}: its elements are arrays,
+ * which compare by identity, and it can hold far more than {@link Integer#MAX_VALUE}
+ * elements, so the {@code int} methods and element-wise {@code equals} and
+ * {@code hashCode} of {@code List} would be wrong.  Every index here is a {@code long}, and
+ * {@link #contains(Object[])} and {@link #longIndexOf(Object[])} compare elements by their
+ * values.  Use {@link #asList()} where an API needs a {@code List}.  {@code equals} and
+ * {@code hashCode} are those of {@link Object}.
+ *
+ * <p>
  * The {@link #spliterator()} of a combinatoric collection is sized with the full
  * {@code long} size, so {@code stream().count()} is exact even for collections with
  * more than {@link Integer#MAX_VALUE} elements, and it splits by rank range, so
@@ -38,7 +49,7 @@ import java.util.Spliterator;
  * 
  * @param <T> the type of the elements being combined or permuted.
  */
-public interface Combinatoric<T> extends List<T[]> {
+public interface Combinatoric<T> extends Iterable<T[]> {
   /**
    * The number of elements in each combination or permutation.
    * 
@@ -54,49 +65,81 @@ public interface Combinatoric<T> extends List<T[]> {
   public Domain<T> getDomain();
 
   /**
-   * The size of this combinatoric collection, as a long.
+   * The number of elements in this combinatoric collection.
    * 
-   * @return the size of this combinatoric collection, as a long.
+   * @return the number of elements in this combinatoric collection.
    */
   public long longSize();
 
   /**
-   * Returns the index of an element in this combinatoric collection, or -1 if the
-   * element is not in this collection.  Indices larger than {@link Integer#MAX_VALUE}
-   * are reported as {@link Integer#MAX_VALUE}; use {@link #longIndexOf(Object[])} for
-   * large collections.
+   * Returns true if this combinatoric collection has no elements.
    *
-   * @param element the element to find.
-   * @return the index of the element, or -1 if it is not in this collection.
+   * @return true if this combinatoric collection has no elements.
    */
-  public int indexOf(T[] element);
+  default boolean isEmpty() {
+    return longSize() == 0;
+  }
 
   /**
-   * Returns the index (rank) of an element in this combinatoric collection, as a long.
-   * This is the inverse of {@link #get(long)}.  The result is only defined for
-   * elements of this collection; use {@link #contains(Object)} to test membership.
+   * Returns true if the array is an element of this combinatoric collection.  Elements
+   * compare by their values, as with {@link java.util.Arrays#equals(Object[], Object[])}, and
+   * are found by rank, not by scanning the collection.  Combinations are elements only when
+   * their values are in domain order.
    *
-   * @param element an element of this collection.
-   * @return the index of the element.
+   * @param element the array to look for.
+   * @return true if the array is an element of this collection.
+   */
+  public boolean contains(T[] element);
+
+  /**
+   * Returns the index (rank) of an element in this combinatoric collection, or -1 if the
+   * array is not an element of this collection.  This is the inverse of {@link #get(long)}.
+   *
+   * @param element the array to find.
+   * @return the index of the element, or -1 if it is not an element of this collection.
    */
   public long longIndexOf(T[] element);
 
   /**
-   * The iterator for this combinatoric collection.
-   * 
-   * @return the iterator for this combinatoric collection.
-   */
-  public CombinatoricIterator<T> iterator();
-
-  /**
    * Returns the element at the specified index (rank).  This is the inverse of
-   * {@link #longIndexOf(Object[])}.
+   * {@link #longIndexOf(Object[])}.  Each call returns a new array.
    *
    * @param index the index of the element.
    * @return the element at the index.
    * @throws IndexOutOfBoundsException if the index is out of range.
    */
   public T[] get(long index);
+
+  /**
+   * An iterator over the elements of this collection, in rank order, starting at the first
+   * element.  It can also move backwards.  Each element is a new array.
+   * 
+   * @return the iterator for this combinatoric collection.
+   */
+  @Override
+  public CombinatoricIterator<T> iterator();
+
+  /**
+   * An iterator over the elements of this collection, in rank order, starting at the first
+   * element.  This is the same as {@link #iterator()}.
+   *
+   * @return the iterator for this combinatoric collection.
+   */
+  default CombinatoricIterator<T> listIterator() {
+    return iterator();
+  }
+
+  /**
+   * An iterator over the elements of this collection, in rank order, whose first call to
+   * {@code next()} returns the element at the index and whose first call to
+   * {@code previous()} returns the element before it.
+   *
+   * @param index the index of the element that {@code next()} returns first.
+   * @return an iterator positioned at the index.
+   * @throws IndexOutOfBoundsException if the index is less than 0 or more than
+   *     {@link #longSize()}.
+   */
+  public CombinatoricIterator<T> listIterator(long index);
 
   /**
    * Returns a view of the elements from {@code fromIndex}, inclusive, to {@code toIndex},
@@ -110,6 +153,20 @@ public interface Combinatoric<T> extends List<T[]> {
   public Combinatoric<T> subList(long fromIndex, long toIndex);
 
   /**
+   * Returns an unmodifiable {@link List} view of this collection, for APIs that need one.
+   * The view finds elements by rank, as {@link #contains(Object[])} does, but its
+   * {@code equals} and {@code hashCode} follow the {@code List} contract, so they compare
+   * the arrays by identity and {@code hashCode} visits every element.
+   *
+   * @return a {@code List} view of this collection.
+   * @throws ArithmeticException if this collection has more than
+   *     {@link Integer#MAX_VALUE} elements.
+   */
+  default List<T[]> asList() {
+    return new CombinatoricList<T>(this);
+  }
+
+  /**
    * Returns a spliterator over the elements of this collection, in rank order.  The
    * spliterator reports {@link Spliterator#ORDERED}, {@link Spliterator#SIZED},
    * {@link Spliterator#SUBSIZED}, {@link Spliterator#IMMUTABLE} and
@@ -121,6 +178,25 @@ public interface Combinatoric<T> extends List<T[]> {
   @Override
   default Spliterator<T[]> spliterator() {
     return new CombinatoricSpliterator<T>(this, 0, longSize());
+  }
+
+  /**
+   * Returns a sequential stream of the elements of this collection, in rank order.
+   *
+   * @return a sequential stream of the elements.
+   */
+  default Stream<T[]> stream() {
+    return StreamSupport.stream(spliterator(), false);
+  }
+
+  /**
+   * Returns a parallel stream of the elements of this collection, which splits by rank
+   * range.
+   *
+   * @return a parallel stream of the elements.
+   */
+  default Stream<T[]> parallelStream() {
+    return StreamSupport.stream(spliterator(), true);
   }
 
   /**
