@@ -179,6 +179,95 @@ class CombTest {
     assertEquals("0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t20\t19", lines.get(1));
   }
 
+  @Test
+  void repeatLetsEveryElementRepeatUpToK() {
+    Result result = run("c", "-k", "3", "--repeat", "a", "b");
+    assertEquals(0, result.exitCode());
+    assertEquals("a\ta\ta\na\ta\tb\na\tb\tb\nb\tb\tb\n", result.out());
+    assertEquals("27\n", run("p", "-k", "3", "-r", "-n", "a", "b", "c").out());
+  }
+
+  @Test
+  void maxRepeatSetsHowOftenEveryElementMayAppear() {
+    assertEquals("24\n", run("p", "-k", "3", "--max-repeat", "2", "-n", "a", "b", "c").out());
+    assertEquals(24, run("p", "-k", "3", "-m", "2", "a", "b", "c").lines().size());
+    assertEquals("a\tb\n", run("c", "-k", "2", "-m", "1", "a", "a", "b").out());
+  }
+
+  @Test
+  void repeatAndMaxRepeatCannotBeCombined() {
+    Result result = run("c", "-k", "2", "-r", "-m", "2", "a", "b");
+    assertEquals(2, result.exitCode());
+    assertTrue(result.err().contains("use --repeat or --max-repeat, not both"), result.err());
+  }
+
+  @Test
+  void maxRepeatMustBePositive() {
+    Result result = run("c", "-k", "2", "-m", "0", "a", "b");
+    assertEquals(2, result.exitCode());
+    assertTrue(result.err().contains("N must be at least 1, but was 0"), result.err());
+  }
+
+  @Test
+  void orderChoosesTheOrderOfTheResults() {
+    Result heap = run("p", "--order", "heap", "a", "b", "c");
+    assertEquals(0, heap.exitCode());
+    assertEquals("a\tb\tc\nb\ta\tc\nc\ta\tb\na\tc\tb\nb\tc\ta\nc\tb\ta\n", heap.out());
+    assertEquals("c\td\na\td\nb\td\nb\tc\na\tc\na\tb\n",
+        run("c", "-k", "2", "-o", "chase", "a", "b", "c", "d").out());
+  }
+
+  @Test
+  void orderNamesIgnoreCaseAndAcceptHyphens() {
+    assertEquals("a\tb\tc\na\tc\tb\nc\ta\tb\nc\tb\ta\nb\tc\ta\nb\ta\tc\n",
+        run("p", "--order", "Steinhaus-Johnson-Trotter", "a", "b", "c").out());
+  }
+
+  @Test
+  void unknownOrderIsAnArgumentError() {
+    Result result = run("p", "--order", "bogus", "a", "b", "c");
+    assertEquals(2, result.exitCode());
+    assertEquals("", result.out());
+    assertTrue(result.err().contains("unknown permutation order 'bogus'; choose one of: lexicographic"), result.err());
+    assertTrue(result.err().contains("heap"), result.err());
+  }
+
+  @Test
+  void orderThatDoesNotFitTheElementsIsAnArgumentError() {
+    for(Result result : List.of(
+        run("p", "--order", "heap", "a", "a", "b"),
+        run("p", "--order", "heap", "-n", "a", "a", "b"))) {
+      assertEquals(2, result.exitCode());
+      assertEquals("", result.out());
+      assertTrue(result.err().contains("heap needs values that do not repeat, but 'a' appears 2 times"), result.err());
+      assertTrue(result.err().contains("multiset_swap"), result.err());
+    }
+  }
+
+  @Test
+  void countWorksWithAnOrderThatCannotListThatMany() {
+    String[] args = new String[25];
+    args[0] = "p";
+    args[1] = "--order";
+    args[2] = "two_change";
+    args[3] = "-n";
+    for(int i = 0; i < 21; i++) {
+      args[i + 4] = Integer.toString(i);
+    }
+    assertEquals("51090942171709440000\n", run(args).out());
+
+    String[] list = new String[24];
+    list[0] = "p";
+    list[1] = "--order";
+    list[2] = "two_change";
+    for(int i = 0; i < 21; i++) {
+      list[i + 3] = Integer.toString(i);
+    }
+    Result result = run(list);
+    assertEquals(2, result.exitCode());
+    assertTrue(result.err().contains("such as lexicographic"), result.err());
+  }
+
   /** Accepts a set number of bytes, then fails as a closed pipe does. */
   static final class ClosingOutput extends java.io.OutputStream {
     private final ByteArrayOutputStream accepted = new ByteArrayOutputStream();
