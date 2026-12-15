@@ -449,6 +449,9 @@ Domain.of(1, 2, 3, 4).arrange(4)
 
 `forEachChange` works on any `Combinatoric`, and `subList(from, to)` limits it
 to a rank range.
+The Steinhaus–Johnson–Trotter, Heap, swap and reflected permutation orders
+have walks of their own that report each change as they make it, separate from
+the iterator. Other orders find each change by comparing successive states.
 
 ### Indexing and Sub-ranges
 

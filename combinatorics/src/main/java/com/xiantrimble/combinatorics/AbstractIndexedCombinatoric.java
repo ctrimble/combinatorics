@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -184,12 +185,52 @@ public abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatori
   }
 
   /**
-   * {@inheritDoc}  Moves a single state array with the successor function, so no element
-   * arrays are created.
+   * {@inheritDoc}  The walk is {@link #walk(long, long, Visitor)}, which moves a single state,
+   * so no element arrays are created.
    */
   @Override
   public void forEachChange(Visitor<? super T> visitor) {
-    ChangeWalker.walk(this, 0, size, visitor);
+    walkRange(0, size, visitor);
+  }
+
+  /**
+   * Walks the ranks {@code fromIndex}, inclusive, to {@code toIndex}, exclusive, with
+   * {@link #walk(long, long, Visitor)}, and ends the visitor even if the walk throws.
+   */
+  final void walkRange(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    Objects.requireNonNull(visitor, "visitor");
+    try {
+      if(fromIndex < toIndex) {
+        walk(fromIndex, toIndex, visitor);
+      }
+    }
+    finally {
+      visitor.end();
+    }
+  }
+
+  /**
+   * Reports the elements at the ranks {@code fromIndex}, inclusive, to {@code toIndex},
+   * exclusive, to a visitor: {@link Visitor#initialize(Object[])} with the first element,
+   * then {@link Visitor#visit()}, then the change to each later element and
+   * {@link Visitor#visit()}, as {@link Combinatoric#forEachChange(Visitor)} describes.  The
+   * range is never empty, and the caller calls {@link Visitor#end()}.
+   *
+   * <p>
+   * This implementation finds each change by moving a state with
+   * {@link #successor(int[], int[])} and comparing it with the state before it.  An order
+   * that knows which positions each of its steps changes can override this method to report
+   * those changes as it makes them.  It must report exactly the calls of this
+   * implementation: one interchange, with the smaller position first, when a step exchanges
+   * the values of two positions, and otherwise one replace for each position whose value
+   * changed, in increasing order of position.
+   *
+   * @param fromIndex the rank of the first element, less than {@code toIndex}.
+   * @param toIndex the rank after the last element.
+   * @param visitor the visitor to report the elements to.
+   */
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    ChangeWalker.changes(this, fromIndex, toIndex, visitor);
   }
 
   /**

@@ -441,4 +441,108 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
     putSetRank(scratch, next);
     return true;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk is Knuth's Algorithm P with an offset, run over the pattern of each set.  It
+   * keeps the position of each value among the values below it and the direction that the
+   * value moves, finds the largest value that can move, and reports the adjacent interchange
+   * it makes.  At the end of a group it moves to the next set and reports the replace.  It
+   * compares no states and creates no element arrays.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+
+    // the set of values, in increasing order, and the relative order of the values.
+    int[] set = state.clone();
+    Arrays.sort(set);
+    int[] pattern = new int[k];
+    for(int i = 0; i < k; i++) {
+      pattern[i] = Arrays.binarySearch(set, state[i]);
+    }
+    long setRank = setRank(set, 0);
+
+    // position[m] is the position of m among the values 0 .. m, and left[m] is true when m
+    // moves left.  m moves left when the values below it are an even permutation, in a
+    // group that lists its patterns forward.
+    int[] position = new int[k];
+    boolean[] left = new boolean[k];
+    for(int i = 0; i < k; i++) {
+      for(int j = 0; j < i; j++) {
+        if(pattern[j] < pattern[i]) {
+          position[pattern[i]]++;
+        }
+      }
+    }
+    boolean patternForward = (setRank & 1) == 0;
+    int parity = 0;
+    for(int m = 1; m < k; m++) {
+      left[m] = (parity == 0) == patternForward;
+      parity ^= (m - position[m]) & 1;
+    }
+
+    int[] previous = new int[k];
+    int[] changed = new int[k];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      // the number of larger values that are stuck at the left end.
+      int offset = 0;
+      int m = k - 1;
+      for(; m >= 1; m--) {
+        int p = position[m];
+        if(left[m] ? p > 0 : p < m) {
+          break;
+        }
+        // m is at the end it was moving to, so it turns around.
+        left[m] = !left[m];
+        if(p == 0) {
+          offset++;
+        }
+      }
+      if(m >= 1) {
+        int at = position[m] + offset;
+        int other;
+        if(left[m]) {
+          other = at - 1;
+          position[m]--;
+        }
+        else {
+          other = at + 1;
+          position[m]++;
+        }
+        int swap = state[at];
+        state[at] = state[other];
+        state[other] = swap;
+        swap = pattern[at];
+        pattern[at] = pattern[other];
+        pattern[other] = swap;
+        T value = element[at];
+        element[at] = element[other];
+        element[other] = value;
+        int a = Math.min(at, other);
+        int b = Math.max(at, other);
+        visitor.interchange(element[a], a, element[b], b);
+      }
+      else {
+        // the end of a group: keep the pattern and move to the next set.  Every value has
+        // turned around, which is the direction it moves in a group listed the other way.
+        System.arraycopy(state, 0, previous, 0, k);
+        setUnrank(++setRank, set, 0);
+        for(int i = 0; i < k; i++) {
+          state[i] = set[pattern[i]];
+        }
+        ChangeWalker.report(previous, state, 0, k, values, element, changed, visitor);
+      }
+      visitor.visit();
+    }
+  }
 }

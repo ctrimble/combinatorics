@@ -45,56 +45,81 @@ final class ChangeWalker {
   /**
    * Walks the ranks {@code fromIndex}, inclusive, to {@code toIndex}, exclusive, of an indexed
    * combinatoric with its successor function, so no element arrays are created and changes
-   * are found by comparing value indices.
+   * are found by comparing value indices.  This is the reference walk: it ignores any walk
+   * of the order's own, so tests can check that walk against it.
    */
   static <T> void walk(AbstractIndexedCombinatoric<T> indexed, long fromIndex, long toIndex, Visitor<? super T> visitor) {
     Objects.requireNonNull(visitor, "visitor");
     try {
-      if(fromIndex == toIndex) {
-        return;
-      }
-      final T[] values = indexed.values;
-      int[] current = new int[indexed.getK()];
-      int[] scratch = indexed.newScratch();
-      indexed.unrank(fromIndex, current);
-      int[] previous = current.clone();
-      int[] changed = new int[current.length];
-
-      T[] state = indexed.toElement(current);
-      visitor.initialize(state);
-      visitor.visit();
-
-      for(long index = fromIndex + 1; index < toIndex; index++) {
-        indexed.successor(current, scratch);
-        int count = 0;
-        for(int i = 0; i < current.length; i++) {
-          if(current[i] != previous[i]) {
-            changed[count++] = i;
-          }
-        }
-        if(count == 2 && previous[changed[0]] == current[changed[1]] && previous[changed[1]] == current[changed[0]]) {
-          int a = changed[0];
-          int b = changed[1];
-          previous[a] = current[a];
-          previous[b] = current[b];
-          state[a] = values[current[a]];
-          state[b] = values[current[b]];
-          visitor.interchange(state[a], a, state[b], b);
-        }
-        else {
-          for(int c = 0; c < count; c++) {
-            int i = changed[c];
-            previous[i] = current[i];
-            T oldValue = state[i];
-            state[i] = values[current[i]];
-            visitor.replace(state[i], oldValue, i);
-          }
-        }
-        visitor.visit();
+      if(fromIndex < toIndex) {
+        changes(indexed, fromIndex, toIndex, visitor);
       }
     }
     finally {
       visitor.end();
+    }
+  }
+
+  /**
+   * Reports the ranks {@code fromIndex}, inclusive, to {@code toIndex}, exclusive, of an
+   * indexed combinatoric, from {@link Visitor#initialize(Object[])} to the last
+   * {@link Visitor#visit()}, by comparing each state with the one before it.  The range must
+   * not be empty, and the caller ends the visitor.
+   */
+  static <T> void changes(AbstractIndexedCombinatoric<T> indexed, long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    final T[] values = indexed.values;
+    int[] current = new int[indexed.getK()];
+    int[] scratch = indexed.newScratch();
+    indexed.unrank(fromIndex, current);
+    int[] previous = current.clone();
+    int[] changed = new int[current.length];
+
+    T[] state = indexed.toElement(current);
+    visitor.initialize(state);
+    visitor.visit();
+
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      indexed.successor(current, scratch);
+      report(previous, current, 0, current.length, values, state, changed, visitor);
+      visitor.visit();
+    }
+  }
+
+  /**
+   * Reports the change from the value indices in {@code before} to those in {@code after},
+   * over the positions {@code from}, inclusive, to {@code to}, exclusive, and copies the
+   * changed entries into {@code before} and the changed values into {@code state}.  Exchanging
+   * the values of two positions is one {@link Visitor#interchange(Object, int, Object, int)};
+   * any other change is one {@link Visitor#replace(Object, Object, int)} for each changed
+   * position, in increasing order.  Orders that know their own changes use this where a step
+   * can change more than two positions.
+   *
+   * @param changed an array at least as long as the range, for the changed positions.
+   */
+  static <T> void report(int[] before, int[] after, int from, int to, T[] values, T[] state, int[] changed, Visitor<? super T> visitor) {
+    int count = 0;
+    for(int i = from; i < to; i++) {
+      if(after[i] != before[i]) {
+        changed[count++] = i;
+      }
+    }
+    if(count == 2 && before[changed[0]] == after[changed[1]] && before[changed[1]] == after[changed[0]]) {
+      int a = changed[0];
+      int b = changed[1];
+      before[a] = after[a];
+      before[b] = after[b];
+      state[a] = values[after[a]];
+      state[b] = values[after[b]];
+      visitor.interchange(state[a], a, state[b], b);
+    }
+    else {
+      for(int c = 0; c < count; c++) {
+        int i = changed[c];
+        before[i] = after[i];
+        T oldValue = state[i];
+        state[i] = values[after[i]];
+        visitor.replace(state[i], oldValue, i);
+      }
     }
   }
 
