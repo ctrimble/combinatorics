@@ -15,7 +15,7 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static com.xiantrimble.combinatorics.LeadingElementPerportionTest.Element.*;
+import static com.xiantrimble.combinatorics.LeadingElementProportionTest.Element.*;
 import static org.junit.Assert.*;
 
 import java.util.Arrays;
@@ -46,7 +46,7 @@ import org.junit.runners.Parameterized.Parameters;
  *
  */
 @RunWith(Parameterized.class)
-public class LeadingElementPerportionTest {
+public class LeadingElementProportionTest {
   public static enum Element {
     ONE,
     TWO,
@@ -54,12 +54,12 @@ public class LeadingElementPerportionTest {
   }
   private Combinatoric<Element> permutations;
 
-  public LeadingElementPerportionTest(Combinatoric<Element> permutations) {
+  public LeadingElementProportionTest(Combinatoric<Element> permutations) {
     this.permutations = permutations;
   }
 
   @Test
-  public void twoElementsPerportional() {
+  public void twoElementsProportional() {
     int[] leadingOnes = new int[permutations.k()];
     int[] leadingTwos = new int[permutations.k()];
     for(Element[] element : permutations) {
@@ -86,8 +86,8 @@ public class LeadingElementPerportionTest {
     totalTwos /= totalGcd;
 
     for(int i = 0; i < permutations.k(); i++) {
-      assertEquals("The wrong perportion of ones were found at index " + i, totalOnes, leadingOnes[i]);
-      assertEquals("The wrong perportion of twos were found at index " + i, totalTwos, leadingTwos[i]);
+      assertEquals("The wrong proportion of ones were found at index " + i, totalOnes, leadingOnes[i]);
+      assertEquals("The wrong proportion of twos were found at index " + i, totalTwos, leadingTwos[i]);
     }
   }
 
