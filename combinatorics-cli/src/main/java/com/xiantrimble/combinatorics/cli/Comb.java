@@ -34,9 +34,13 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.Callable;
 
-import com.xiantrimble.combinatorics.Counts;
+import com.xiantrimble.combinatorics.Arrangement;
+import com.xiantrimble.combinatorics.CombinationOrder;
 import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Counts;
 import com.xiantrimble.combinatorics.Domain;
+import com.xiantrimble.combinatorics.PermutationOrder;
+import com.xiantrimble.combinatorics.Selection;
 
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -65,8 +69,9 @@ import picocli.CommandLine.Spec;
         "Prints one result per line, with the elements of each result separated by a tab, "
             + "so the output works with cut, awk, sort, xargs and other line-oriented tools.",
         "",
-        "Repeat an element to let it appear more than once in a result (a multiset). "
-            + "Results keep the order the elements were given in.",
+        "Repeat an element to let it appear more than once in a result (a multiset), or use "
+            + "--repeat to let every element repeat. Results keep the order the elements were "
+            + "given in.",
         "",
         "With no ELEMENT arguments, elements are read from standard input, one per line."
     },
@@ -83,6 +88,9 @@ import picocli.CommandLine.Spec;
         "  comb permutation a b c",
         "  comb combination -k 2 a b c d",
         "  comb c -k 2 a a b              # 'a' may appear twice",
+        "  comb c -k 3 --repeat a b       # any element, any number of times",
+        "  comb p -k 3 -m 2 a b c         # each element at most twice",
+        "  comb p --order heap a b c      # Heap's order, one swap per result",
         "  comb p -k 2 --json x y z       # JSON Lines, one array per line",
         "  comb c -k 3 --count 1 2 3 4 5  # how many, without printing them",
         "  ls | comb c -k 2               # elements from standard input"
@@ -111,6 +119,26 @@ public final class Comb implements Callable<Integer> {
       paramLabel = "K",
       description = "Number of elements in each result. Defaults to all of the elements.")
   Integer size;
+
+  @Option(
+      names = {"-r", "--repeat"},
+      description = "Let every element appear any number of times in a result, up to K.")
+  boolean repeat;
+
+  @Option(
+      names = {"-m", "--max-repeat"},
+      paramLabel = "N",
+      description = "Let every element appear up to N times in a result, however many times "
+          + "it was given.")
+  Integer maxRepeat;
+
+  @Option(
+      names = {"-o", "--order"},
+      paramLabel = "ORDER",
+      completionCandidates = Orders.Candidates.class,
+      description = "The order of the results: ${COMPLETION-CANDIDATES}. Default: "
+          + "lexicographic. Not every order fits every input; comb says which ones do.")
+  String order;
 
   @Option(
       names = {"-d", "--delimiter"},
@@ -188,9 +216,10 @@ public final class Comb implements Callable<Integer> {
           "no elements given on the command line or standard input");
     }
 
-    // Number each distinct element in the order it first appears. The library
-    // orders a domain by its natural ordering, so generating over these ids
-    // keeps the results in the order the user gave the elements.
+    // Number each distinct element in the order it first appears and combine
+    // the numbers. A domain keeps its values in the order they are given, so
+    // results keep the order the user gave the elements, and the output text of
+    // each element is encoded only once.
     Map<String, Integer> ids = new HashMap<>();
     List<String> distinct = new ArrayList<>();
     Integer[] domain = new Integer[values.size()];
@@ -210,23 +239,32 @@ public final class Comb implements Callable<Integer> {
       throw new ParameterException(spec.commandLine(), "K must not be negative, but was " + k);
     }
 
-    int[] repetitions = new int[distinct.size()];
-    for(Integer id : domain) {
-      repetitions[id]++;
+    Domain<Integer> given = Domain.of(domain);
+    if(repeat && maxRepeat != null) {
+      throw new ParameterException(spec.commandLine(), "use --repeat or --max-repeat, not both");
     }
+    if(maxRepeat != null) {
+      if(maxRepeat < 1) {
+        throw new ParameterException(spec.commandLine(), "N must be at least 1, but was " + maxRepeat);
+      }
+      given = given.multiplicity(maxRepeat);
+    }
+    else if(repeat) {
+      given = given.multiplicity(Math.max(k, 1));
+    }
+    int[] repetitions = given.multiplicities();
     BigInteger total = type == Type.COMBINATION
         ? Counts.exactC(k, repetitions)
         : Counts.exactP(k, repetitions);
 
     try {
       if(count) {
+        checkOrder(given, k, distinct);
         out.write((total + "\n").getBytes(StandardCharsets.UTF_8));
         out.flush();
       }
       else if(total.signum() > 0) {
-        Combinatoric<Integer> results = type == Type.COMBINATION
-            ? Domain.of(domain).choose(k)
-            : Domain.of(domain).arrange(k);
+        Combinatoric<Integer> results = ordered(given, k, distinct);
         String[] tokens = distinct.toArray(new String[0]);
         ResultFormat format = json
             ? ResultFormat.json(tokens)
@@ -245,6 +283,85 @@ public final class Comb implements Callable<Integer> {
       throw e;
     }
     return CommandLine.ExitCode.OK;
+  }
+
+  /**
+   * Chooses or arranges {@code k} of the elements in the order given with
+   * {@code --order}, or in lexicographic order. The order is checked against
+   * the input here, so a bad name or an order that does not fit is an argument
+   * error, with the library's message saying which orders fit.
+   */
+  private Combinatoric<Integer> ordered(Domain<Integer> given, int k, List<String> elements) {
+    if(type == Type.COMBINATION) {
+      Selection<Integer> selection = given.choose(k);
+      if(order == null) {
+        return selection;
+      }
+      CombinationOrder chosen = parse(CombinationOrder.class);
+      try {
+        return selection.order(chosen);
+      } catch (IllegalArgumentException | ArithmeticException e) {
+        throw new ParameterException(spec.commandLine(), explain(e.getMessage(), elements));
+      }
+    }
+    Arrangement<Integer> arrangement = given.arrange(k);
+    if(order == null) {
+      return arrangement;
+    }
+    PermutationOrder chosen = parse(PermutationOrder.class);
+    try {
+      return arrangement.order(chosen);
+    } catch (IllegalArgumentException | ArithmeticException e) {
+      throw new ParameterException(spec.commandLine(), explain(e.getMessage(), elements));
+    }
+  }
+
+  /**
+   * Checks the {@code --order} name and that the order fits the input, without
+   * listing anything, for {@code --count}.
+   */
+  private void checkOrder(Domain<Integer> given, int k, List<String> elements) {
+    if(order == null) {
+      return;
+    }
+    if(type == Type.COMBINATION) {
+      if(!given.choose(k).supportedOrders().contains(parse(CombinationOrder.class))) {
+        ordered(given, k, elements);
+      }
+    }
+    else if(!given.arrange(k).supportedOrders().contains(parse(PermutationOrder.class))) {
+      ordered(given, k, elements);
+    }
+  }
+
+  private <O extends Enum<O>> O parse(Class<O> orders) {
+    try {
+      return Enum.valueOf(orders, Orders.constantName(order));
+    } catch (IllegalArgumentException e) {
+      throw new ParameterException(spec.commandLine(), "unknown " + type.name().toLowerCase(java.util.Locale.ROOT)
+          + " order '" + order + "'; choose one of: " + String.join(", ", Orders.names(type)));
+    }
+  }
+
+  /**
+   * Rewrites a library message about an order for the command line: order
+   * constants as they are typed, and each value, which the library sees as an
+   * element's number, as the element itself.
+   */
+  static String explain(String message, List<String> elements) {
+    String result = message;
+    for(String name : new Orders.Candidates()) {
+      result = result.replaceAll("\\b" + name.toUpperCase(java.util.Locale.ROOT) + "\\b", name);
+    }
+    java.util.regex.Matcher values = java.util.regex.Pattern.compile("\\bvalue (\\d+)").matcher(result);
+    StringBuilder named = new StringBuilder();
+    while(values.find()) {
+      int id = Integer.parseInt(values.group(1));
+      String element = id < elements.size() ? "'" + elements.get(id) + "'" : values.group();
+      values.appendReplacement(named, java.util.regex.Matcher.quoteReplacement(element));
+    }
+    values.appendTail(named);
+    return named.toString();
   }
 
   private static boolean isBrokenPipe(IOException e) {

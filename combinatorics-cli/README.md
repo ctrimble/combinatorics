@@ -23,7 +23,7 @@ green	blue
 ## Usage
 
 ```
-comb [-hjnV] [-d=DELIM] [-k=K] TYPE [ELEMENT...]
+comb [-hjnrV] [-d=DELIM] [-k=K] [-m=N] [-o=ORDER] TYPE [ELEMENT...]
 ```
 
 | Argument or option        | Meaning                                                                         |
@@ -31,6 +31,9 @@ comb [-hjnV] [-d=DELIM] [-k=K] TYPE [ELEMENT...]
 | `TYPE`                    | `combination` (or `c`) or `permutation` (or `p`).                               |
 | `ELEMENT...`              | The elements. With none, elements are read from standard input, one per line.  |
 | `-k`, `--size=K`          | Number of elements in each result. Defaults to all of the elements.             |
+| `-r`, `--repeat`          | Let every element appear any number of times in a result, up to K.              |
+| `-m`, `--max-repeat=N`    | Let every element appear up to N times in a result, however often it was given. |
+| `-o`, `--order=ORDER`     | The order of the results. Default: `lexicographic`. See [Orders](#orders).      |
 | `-d`, `--delimiter=DELIM` | Text between elements in plain output. Default: a tab. Accepts `\t`, `\n`, `\0` and `\\`. |
 | `-j`, `--json`            | Print each result as a JSON array of strings, one per line.                     |
 | `-n`, `--count`           | Print only the number of results.                                               |
@@ -87,6 +90,49 @@ b	a	a
 
 Results are in lexicographic order of the elements as they were given, not
 sorted by value.
+
+`--repeat` lets every element appear any number of times, up to the result
+size, and `--max-repeat N` lets every element appear up to N times, however
+often it was given:
+
+```console
+$ comb c -k 3 --repeat a b
+a	a	a
+a	a	b
+a	b	b
+b	b	b
+
+$ comb p -k 3 --max-repeat 2 --count a b c
+24
+```
+
+### Orders
+
+Results come in lexicographic order unless `--order` names another. The
+combination orders are `lexicographic`, `colexicographic`, `revolving_door`,
+`cool_lex`, `chase` and `eades_mckay`. The permutation orders are
+`lexicographic`, `reflected`, `myrvold_ruskey`, `multiset_swap`,
+`steinhaus_johnson_trotter`, `heap`, `cool_lex` and `two_change`. Names ignore
+case, and a hyphen may stand for an underscore:
+
+```console
+$ comb p --order heap a b c
+a	b	c
+b	a	c
+c	a	b
+a	c	b
+b	c	a
+c	b	a
+```
+
+Not every order fits every input. When one does not, `comb` says why and which
+orders do, and exits with code 2:
+
+```console
+$ comb p --order heap a a b
+comb: heap needs values that do not repeat, but 'a' appears 2 times. These orders support this setup: lexicographic, multiset_swap, cool_lex, two_change.
+Try 'comb --help' for more information.
+```
 
 ### Reading elements from standard input
 
