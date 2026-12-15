@@ -182,4 +182,56 @@ public class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<
     }
     return false;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk finds the leftmost position that can grow, fills the positions before it with
+   * the smallest values, and reports a replace for each position whose value changes.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      // the leftmost position that can grow without passing the position after it.
+      int j = 0;
+      int w;
+      while(true) {
+        w = state[j] + 1;
+        if(j == k - 1) {
+          break;
+        }
+        int upper = state[j + 1];
+        if(w < upper) {
+          break;
+        }
+        if(w == upper) {
+          int run = 1;
+          for(int p = j + 2; p < k && state[p] == upper; p++) {
+            run++;
+          }
+          if(run < m[upper]) {
+            break;
+          }
+        }
+        j++;
+      }
+      // the smallest prefix, which only uses values below w.
+      for(int p = 0, v = 0; p < j; v++) {
+        for(int c = 0; c < m[v] && p < j; c++) {
+          ChangeWalker.set(state, values, element, p++, v, visitor);
+        }
+      }
+      ChangeWalker.set(state, values, element, j, w, visitor);
+      visitor.visit();
+    }
+  }
 }

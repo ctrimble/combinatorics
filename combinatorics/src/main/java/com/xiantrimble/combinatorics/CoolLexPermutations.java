@@ -329,4 +329,43 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
     a[t - 1] = moved;
     return true;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the length of the longest non increasing prefix between steps, as
+   * Williams' loopless algorithm does, so it finds the element to move without scanning,
+   * and reports the change over the shifted prefix.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    int n = k;
+    // the length of the longest non increasing prefix, at most n - 1.
+    int i = 1;
+    while(i < n - 1 && state[i - 1] >= state[i]) {
+      i++;
+    }
+    int[] previous = state.clone();
+    int[] changed = new int[n];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      int t = i + 2 <= n && state[i - 1] >= state[i + 1] ? i + 2 : i + 1;
+      int moved = state[t - 1];
+      int front = state[0];
+      System.arraycopy(state, 0, state, 1, t - 1);
+      state[0] = moved;
+      // a smaller element at the front ends the prefix; otherwise it grows by one.
+      i = moved < front ? 1 : Math.min(i + 1, n - 1);
+      ChangeWalker.report(previous, state, 0, t, values, element, changed, visitor);
+      visitor.visit();
+    }
+  }
 }

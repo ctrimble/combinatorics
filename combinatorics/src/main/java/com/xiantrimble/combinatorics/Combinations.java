@@ -205,4 +205,38 @@ public class Combinations<T>
     }
     return false;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk finds the rightmost position that can grow, fills the positions after it with
+   * the smallest values, and reports a replace for each position whose value changes.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      // the rightmost position whose value can grow, with room for the positions after it.
+      int pos = k - 1;
+      int w = state[pos] + 1;
+      while(w >= distinct || suffixTotal[w] < k - pos) {
+        pos--;
+        w = state[pos] + 1;
+      }
+      for(int value = w; pos < k; value++) {
+        for(int c = 0; c < m[value] && pos < k; c++) {
+          ChangeWalker.set(state, values, element, pos++, value, visitor);
+        }
+      }
+      visitor.visit();
+    }
+  }
 }

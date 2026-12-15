@@ -15,6 +15,8 @@
  */
 package com.xiantrimble.combinatorics;
 
+import java.util.Arrays;
+
 /**
  * The permutations of length {@code k} of a domain without like elements, in the order of
  * Myrvold and Ruskey, which is built for ranking and unranking in linear time.
@@ -257,6 +259,92 @@ public class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T>
       else if(value == b) {
         state[p] = a;
       }
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the position of each value in the permutation, so a step without a
+   * carry moves the at most three values it exchanges in constant time, and reports the
+   * change at their positions.  A step with a carry unranks, which happens once every
+   * {@code n} steps.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    int top = distinct - 1;
+    // the position of each value, or -1 if it is not in the permutation.
+    int[] where = new int[distinct];
+    Arrays.fill(where, -1);
+    for(int p = 0; p < k; p++) {
+      where[state[p]] = p;
+    }
+    int[] previous = state.clone();
+    int[] changed = new int[Math.max(k, 3)];
+    int[] pi = new int[distinct];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      int d = state[k - 1];
+      if(d < top) {
+        // exchanging the values top and d, then top and d + 1, moves top to d, d to
+        // d + 1 and d + 1 to top, or exchanges top and d when d + 1 is top.
+        int atTop = where[top];
+        int atD = where[d];
+        int count = 0;
+        if(d + 1 == top) {
+          if(atTop >= 0) {
+            state[atTop] = d;
+            changed[count++] = atTop;
+          }
+          state[atD] = top;
+          changed[count++] = atD;
+          where[top] = atD;
+          where[d] = atTop;
+        }
+        else {
+          int atNext = where[d + 1];
+          if(atTop >= 0) {
+            state[atTop] = d;
+            changed[count++] = atTop;
+          }
+          state[atD] = d + 1;
+          changed[count++] = atD;
+          if(atNext >= 0) {
+            state[atNext] = top;
+            changed[count++] = atNext;
+          }
+          where[d] = atTop;
+          where[d + 1] = atD;
+          where[top] = atNext;
+        }
+        // sort the at most three positions.
+        for(int a = 1; a < count; a++) {
+          for(int b = a; b > 0 && changed[b - 1] > changed[b]; b--) {
+            int t = changed[b];
+            changed[b] = changed[b - 1];
+            changed[b - 1] = t;
+          }
+        }
+        ChangeWalker.reportChanged(previous, state, changed, count, values, element, visitor);
+      }
+      else {
+        // d carries into the higher digits.
+        unrank(index, state, pi);
+        Arrays.fill(where, -1);
+        for(int p = 0; p < k; p++) {
+          where[state[p]] = p;
+        }
+        ChangeWalker.report(previous, state, 0, k, values, element, changed, visitor);
+      }
+      visitor.visit();
     }
   }
 }

@@ -103,6 +103,16 @@ final class ChangeWalker {
         changed[count++] = i;
       }
     }
+    reportChanged(before, after, changed, count, values, state, visitor);
+  }
+
+  /**
+   * Reports the change at positions that are already known to have changed, as
+   * {@link #report(int[], int[], int, int, Object[], Object[], int[], Visitor)} does.
+   *
+   * @param changed the changed positions, in increasing order, in its first {@code count} entries.
+   */
+  static <T> void reportChanged(int[] before, int[] after, int[] changed, int count, T[] values, T[] state, Visitor<? super T> visitor) {
     if(count == 2 && before[changed[0]] == after[changed[1]] && before[changed[1]] == after[changed[0]]) {
       int a = changed[0];
       int b = changed[1];
@@ -120,6 +130,19 @@ final class ChangeWalker {
         state[i] = values[after[i]];
         visitor.replace(state[i], oldValue, i);
       }
+    }
+  }
+
+  /**
+   * Sets position {@code i} of a state to a value index and reports a replace if the value
+   * changed.  For orders whose elements are sorted, where a step never exchanges two values.
+   */
+  static <T> void set(int[] indices, T[] values, T[] state, int i, int value, Visitor<? super T> visitor) {
+    if(indices[i] != value) {
+      indices[i] = value;
+      T oldValue = state[i];
+      state[i] = values[value];
+      visitor.replace(state[i], oldValue, i);
     }
   }
 
