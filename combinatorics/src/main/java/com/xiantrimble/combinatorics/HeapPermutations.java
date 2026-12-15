@@ -420,7 +420,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
         T value = element[si];
         element[si] = element[sx];
         element[sx] = value;
-        visitor.interchange(element[sx], sx, element[si], si);
+        visitor.interchange(sx, si);
       }
       else {
         int bx = buffer + bufferIndex(scratch, x);
@@ -429,7 +429,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
         scratch[bx] = t;
         T oldValue = element[si];
         element[si] = values[state[si]];
-        visitor.replace(element[si], oldValue, si);
+        visitor.replace(si, oldValue, element[si]);
       }
       scratch[COUNTERS + i]++;
       for(int j = lo; j < i; j++) {

@@ -159,13 +159,14 @@ public class OversizedTest {
         }
 
         @Override
-        public void interchange(Integer newA, int ai, Integer newB, int bi) {
-          current[ai] = newA;
-          current[bi] = newB;
+        public void interchange(int i, int j) {
+          Integer value = current[i];
+          current[i] = current[j];
+          current[j] = value;
         }
 
         @Override
-        public void replace(Integer newValue, Integer oldValue, int i) {
+        public void replace(int i, Integer oldValue, Integer newValue) {
           assertEquals(oldValue, current[i]);
           current[i] = newValue;
         }

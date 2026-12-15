@@ -27,9 +27,9 @@ import java.util.Objects;
  *
  * <p>
  * The first element is reported with {@link Visitor#initialize(Object[])}.  Each later
- * element is reported with one {@link Visitor#interchange(Object, int, Object, int)} when it
+ * element is reported with one {@link Visitor#interchange(int, int)} when it
  * differs from the element before it by exchanging the values in two positions, and
- * otherwise with one {@link Visitor#replace(Object, Object, int)} for each position whose
+ * otherwise with one {@link Visitor#replace(int, Object, Object)} for each position whose
  * value changed.  Values compare with {@link Object#equals(Object)}, so moving one of several
  * like elements is not reported as a change.  A permutation Gray code therefore produces a
  * single change per element: for example, an adjacent interchange for each
@@ -89,8 +89,8 @@ final class ChangeWalker {
    * Reports the change from the value indices in {@code before} to those in {@code after},
    * over the positions {@code from}, inclusive, to {@code to}, exclusive, and copies the
    * changed entries into {@code before} and the changed values into {@code state}.  Exchanging
-   * the values of two positions is one {@link Visitor#interchange(Object, int, Object, int)};
-   * any other change is one {@link Visitor#replace(Object, Object, int)} for each changed
+   * the values of two positions is one {@link Visitor#interchange(int, int)};
+   * any other change is one {@link Visitor#replace(int, Object, Object)} for each changed
    * position, in increasing order.  Orders that know their own changes use this where a step
    * can change more than two positions.
    *
@@ -120,7 +120,7 @@ final class ChangeWalker {
       before[b] = after[b];
       state[a] = values[after[a]];
       state[b] = values[after[b]];
-      visitor.interchange(state[a], a, state[b], b);
+      visitor.interchange(a, b);
     }
     else {
       for(int c = 0; c < count; c++) {
@@ -128,7 +128,7 @@ final class ChangeWalker {
         before[i] = after[i];
         T oldValue = state[i];
         state[i] = values[after[i]];
-        visitor.replace(state[i], oldValue, i);
+        visitor.replace(i, oldValue, state[i]);
       }
     }
   }
@@ -142,7 +142,7 @@ final class ChangeWalker {
       indices[i] = value;
       T oldValue = state[i];
       state[i] = values[value];
-      visitor.replace(state[i], oldValue, i);
+      visitor.replace(i, oldValue, state[i]);
     }
   }
 
@@ -176,14 +176,14 @@ final class ChangeWalker {
           T value = state[a];
           state[a] = state[b];
           state[b] = value;
-          visitor.interchange(state[a], a, state[b], b);
+          visitor.interchange(a, b);
         }
         else {
           for(int c = 0; c < count; c++) {
             int i = changed[c];
             T oldValue = state[i];
             state[i] = next[i];
-            visitor.replace(state[i], oldValue, i);
+            visitor.replace(i, oldValue, state[i]);
           }
         }
         visitor.visit();

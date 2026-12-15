@@ -459,10 +459,20 @@ Domain.of(1, 2, 3, 4).arrange(4)
     .forEachChange(new Visitor<Integer>() {
       private Integer[] state;
       public void initialize(Integer[] state) { this.state = state; } // updated in place
-      public void interchange(Integer newA, int ai, Integer newB, int bi) { }
-      public void replace(Integer newValue, Integer oldValue, int i) { }
+      public void interchange(int i, int j) { }
+      public void replace(int i, Integer oldValue, Integer newValue) { }
       public void visit() { System.out.println(Arrays.toString(state)); }
     });
+```
+
+An `interchange` names the two positions, smaller first, and a `replace` names
+the position with its old and new values. The state array already holds the new
+values when either is called. To look at each element without tracking changes,
+use `Visitor.of`:
+
+```java
+Domain.of("a", "b", "c").choose(2)
+    .forEachChange(Visitor.of(state -> System.out.println(Arrays.toString(state))));
 ```
 
 `forEachChange` works on any `Combinatoric`, and `subList(from, to)` limits it

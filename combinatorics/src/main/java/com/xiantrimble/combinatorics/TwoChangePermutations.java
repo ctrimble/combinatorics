@@ -879,7 +879,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
           T value = element[a];
           element[a] = element[b];
           element[b] = value;
-          visitor.interchange(element[a], a, element[b], b);
+          visitor.interchange(a, b);
           break;
         }
         if(move == Group.ROW_UP || move == Group.ROW_DOWN) {
