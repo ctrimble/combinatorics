@@ -40,13 +40,14 @@ public class PermutationsForEachChangeTest extends AbstractPermutationsIteratorT
       }
 
       @Override
-      public void interchange(Integer newA, int ai, Integer newB, int bi) {
-        state[ai] = newA;
-        state[bi] = newB;
+      public void interchange(int i, int j) {
+        Integer value = state[i];
+        state[i] = state[j];
+        state[j] = value;
       }
 
       @Override
-      public void replace(Integer newValue, Integer oldValue, int i) {
+      public void replace(int i, Integer oldValue, Integer newValue) {
         state[i] = newValue;
       }
     });

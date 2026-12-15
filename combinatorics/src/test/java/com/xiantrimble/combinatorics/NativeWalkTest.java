@@ -104,18 +104,19 @@ public class NativeWalkTest {
     }
 
     @Override
-    public void interchange(Integer newA, int ai, Integer newB, int bi) {
-      replayed[ai] = newA;
-      replayed[bi] = newB;
+    public void interchange(int i, int j) {
+      Integer value = replayed[i];
+      replayed[i] = replayed[j];
+      replayed[j] = value;
       add(INTERCHANGE);
-      add(newA);
-      add(ai);
-      add(newB);
-      add(bi);
+      add(live[i]);
+      add(i);
+      add(live[j]);
+      add(j);
     }
 
     @Override
-    public void replace(Integer newValue, Integer oldValue, int i) {
+    public void replace(int i, Integer oldValue, Integer newValue) {
       replayed[i] = newValue;
       add(REPLACE);
       add(newValue);

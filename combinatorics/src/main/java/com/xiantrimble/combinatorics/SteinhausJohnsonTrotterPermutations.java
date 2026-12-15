@@ -501,7 +501,7 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
         element[other] = value;
         int a = Math.min(at, other);
         int b = Math.max(at, other);
-        visitor.interchange(element[a], a, element[b], b);
+        visitor.interchange(a, b);
       }
       else {
         // the end of a group: keep the pattern and move to the next set.  Every value has

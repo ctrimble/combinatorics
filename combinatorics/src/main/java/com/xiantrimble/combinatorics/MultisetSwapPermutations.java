@@ -409,7 +409,7 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
       for(int l = level; l < distinct; l++) {
         parity[l] ^= 1;
       }
-      visitor.interchange(element[a], a, element[b], b);
+      visitor.interchange(a, b);
       visitor.visit();
     }
   }

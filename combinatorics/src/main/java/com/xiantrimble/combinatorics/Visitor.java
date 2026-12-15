@@ -15,6 +15,9 @@
  */
 package com.xiantrimble.combinatorics;
 
+import java.util.Objects;
+import java.util.function.Consumer;
+
 /**
  * Visits the elements of a {@link Combinatoric} one at a time, told only what changed since
  * the element before.  {@link Combinatoric#forEachChange(Visitor)} drives a visitor.  The
@@ -52,23 +55,22 @@ public interface Visitor<T> {
 
   /**
    * Reports that the values in two positions were exchanged, written a<sub>i</sub> &harr;
-   * a<sub>j</sub> by Knuth.
+   * a<sub>j</sub> by Knuth.  The state array already holds the exchanged values.
    *
-   * @param newA the new value at position ai.  This value was at bi before this call.
-   * @param ai the new index of newA.
-   * @param newB the new value at position bi.  This value was at ai before this call.
-   * @param bi the new index of newB.
+   * @param i the smaller of the two positions.
+   * @param j the larger of the two positions.
    */
-  void interchange(T newA, int ai, T newB, int bi);
+  void interchange(int i, int j);
 
   /**
-   * Reports that the value in one position was replaced.
+   * Reports that the value in one position was replaced.  The state array already holds the
+   * new value.
    *
-   * @param newValue the new value at position i.
-   * @param oldValue the old value at position i.
-   * @param i the index that was replaced.
+   * @param i the position whose value was replaced.
+   * @param oldValue the value that was at position i before this call.
+   * @param newValue the value now at position i.
    */
-  void replace(T newValue, T oldValue, int i);
+  void replace(int i, T oldValue, T newValue);
 
   /**
    * Visits the current element, which the state array now holds.
@@ -80,5 +82,43 @@ public interface Visitor<T> {
    * Does nothing unless overridden.
    */
   default void end() {
+  }
+
+  /**
+   * Returns a visitor that passes each element to an action and ignores how it changed.
+   * The action receives the state array, so it sees each element as it is visited.  It must
+   * not modify the array, and it must copy the array to keep an element past its call.
+   *
+   * <pre>
+   * domain.arrange(3).forEachChange(Visitor.of(state -&gt; System.out.println(Arrays.toString(state))));
+   * </pre>
+   *
+   * @param <T> the type of the elements being combined or permuted.
+   * @param action the action to perform on each element.
+   * @return a visitor that performs the action on each element.
+   */
+  static <T> Visitor<T> of(Consumer<? super T[]> action) {
+    Objects.requireNonNull(action, "action");
+    return new Visitor<T>() {
+      private T[] state;
+
+      @Override
+      public void initialize(T[] state) {
+        this.state = state;
+      }
+
+      @Override
+      public void interchange(int i, int j) {
+      }
+
+      @Override
+      public void replace(int i, T oldValue, T newValue) {
+      }
+
+      @Override
+      public void visit() {
+        action.accept(state);
+      }
+    };
   }
 }

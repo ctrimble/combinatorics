@@ -68,21 +68,23 @@ public class ForEachChangeTest {
     }
 
     @Override
-    public void interchange(Integer newA, int ai, Integer newB, int bi) {
+    public void interchange(int i, int j) {
       interchanges++;
-      assertTrue("an interchange moves two different positions", ai != bi);
-      assertEquals("newA was at bi before the interchange", replayed[bi], newA);
-      assertEquals("newB was at ai before the interchange", replayed[ai], newB);
-      replayed[ai] = newA;
-      replayed[bi] = newB;
+      assertTrue("an interchange names the smaller position first", i < j);
+      assertEquals("the value now at i was at j before the interchange", replayed[j], live[i]);
+      assertEquals("the value now at j was at i before the interchange", replayed[i], live[j]);
+      Integer value = replayed[i];
+      replayed[i] = replayed[j];
+      replayed[j] = value;
       step.append('x');
     }
 
     @Override
-    public void replace(Integer newValue, Integer oldValue, int i) {
+    public void replace(int i, Integer oldValue, Integer newValue) {
       replaces++;
       assertEquals("oldValue is the value that was replaced", replayed[i], oldValue);
       assertFalse("a replace changes the value", newValue.equals(oldValue));
+      assertEquals("the state holds the new value", newValue, live[i]);
       replayed[i] = newValue;
       step.append('r');
     }
@@ -209,12 +211,12 @@ public class ForEachChangeTest {
       }
 
       @Override
-      public void interchange(Integer newA, int ai, Integer newB, int bi) {
-        distances.add(Math.abs(ai - bi));
+      public void interchange(int i, int j) {
+        distances.add(Math.abs(i - j));
       }
 
       @Override
-      public void replace(Integer newValue, Integer oldValue, int i) {
+      public void replace(int i, Integer oldValue, Integer newValue) {
         fail("plain changes only interchange");
       }
 
@@ -290,12 +292,12 @@ public class ForEachChangeTest {
       }
 
       @Override
-      public void interchange(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(int i, int j) {
         calls.add("interchange");
       }
 
       @Override
-      public void replace(Integer newValue, Integer oldValue, int i) {
+      public void replace(int i, Integer oldValue, Integer newValue) {
         calls.add("replace");
       }
 
@@ -316,12 +318,12 @@ public class ForEachChangeTest {
       }
 
       @Override
-      public void interchange(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(int i, int j) {
         throw new IllegalArgumentException("stop");
       }
 
       @Override
-      public void replace(Integer newValue, Integer oldValue, int i) {
+      public void replace(int i, Integer oldValue, Integer newValue) {
         throw new IllegalArgumentException("stop");
       }
 
@@ -362,11 +364,11 @@ public class ForEachChangeTest {
       }
 
       @Override
-      public void interchange(Object newA, int ai, Object newB, int bi) {
+      public void interchange(int i, int j) {
       }
 
       @Override
-      public void replace(Object newValue, Object oldValue, int i) {
+      public void replace(int i, Object oldValue, Object newValue) {
       }
 
       @Override
@@ -376,5 +378,31 @@ public class ForEachChangeTest {
     };
     Domain.of(1, 2, 3).choose(2).forEachChange(visitor);
     assertEquals(list(Domain.of(1, 2, 3).choose(2)), visited);
+  }
+
+  @Test
+  public void visitorOfPassesEachElementInOrder() {
+    for(Combinatoric<Integer> combinatoric : Arrays.<Combinatoric<Integer>>asList(
+        Domain.of(1, 2, 3, 4).choose(2),
+        Domain.of(1, 2, 3).arrange(3).order(PermutationOrder.HEAP),
+        Domain.of(1, 1, 2, 3).arrange(4).order(PermutationOrder.MULTISET_SWAP),
+        Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.REVOLVING_DOOR).subList(2, 7))) {
+      final List<List<Integer>> visited = new ArrayList<List<Integer>>();
+      combinatoric.forEachChange(Visitor.of(state -> visited.add(Arrays.asList(state.clone()))));
+      assertEquals(combinatoric.toString(), list(combinatoric), visited);
+    }
+  }
+
+  @Test
+  public void visitorOfAcceptsAnActionOnASuperType() {
+    final List<Object> visited = new ArrayList<Object>();
+    Visitor<Integer> visitor = Visitor.of((Object[] state) -> visited.add(Arrays.asList(state.clone())));
+    Domain.of(1, 2, 3).choose(2).forEachChange(visitor);
+    assertEquals(list(Domain.of(1, 2, 3).choose(2)), visited);
+  }
+
+  @Test(expected = NullPointerException.class)
+  public void visitorOfRejectsANullAction() {
+    Visitor.of(null);
   }
 }

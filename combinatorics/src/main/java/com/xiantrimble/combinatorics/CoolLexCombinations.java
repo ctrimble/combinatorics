@@ -312,6 +312,6 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
   private void replace(int[] state, T[] element, int i, Visitor<? super T> visitor) {
     T oldValue = element[i];
     element[i] = values[state[i]];
-    visitor.replace(element[i], oldValue, i);
+    visitor.replace(i, oldValue, element[i]);
   }
 }

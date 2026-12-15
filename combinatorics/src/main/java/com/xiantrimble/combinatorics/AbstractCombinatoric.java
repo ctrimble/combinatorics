@@ -214,6 +214,21 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   protected abstract CombinatoricIterator<T> iterator(long fromIndex, long toIndex, long startIndex);
 
   /**
+   * Walks the ranks {@code fromIndex}, inclusive, to {@code toIndex}, exclusive, as
+   * {@link Combinatoric#forEachChange(Visitor)} does for the whole collection, and ends the
+   * visitor even if the walk throws.  Sub-lists walk their range with this method.  This
+   * implementation compares the elements of {@link #iterator(long, long, long)}; collections
+   * that can find their changes directly override it.
+   *
+   * @param fromIndex the rank of the first element.
+   * @param toIndex the rank after the last element.
+   * @param visitor the visitor to report the elements to.
+   */
+  void walkRange(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    ChangeWalker.walk(iterator(fromIndex, toIndex, 0), visitor);
+  }
+
+  /**
    * Computes the size of the result for the given length (k) and domain.
    * 
    * @param k the length of each result.
@@ -420,14 +435,8 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void forEachChange(Visitor<? super T> visitor) {
-      if(AbstractCombinatoric.this instanceof AbstractIndexedCombinatoric) {
-        ((AbstractIndexedCombinatoric<T>)AbstractCombinatoric.this).walkRange(fromIndex, toIndex, visitor);
-      }
-      else {
-        Combinatoric.super.forEachChange(visitor);
-      }
+      AbstractCombinatoric.this.walkRange(fromIndex, toIndex, visitor);
     }
 
     /**

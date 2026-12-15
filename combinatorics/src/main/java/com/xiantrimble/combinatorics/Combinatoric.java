@@ -235,8 +235,8 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * Visits every element of this collection, in its order, telling the visitor only what
    * changed since the element before.  The visitor gets
    * {@link Visitor#initialize(Object[])} with the first element, then one
-   * {@link Visitor#interchange(Object, int, Object, int)} or one
-   * {@link Visitor#replace(Object, Object, int)} for each position that changed, and
+   * {@link Visitor#interchange(int, int)} or one
+   * {@link Visitor#replace(int, Object, Object)} for each position that changed, and
    * {@link Visitor#visit()} once per element.  Use {@link #subList(long, long)} to visit a
    * range of ranks.
    *

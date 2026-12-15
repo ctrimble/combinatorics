@@ -243,6 +243,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
    * Walks the ranks {@code fromIndex}, inclusive, to {@code toIndex}, exclusive, with
    * {@link #walk(long, long, Visitor)}, and ends the visitor even if the walk throws.
    */
+  @Override
   final void walkRange(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     Objects.requireNonNull(visitor, "visitor");
     try {

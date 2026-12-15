@@ -29,14 +29,23 @@ Domain.of(1, 2, 3, 4).arrange(4)
       private Integer[] state;
 
       public void initialize(Integer[] state) { this.state = state; } // updated in place
-      public void interchange(Integer newA, int ai, Integer newB, int bi) { }
-      public void replace(Integer newValue, Integer oldValue, int i) { }
+      public void interchange(int i, int j) { }
+      public void replace(int i, Integer oldValue, Integer newValue) { }
       public void visit() { System.out.println(Arrays.toString(state)); }
     });
 ```
 
 Plain changes report a single `interchange` per result, so the visitor above could keep a running total, a hash or a
 cost in constant time per permutation.
+
+An `interchange` names the two positions, smaller first, and a `replace` names the position with its old and new
+values. The state array already holds the new values when either is called. To look at each result without tracking
+changes, use `Visitor.of`:
+
+```java
+Domain.of("a", "b", "c").choose(2)
+    .forEachChange(Visitor.of(state -> System.out.println(Arrays.toString(state))));
+```
 
 `forEachChange` works on any `Combinatoric`, and `subList(from, to)` limits it to a rank range.
 
