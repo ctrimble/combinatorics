@@ -124,12 +124,18 @@ public interface Combinatoric<T> extends List<T[]> {
   }
 
   /**
-   * Returns a generator that reports the elements of this collection, in its order, as
-   * change events.
+   * Visits every element of this collection, in its order, telling the visitor only what
+   * changed since the element before.  The visitor gets
+   * {@link Visitor#initialize(Object[])} with the first element, then one
+   * {@link Visitor#interchange(Object, int, Object, int)} or one
+   * {@link Visitor#replace(Object, Object, int)} for each position that changed, and
+   * {@link Visitor#visit()} once per element.  Use {@link #subList(long, long)} to visit a
+   * range of ranks.
    *
-   * @return the generator.
+   * @param visitor the visitor to report to.
+   * @throws NullPointerException if the visitor is null.
    */
-  default CombinatoricGenerator<T> generator() {
-    return new OrderedCombinatoricGenerator<T>(this);
+  default void forEachChange(Visitor<? super T> visitor) {
+    ChangeWalker.walk(iterator(), visitor);
   }
 }

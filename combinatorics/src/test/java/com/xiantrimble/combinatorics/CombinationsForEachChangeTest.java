@@ -19,28 +19,28 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class CombinationsGeneratorForwardTest extends AbstractCombinationIteratorTest {
+public class CombinationsForEachChangeTest extends AbstractCombinationIteratorTest {
 
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k) {
-    CombinatoricGenerator<Integer> combinationGenerator = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k).generator();
+    Combinatoric<Integer> combinations = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k);
     final List<List<Integer>> result = new ArrayList<List<Integer>>();
     final Integer[] state = new Integer[k];
-    combinationGenerator.setHandler(new AbstractCombinatoricHandler<Integer>() {
+    combinations.forEachChange(new Visitor<Integer>() {
       @Override
-      public void evaluate() {
+      public void visit() {
         result.add(Arrays.asList(Arrays.copyOf(state, state.length)));
       }
 
       @Override
-      public void init(Integer[] newState) {
+      public void initialize(Integer[] newState) {
         for(int i = 0; i < newState.length; i++) {
           state[i] = newState[i];
         }
       }
 
       @Override
-      public void swap(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(Integer newA, int ai, Integer newB, int bi) {
         state[ai] = newA;
         state[bi] = newB;
       }
@@ -50,7 +50,6 @@ public class CombinationsGeneratorForwardTest extends AbstractCombinationIterato
         state[i] = newValue;
       }
     });
-    combinationGenerator.execute();
 
     return result;
   }
@@ -58,24 +57,24 @@ public class CombinationsGeneratorForwardTest extends AbstractCombinationIterato
   @Override
   public List<List<Integer>> createCombinations(List<Integer> elements, int k,
       long fromIndex, long toIndex) {
-    CombinatoricGenerator<Integer> combinationGenerator = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k).generator();
+    Combinatoric<Integer> combinations = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).choose(k).subList(fromIndex, toIndex);
     final List<List<Integer>> result = new ArrayList<List<Integer>>();
     final Integer[] state = new Integer[k];
-    combinationGenerator.setHandler(new AbstractCombinatoricHandler<Integer>() {
+    combinations.forEachChange(new Visitor<Integer>() {
       @Override
-      public void evaluate() {
+      public void visit() {
         result.add(Arrays.asList(Arrays.copyOf(state, state.length)));
       }
 
       @Override
-      public void init(Integer[] newState) {
+      public void initialize(Integer[] newState) {
         for(int i = 0; i < newState.length; i++) {
           state[i] = newState[i];
         }
       }
 
       @Override
-      public void swap(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(Integer newA, int ai, Integer newB, int bi) {
         state[ai] = newA;
         state[bi] = newB;
       }
@@ -85,7 +84,6 @@ public class CombinationsGeneratorForwardTest extends AbstractCombinationIterato
         state[i] = newValue;
       }
     });
-    combinationGenerator.range(fromIndex, toIndex).execute();
 
     return result;
   }

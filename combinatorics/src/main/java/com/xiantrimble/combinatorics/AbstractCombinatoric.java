@@ -415,6 +415,17 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     public Spliterator<T[]> spliterator() {
       return Combinatoric.super.spliterator();
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void forEachChange(Visitor<? super T> visitor) {
+      if(AbstractCombinatoric.this instanceof AbstractIndexedCombinatoric) {
+        ChangeWalker.walk((AbstractIndexedCombinatoric<T>)AbstractCombinatoric.this, fromIndex, toIndex, visitor);
+      }
+      else {
+        Combinatoric.super.forEachChange(visitor);
+      }
+    }
   }
 
   /**

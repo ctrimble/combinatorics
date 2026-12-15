@@ -45,8 +45,8 @@ for (Integer[] combination : combinations.subList(100L, 500L)) {
 boolean present = combinations.contains(new Integer[] {1, 2, 3, 4, 5, 6});
 ```
 
-A sub-list is itself a `Combinatoric`, so it can be iterated, streamed, sliced again or turned into a
-[generator](/combinatorics/guides/change-events/).
+A sub-list is itself a `Combinatoric`, so it can be iterated, streamed, sliced again or walked with
+[`forEachChange`](/combinatorics/guides/change-events/).
 
 ## Cost
 

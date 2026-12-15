@@ -38,4 +38,4 @@ This is also a simple way to split work across machines: give each one a rank ra
 ## Arrays are fresh
 
 Each element a stream or iterator returns is a new array, so it is safe to keep, collect or hand to another thread.
-To avoid the allocation, use a [generator](/combinatorics/guides/change-events/), which updates one array in place.
+To avoid the allocation, use [`forEachChange`](/combinatorics/guides/change-events/), which updates one array in place.
