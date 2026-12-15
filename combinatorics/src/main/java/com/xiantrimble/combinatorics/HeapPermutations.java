@@ -403,4 +403,59 @@ public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
       scratch[bx] = t;
     }
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk runs the counters of Heap's algorithm in a loop and reports each step as it
+   * makes it: an interchange when it swaps two positions of the permutation, and a replace
+   * when it swaps a position of the permutation with one of the first {@code n - k}
+   * positions.  It compares no states and creates no element arrays.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    int[] scratch = newScratch();
+    unrank(fromIndex, state);
+    sync(state, scratch);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    int lo = Math.max(p, 1);
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      int i = lo;
+      while(i < n && scratch[COUNTERS + i] == i) {
+        i++;
+      }
+      pass(scratch, false);
+      int x = (i & 1) == 0 ? 0 : scratch[COUNTERS + i];
+      int si = i - p;
+      if(x >= p) {
+        // x < i, so the other position comes first.
+        int sx = x - p;
+        int t = state[si];
+        state[si] = state[sx];
+        state[sx] = t;
+        T value = element[si];
+        element[si] = element[sx];
+        element[sx] = value;
+        visitor.interchange(element[sx], sx, element[si], si);
+      }
+      else {
+        int bx = buffer + bufferIndex(scratch, x);
+        int t = state[si];
+        state[si] = scratch[bx];
+        scratch[bx] = t;
+        T oldValue = element[si];
+        element[si] = values[state[si]];
+        visitor.replace(element[si], oldValue, si);
+      }
+      scratch[COUNTERS + i]++;
+      for(int j = lo; j < i; j++) {
+        scratch[COUNTERS + j] = 0;
+      }
+      visitor.visit();
+    }
+  }
 }

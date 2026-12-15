@@ -420,7 +420,7 @@ public abstract class AbstractCombinatoric<T> extends AbstractList<T[]>
     @SuppressWarnings("unchecked")
     public void forEachChange(Visitor<? super T> visitor) {
       if(AbstractCombinatoric.this instanceof AbstractIndexedCombinatoric) {
-        ChangeWalker.walk((AbstractIndexedCombinatoric<T>)AbstractCombinatoric.this, fromIndex, toIndex, visitor);
+        ((AbstractIndexedCombinatoric<T>)AbstractCombinatoric.this).walkRange(fromIndex, toIndex, visitor);
       }
       else {
         Combinatoric.super.forEachChange(visitor);

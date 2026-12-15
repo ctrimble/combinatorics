@@ -354,4 +354,80 @@ public class SwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
     }
     return true;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the bit string rank of each level and the parity of the word over the
+   * levels up to each level in local arrays, steps the last level whose digit can move, and
+   * reports the interchange that the step makes.  It compares no states and creates no
+   * element arrays.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[n];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    long[] ranks = new long[distinct];
+    int[] parity = new int[distinct];
+    bitStringRanks(state, ranks, new int[n], new int[n]);
+    for(int level = 1, p = 0; level < distinct; level++) {
+      long size = levelSize[level];
+      long digit = p == 0 ? ranks[level] : size - 1 - ranks[level];
+      p = (int)((p & size & 1) ^ (digit & 1));
+      parity[level] = p;
+    }
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      int level = distinct - 1;
+      long rank = 0;
+      boolean increase = false;
+      for(; level >= 1; level--) {
+        rank = ranks[level];
+        // the bit string rank increases with the digit when the outer rank is even.
+        increase = parity[level - 1] == 0;
+        if(increase ? rank < levelSize[level] - 1 : rank > 0) {
+          break;
+        }
+      }
+      long next = increase ? rank + 1 : rank - 1;
+      int zeros = levelCount[level];
+      long positions = bitStrings.swap(Math.min(rank, next), zeros, levelLength[level] - zeros);
+      int first = (int)(positions >>> 32);
+      int second = (int)positions;
+      // the state positions of the two bits, among the positions that hold values of level
+      // at most level.
+      int minValue = distinct - 1 - level;
+      int a = -1;
+      int b = -1;
+      for(int p = 0, bit = 0; b < 0; p++) {
+        if(state[p] >= minValue) {
+          if(bit == first) {
+            a = p;
+          }
+          else if(bit == second) {
+            b = p;
+          }
+          bit++;
+        }
+      }
+      int t = state[a];
+      state[a] = state[b];
+      state[b] = t;
+      T value = element[a];
+      element[a] = element[b];
+      element[b] = value;
+      ranks[level] = next;
+      for(int l = level; l < distinct; l++) {
+        parity[l] ^= 1;
+      }
+      visitor.interchange(element[a], a, element[b], b);
+      visitor.visit();
+    }
+  }
 }

@@ -356,4 +356,101 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
     }
     return false;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * For up to 64 unique values, this walk keeps the free values in a bit mask and the
+   * direction of the list of suffixes at each position between steps, so it only looks at
+   * the positions that a step changes and the positions after them.  It changes the value of
+   * the last position that can move in the direction of its list, moves the positions after
+   * it to the start of their new lists, and reports the change over those positions: a
+   * replace, or an interchange when the step swaps two values of a set.  With more unique
+   * values it uses the walk of {@link AbstractIndexedCombinatoric}.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    if(distinct > Long.SIZE) {
+      super.walk(fromIndex, toIndex, visitor);
+      return;
+    }
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    // when every value can repeat k times, a used value is still free; for a set, it is not.
+    boolean exhaust = false;
+    for(int count : m) {
+      exhaust |= count < k;
+    }
+    long free = distinct == Long.SIZE ? -1L : (1L << distinct) - 1;
+    // the direction of the list of suffixes at each position, 1 when it is reversed.
+    int[] reversed = new int[k];
+    for(int pos = 0, r = 0; pos < k; pos++) {
+      reversed[pos] = r;
+      int value = state[pos];
+      r ^= Long.bitCount(free & ((1L << value) - 1)) & 1;
+      if(exhaust) {
+        free &= ~(1L << value);
+      }
+    }
+    int[] previous = state.clone();
+    int[] changed = new int[k];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      int pos = k - 1;
+      for(; pos >= 0; pos--) {
+        int value = state[pos];
+        if(exhaust) {
+          free |= 1L << value;
+        }
+        int down = reversed[pos];
+        long candidates;
+        int w;
+        if(down == 1) {
+          candidates = free & ((1L << value) - 1);
+          if(candidates == 0) {
+            continue;
+          }
+          w = Long.SIZE - 1 - Long.numberOfLeadingZeros(candidates);
+        }
+        else {
+          candidates = value == Long.SIZE - 1 ? 0 : free & (-1L << (value + 1));
+          if(candidates == 0) {
+            continue;
+          }
+          w = Long.numberOfTrailingZeros(candidates);
+        }
+        // the parity of the group of w decides the direction of the suffixes.
+        int suffixReversed = down ^ (Long.bitCount(free & ((1L << w) - 1)) & 1);
+        state[pos] = w;
+        if(exhaust) {
+          free &= ~(1L << w);
+        }
+        // the first suffix of the group, in its direction.
+        for(int p = pos + 1; p < k; p++) {
+          reversed[p] = suffixReversed;
+          int chosen;
+          if(suffixReversed == 1) {
+            chosen = Long.SIZE - 1 - Long.numberOfLeadingZeros(free);
+            suffixReversed = 1 ^ ((Long.bitCount(free) - 1) & 1);
+          }
+          else {
+            chosen = Long.numberOfTrailingZeros(free);
+          }
+          state[p] = chosen;
+          if(exhaust) {
+            free &= ~(1L << chosen);
+          }
+        }
+        break;
+      }
+      ChangeWalker.report(previous, state, pos, k, values, element, changed, visitor);
+      visitor.visit();
+    }
+  }
 }
