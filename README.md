@@ -115,10 +115,11 @@ for (Integer[] permutation : permutations) {
 
 Without an `order()` call, combinations and permutations are listed in
 lexicographic order. Pass a
-`CombinationOrder` or `PermutationOrder` to `order()` to choose another. Every order
-except `REFLECTED`, `MYRVOLD_RUSKEY`, `MULTISET_SWAP`, `STEINHAUS_JOHNSON_TROTTER`, `COOL_LEX`, `CHASE`
-and `EADES_MCKAY` supports any repeated elements in the domain and any length, and
-`unrank(long)` and `rank(T[])` rank and unrank in that order:
+`CombinationOrder` or `PermutationOrder` to `order()` to choose another.
+`LEXICOGRAPHIC`, `COLEXICOGRAPHIC`, `REVOLVING_DOOR` and `TWO_CHANGE` support any
+repeated elements in the domain and any length, and the other orders limit one or
+the other, as the table below says. Every order ranks and unranks with
+`unrank(long)` and `rank(T[])` in its own order:
 
 ```java
 import com.xiantrimble.combinatorics.CombinationOrder;
@@ -147,6 +148,7 @@ Combinatoric<Integer> lex =
 | `TWO_CHANGE` | | A near Gray code for any domain and any length, where each step makes one change and a few steps make two, see below |
 | `MYRVOLD_RUSKEY` | | Linear-time ranking and unranking for domains without like elements, see below |
 | `STEINHAUS_JOHNSON_TROTTER` | | Plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
+| `HEAP` | | Heap's algorithm, where each permutation differs from the one before it by swapping two positions; domains without like elements only, see below |
 | `COOL_LEX` | Each combination rotates a prefix of the one before it, see below | Each permutation moves one element of the one before it to the front, see below |
 
 ### Gray Codes
@@ -242,6 +244,20 @@ Adjacent transpositions cannot list the permutations of most domains with like
 elements: each swap changes the parity of the number of inversions, and four
 of the six arrangements of `1, 1, 2, 2` are even, so no list can alternate. Those
 domains are rejected, unless `k` is at most one, where no value can repeat.
+
+`PermutationOrder.HEAP` is Heap's algorithm (Heap 1963), in the form of
+Sedgewick's survey (1977). Each permutation differs from the one before it by
+swapping two positions, which need not be adjacent:
+
+```java
+// [1, 2, 3], [2, 1, 3], [3, 1, 2], [1, 3, 2], [2, 3, 1], [3, 2, 1]
+Combinatoric<Integer> heap =
+    Domain.of(1, 2, 3).arrange(3).order(PermutationOrder.HEAP);
+```
+
+Shorter permutations differ by a swap or by replacing one value. Like plain
+changes, Heap's order needs values that do not repeat, unless `k` is at most one,
+and ranking and unranking take `O(n * k)` steps for `n` values.
 
 `PermutationOrder.TWO_CHANGE` covers the domains and lengths that `REFLECTED`
 and `MULTISET_SWAP` reject, including shorter permutations with restricted repetition.
