@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.Callable;
 
+import com.xiantrimble.combinatorics.CombMathUtils;
 import com.xiantrimble.combinatorics.Combinatoric;
 import com.xiantrimble.combinatorics.Domain;
 
@@ -216,11 +217,9 @@ public final class Comb implements Callable<Integer> {
     for(Integer id : domain) {
       multiplicities[id]++;
     }
-    BigInteger total = k > domain.length
-        ? BigInteger.ZERO
-        : type == Type.COMBINATION
-        ? Counts.combinations(k, multiplicities)
-        : Counts.permutations(k, multiplicities);
+    BigInteger total = type == Type.COMBINATION
+        ? CombMathUtils.exactC(k, multiplicities)
+        : CombMathUtils.exactP(k, multiplicities);
 
     try {
       if(count) {

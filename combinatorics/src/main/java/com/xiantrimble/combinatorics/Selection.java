@@ -83,7 +83,7 @@ public final class Selection<T> extends DelegatingCombinatoric<T> {
    * @return the exact number of combinations.
    */
   public BigInteger exactSize() {
-    return ExactCounts.combinations(k, domain.restrictRank(k).toMultiplicity());
+    return CombMathUtils.exactC(k, domain.toMultiplicity());
   }
 
   @Override

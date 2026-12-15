@@ -138,7 +138,7 @@ public enum CombinationOrder {
       throw new IllegalArgumentException(
           Requirement.unsupported(requirement.reason(name(), k, domain), supportedOrders(k, domain)));
     }
-    Requirement.checkSize(ExactCounts.combinations(k, domain.restrictRank(k).toMultiplicity()), "combinations");
+    Requirement.checkSize(CombMathUtils.exactC(k, domain.toMultiplicity()), "combinations");
     switch (this) {
       case LEXICOGRAPHIC:
         return new Combinations<T>(k, domain);

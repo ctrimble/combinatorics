@@ -15,18 +15,19 @@
  */
 package com.xiantrimble.combinatorics;
 
-import java.util.ArrayList;
+import java.math.BigInteger;
 import java.util.Arrays;
 
 /**
- * Math methods for counting combinations and permutations of a domain that may
- * contain duplicate elements (i.e. multiplicities).
+ * Counts the combinations and permutations of a domain whose values can repeat.
  *
- * The {@code c} and {@code p} families return the number of combinations and
- * permutations, respectively, of a given rank {@code k} drawn from a domain
- * described by its multiplicities, while the {@code compareC} and
- * {@code compareP} families compare that count against a value without fully
- * computing it.
+ * <p>
+ * A domain is described by its repetition: one entry per distinct value, giving how many
+ * times that value can appear in a result, as returned by {@link Domain#toMultiplicity()}.
+ * The {@code c} methods count combinations and the {@code p} methods count permutations.
+ * They return a {@code long} and throw {@link ArithmeticException} when the count does not
+ * fit; {@link #exactC(int, int...)} and {@link #exactP(int, int...)} return the exact count
+ * as a {@link BigInteger}.
  *
  * @author Christian Trimble
  *
@@ -37,431 +38,376 @@ public final class CombMathUtils {
   }
 
   /**
-   * Returns the number of combinations of length {@code k} from a domain's
-   * multiplicity.
+   * Returns the number of combinations of length {@code k} from a domain's repetition.
    *
-   * @param k the rank of the combinations to count.
-   * @param m the multiplicity of the domain elements.
-   * @return the number of combinations of length {@code k} from the domain
-   *     multiplicity {@code m}.
+   * @param k the length of the combinations.
+   * @param repetition how many times each distinct value can appear.
+   * @return the number of combinations of length {@code k}.
+   * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
+   *     {@link #exactC(int, int...)} for the exact count.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static long c(int k, int... m) {
-    return c(k, buildMultiplicityGroup(m));
+  public static long c(int k, int... repetition) {
+    return c(k, repetition, 0, repetition.length);
   }
 
   /**
-   * Returns the number of combinations of length {@code k} from a sub-range of a
-   * domain's multiplicity.
+   * Returns the number of combinations of length {@code k} from a range of a domain's
+   * repetition.
    *
-   * @param k the rank of the combinations to count.
-   * @param m the multiplicity of the domain elements.
-   * @param from the start index (inclusive) of the multiplicity range to use.
-   * @param to the end index (exclusive) of the multiplicity range to use.
-   * @return the number of combinations of length {@code k} from the given
-   *     multiplicity range.
+   * @param k the length of the combinations.
+   * @param repetition how many times each distinct value can appear.
+   * @param from the start index (inclusive) of the range to use.
+   * @param to the end index (exclusive) of the range to use.
+   * @return the number of combinations of length {@code k} from the range.
+   * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
+   *     {@link #exactC(int, int[], int, int)} for the exact count.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static long c(int k, int[] m, int from, int to) {
-    return c(k, buildMultiplicityGroup(m, from, to));
-  }
-
-  private static long c(int k, MultiplicityGroup group) {
-    if(k == 0) return 1;
-    if(group == null) return 0;
-    long result = 0;
-
-    // iterative work stack of partial counting states
-    ArrayList<CombinationCountFrame> stack = new ArrayList<>();
-
-    // seed with the initial partial counting state
-    stack.add(0, new CombinationCountFrame().init(k, group, group.multiplicity, 0, 1));
-
-    while(!stack.isEmpty()) {
-      CombinationCountFrame frame = stack.remove(0);
-
-      MultiplicityGroup current = frame.group;
-
-      if(frame.remainingRank > (current.groupSize + frame.leftDistinct) * frame.level + current.rightCount) {
-        continue;
-      }
-
-      for(int e = 0; e <= frame.group.groupSize + frame.leftDistinct && e * frame.level <= frame.remainingRank; e++) {
-        int nextRemainingRank = frame.remainingRank - (e * frame.level);
-        int nextLevel = frame.level - 1;
-        long nextWays = frame.ways * MathUtils.binomialCoefficient(frame.group.groupSize + frame.leftDistinct, e);
-
-        if(nextRemainingRank == 0) {
-          result += nextWays;
+  public static long c(int k, int[] repetition, int from, int to) {
+    int[] r = clamp(k, repetition, from, to);
+    if(r == null) {
+      return 0;
+    }
+    // ways[t] is the number of combinations of length t from the values seen so far.  Only
+    // lengths that the remaining values can still fill to k are kept, so every kept count
+    // is at most the final count, and an overflow means the final count overflows.
+    long remaining = total(r);
+    long[] ways = new long[k + 1];
+    ways[0] = 1;
+    for(int value : r) {
+      remaining -= value;
+      int low = (int)Math.max(0, k - remaining);
+      long[] next = new long[k + 1];
+      for(int t = 0; t <= k; t++) {
+        if(ways[t] == 0) {
           continue;
         }
-
-        else if(nextLevel == 0) continue;
-
-        else if(frame.group.next == null || frame.group.next.multiplicity < nextLevel) {
-          int nextLeftDistinct = frame.leftDistinct - e;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group, nextLevel, nextLeftDistinct, nextWays));
-        }
-
-        else {
-          int nextLeftDistinct = frame.leftDistinct - e + current.groupSize;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group.next, nextLevel, nextLeftDistinct, nextWays));
+        for(int j = Math.max(0, low - t); j <= value && t + j <= k; j++) {
+          next[t + j] = Math.addExact(next[t + j], ways[t]);
         }
       }
+      ways = next;
     }
-
-    return result;
+    return ways[k];
   }
 
   /**
-   * Compares the number of combinations of length {@code k} from a domain's
-   * multiplicity against a value.
+   * Returns the exact number of combinations of length {@code k} from a domain's
+   * repetition.
    *
-   * @param k the rank of the combinations to count.
-   * @param m the multiplicity of the domain elements.
-   * @param value the value to compare the combination count against.
-   * @return a negative integer, zero, or a positive integer if the count is less
-   *     than, equal to, or greater than {@code value}.
+   * @param k the length of the combinations.
+   * @param repetition how many times each distinct value can appear.
+   * @return the number of combinations of length {@code k}.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static int compareC(int k, int[] m, long value) {
-    return compareC(k, m, 0, m.length, value);
+  public static BigInteger exactC(int k, int... repetition) {
+    return exactC(k, repetition, 0, repetition.length);
   }
 
   /**
-   * Compares the number of combinations of length {@code k} from a sub-range of a
-   * domain's multiplicity against a value.
+   * Returns the exact number of combinations of length {@code k} from a range of a domain's
+   * repetition.
    *
-   * @param k the rank of the combinations to count.
-   * @param m the multiplicity of the domain elements.
-   * @param from the start index (inclusive) of the multiplicity range to use.
-   * @param to the end index (exclusive) of the multiplicity range to use.
-   * @param value the value to compare the combination count against.
-   * @return a negative integer, zero, or a positive integer if the count is less
-   *     than, equal to, or greater than {@code value}.
+   * @param k the length of the combinations.
+   * @param repetition how many times each distinct value can appear.
+   * @param from the start index (inclusive) of the range to use.
+   * @param to the end index (exclusive) of the range to use.
+   * @return the number of combinations of length {@code k} from the range.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static int compareC(int k, int[] m, int from, int to, long value) {
-    return compareC(k, buildMultiplicityGroup(m, from, to), value);
-  }
-
-  private static int compareC(int k, MultiplicityGroup group, long value) {
-    if(k == 0) return 1 < value ? -1 : 1 == value ? 0 : 1;
-    if(group == null) return 0 < value ? -1 : 0 == value ? 0 : 1;
-    long result = 0;
-
-    ArrayList<CombinationCountFrame> stack = new ArrayList<>();
-    stack.add(0, new CombinationCountFrame().init(k, group, group.multiplicity, 0, 1));
-
-    while(!stack.isEmpty()) {
-      CombinationCountFrame frame = stack.remove(0);
-
-      MultiplicityGroup current = frame.group;
-
-      if(frame.remainingRank > (current.groupSize + frame.leftDistinct) * frame.level + current.rightCount) {
-        continue;
-      }
-
-      for(int e = 0; e <= frame.group.groupSize + frame.leftDistinct && e * frame.level <= frame.remainingRank; e++) {
-        int nextRemainingRank = frame.remainingRank - (e * frame.level);
-        int nextLevel = frame.level - 1;
-        long nextWays = frame.ways * MathUtils.binomialCoefficient(frame.group.groupSize + frame.leftDistinct, e);
-
-        if(nextRemainingRank == 0) {
-          result += nextWays;
-          if(result > value) return 1;
+  public static BigInteger exactC(int k, int[] repetition, int from, int to) {
+    int[] r = clamp(k, repetition, from, to);
+    if(r == null) {
+      return BigInteger.ZERO;
+    }
+    // the coefficient of x^k in the product of (1 + x + ... + x^r) over each repetition r
+    BigInteger[] ways = start(k);
+    for(int value : r) {
+      BigInteger[] next = zeros(k);
+      for(int t = 0; t <= k; t++) {
+        if(ways[t].signum() == 0) {
           continue;
         }
-
-        else if(nextLevel == 0) continue;
-
-        else if(frame.group.next == null || frame.group.next.multiplicity < nextLevel) {
-          int nextLeftDistinct = frame.leftDistinct - e;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group, nextLevel, nextLeftDistinct, nextWays));
-        }
-
-        else {
-          int nextLeftDistinct = frame.leftDistinct - e + current.groupSize;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group.next, nextLevel, nextLeftDistinct, nextWays));
+        for(int j = 0; j <= value && t + j <= k; j++) {
+          next[t + j] = next[t + j].add(ways[t]);
         }
       }
+      ways = next;
     }
-
-    return result < value ? -1 : 0;
+    return ways[k];
   }
 
   /**
-   * A single frame in the iterative combination/permutation counting.
+   * Compares the number of combinations of length {@code k} from a domain's repetition
+   * against a value.
    *
-   * Each frame records how much of the rank is still unresolved, which distinct
-   * multiplicity group to consider next, and the running product of the choices
-   * made so far.
+   * @param k the length of the combinations.
+   * @param repetition how many times each distinct value can appear.
+   * @param value the value to compare the count against.
+   * @return a negative integer, zero, or a positive integer if the count is less than,
+   *     equal to, or greater than {@code value}.
    */
-  public static class CombinationCountFrame {
-    /** the number of elements still to be placed in the combination. */
-    public int remainingRank = 0;
-    /** the next distinct multiplicity group to consider. */
-    public MultiplicityGroup group = null;
-    /** the current multiplicity level; it starts at the group's multiplicity and is decremented by one on each step. */
-    public int level = 0;
-    /** the number of distinct unused elements available to the left, offset by elements already used at this level. */
-    public int leftDistinct = 0;
-    /** the running product of the number of ways the combination can be formed so far. */
-    public long ways = 0;
-    /** the permutation denominator component, used only when counting permutations. */
-    public long permutationDenominator = 1;
+  public static int compareC(int k, int[] repetition, long value) {
+    return compareC(k, repetition, 0, repetition.length, value);
+  }
 
-    public CombinationCountFrame init(int remainingRank, MultiplicityGroup group, int level, int leftDistinct, long ways) {
-      this.remainingRank = remainingRank;
-      this.group = group;
-      this.level = level;
-      this.leftDistinct = leftDistinct;
-      this.ways = ways;
-      return this;
+  /**
+   * Compares the number of combinations of length {@code k} from a range of a domain's
+   * repetition against a value.
+   *
+   * @param k the length of the combinations.
+   * @param repetition how many times each distinct value can appear.
+   * @param from the start index (inclusive) of the range to use.
+   * @param to the end index (exclusive) of the range to use.
+   * @param value the value to compare the count against.
+   * @return a negative integer, zero, or a positive integer if the count is less than,
+   *     equal to, or greater than {@code value}.
+   */
+  public static int compareC(int k, int[] repetition, int from, int to, long value) {
+    try {
+      return Long.compare(c(k, repetition, from, to), value);
     }
-
-    public CombinationCountFrame init(int remainingRank, MultiplicityGroup group, int level, int leftDistinct, long ways, long permutationDenominator) {
-      this.remainingRank = remainingRank;
-      this.group = group;
-      this.level = level;
-      this.leftDistinct = leftDistinct;
-      this.ways = ways;
-      this.permutationDenominator = permutationDenominator;
-      return this;
-    }
-
-    public String toString() {
-      return "{remainingRank:" + remainingRank + ", group:" + group + ", level:" + level + ", leftDistinct:" + leftDistinct + ", ways:" + ways + ", pd:" + permutationDenominator + "}";
+    catch(ArithmeticException tooMany) {
+      return 1;
     }
   }
 
   /**
-   * A group of domain elements that share the same multiplicity.
+   * Returns the number of permutations of length {@code k} from a domain's repetition.
    *
-   * When a domain contains several elements with identical multiplicity values,
-   * those elements are grouped together here so they can be handled as a single
-   * unit during counting.
+   * @param k the length of the permutations.
+   * @param repetition how many times each distinct value can appear.
+   * @return the number of permutations of length {@code k}.
+   * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
+   *     {@link #exactP(int, int...)} for the exact count.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  private static class MultiplicityGroup {
-    /** the multiplicity value shared by every element in this group. */
-    public final int multiplicity;
-    /** the number of elements (types) that share this multiplicity value. */
-    public final int groupSize;
-    /** the total number of elements contained in the groups reachable via {@link #next}. */
-    public final int rightCount;
-
-    public final MultiplicityGroup next;
-
-    public MultiplicityGroup(int multiplicity, int groupSize, int rightCount, MultiplicityGroup next) {
-      this.multiplicity = multiplicity;
-      this.groupSize = groupSize;
-      this.rightCount = rightCount;
-      this.next = next;
-    }
-
-    public String toString() {
-      return "{multiplicity:" + multiplicity + ", groupSize:" + groupSize + ", rightCount:" + rightCount + "}";
-    }
-  }
-
-  private static MultiplicityGroup buildMultiplicityGroup(int[] m) {
-    return buildMultiplicityGroup(m, 0, m.length);
-  }
-
-  private static MultiplicityGroup buildMultiplicityGroup(int[] m, int from, int to) {
-    int[] mSorted = Arrays.copyOfRange(m, from, to);
-    // HPROC is telling me this is a problem, but the built in array factory
-    // produces arrays that are not the exact length specified.  Something should
-    // be done to recycle this memory.
-    // int[] mSorted = ArrayFactory.INTS_FACTORY.array(m.length);
-    // for( int i = 0; i < m.length; i++) { mSorted[i] = m[i]; }
-    Arrays.sort(mSorted);
-
-    // group the distinct values in ascending order
-    int rightCount = 0;
-    MultiplicityGroup head = null;
-    for(int i = 0; i < mSorted.length; ) {
-      int groupSize = 1;
-      for(; i + groupSize < mSorted.length && mSorted[i] == mSorted[i + groupSize]; groupSize++);
-      head = mSorted[i] == 0 ? head : new MultiplicityGroup(mSorted[i], groupSize, rightCount, head);
-      rightCount += (mSorted[i] * groupSize);
-      i += groupSize;
-    }
-
-    // Add recycling code here when debugged.
-    // ArrayFactory.INTS_FACTORY.recycle(mSorted);
-
-    return head;
+  public static long p(int k, int... repetition) {
+    return p(k, repetition, 0, repetition.length);
   }
 
   /**
-   * Returns the number of permutations of length {@code k} from a sub-range of a
-   * domain's multiplicity.
+   * Returns the number of permutations of length {@code k} from a range of a domain's
+   * repetition.
    *
-   * @param k the rank of the permutations to count.
-   * @param m the multiplicity of the domain elements.
-   * @param from the start index (inclusive) of the multiplicity range to use.
-   * @param to the end index (exclusive) of the multiplicity range to use.
-   * @return the number of permutations of length {@code k} from the given
-   *     multiplicity range.
+   * @param k the length of the permutations.
+   * @param repetition how many times each distinct value can appear.
+   * @param from the start index (inclusive) of the range to use.
+   * @param to the end index (exclusive) of the range to use.
+   * @return the number of permutations of length {@code k} from the range.
+   * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
+   *     {@link #exactP(int, int[], int, int)} for the exact count.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static long p(int k, int[] m, int from, int to) {
-    return p(k, buildMultiplicityGroup(m, from, to));
-  }
-
-  /**
-   * Returns the number of permutations of length {@code k} from a domain's
-   * multiplicity.
-   *
-   * @param k the rank of the permutations to count.
-   * @param m the multiplicity of the domain elements.
-   * @return the number of permutations of length {@code k} from the domain
-   *     multiplicity {@code m}.
-   */
-  public static long p(int k, int... m) {
-    return p(k, buildMultiplicityGroup(m));
-  }
-
-  private static long p(int k, MultiplicityGroup group) {
-    if(k == 0) return 1;
-    if(group == null) return 0;
-    long result = 0;
-
-    ArrayList<CombinationCountFrame> stack = new ArrayList<>();
-    stack.add(0, new CombinationCountFrame().init(k, group, group.multiplicity, 0, 1, 1));
-
-    while(!stack.isEmpty()) {
-      CombinationCountFrame frame = stack.remove(0);
-
-      MultiplicityGroup current = frame.group;
-
-      if(frame.remainingRank > (current.groupSize + frame.leftDistinct) * frame.level + current.rightCount) {
-        continue;
-      }
-
-      for(int e = 0; e <= frame.group.groupSize + frame.leftDistinct && e * frame.level <= frame.remainingRank; e++) {
-        int nextRemainingRank = frame.remainingRank - (e * frame.level);
-        int nextLevel = frame.level - 1;
-        long nextWays = frame.ways * MathUtils.binomialCoefficient(frame.group.groupSize + frame.leftDistinct, e);
-        long nextPermutationDenominator = frame.permutationDenominator * MathUtils.pow(MathUtils.factorial(frame.level), e);
-
-        if(nextRemainingRank == 0) {
-          result += (nextWays * (MathUtils.factorial(k) / nextPermutationDenominator));
+  public static long p(int k, int[] repetition, int from, int to) {
+    int[] r = clamp(k, repetition, from, to);
+    if(r == null) {
+      return 0;
+    }
+    // ways[t] is the number of permutations of length t from the values seen so far.  As in
+    // c, only lengths that can still reach k are kept, so every kept count, and every
+    // binomial coefficient that multiplies one, is at most the final count.
+    long remaining = total(r);
+    long[] ways = new long[k + 1];
+    ways[0] = 1;
+    for(int value : r) {
+      remaining -= value;
+      int low = (int)Math.max(0, k - remaining);
+      long[] next = new long[k + 1];
+      for(int t = 0; t <= k; t++) {
+        if(ways[t] == 0 || t + Math.min(value, k - t) < low) {
           continue;
         }
-
-        else if(nextLevel == 0) continue;
-
-        else if(frame.group.next == null || frame.group.next.multiplicity < nextLevel) {
-          int nextLeftDistinct = frame.leftDistinct - e;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group, nextLevel, nextLeftDistinct, nextWays, nextPermutationDenominator));
-        }
-
-        else {
-          int nextLeftDistinct = frame.leftDistinct - e + current.groupSize;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group.next, nextLevel, nextLeftDistinct, nextWays, nextPermutationDenominator));
+        long choose = 1; // C(t + j, j)
+        for(int j = 0; j <= value && t + j <= k; j++) {
+          if(j > 0) {
+            choose = nextBinomial(choose, t + j, j);
+          }
+          if(t + j >= low) {
+            next[t + j] = Math.addExact(next[t + j], Math.multiplyExact(ways[t], choose));
+          }
         }
       }
+      ways = next;
     }
-
-    return result;
+    return ways[k];
   }
 
   /**
-   * Compares the number of permutations of length {@code k} from a sub-range of a
-   * domain's multiplicity against a value.
+   * Returns the exact number of permutations of length {@code k} from a domain's
+   * repetition.
    *
-   * @param k the rank of the permutations to count.
-   * @param m the multiplicity of the domain elements.
-   * @param from the start index (inclusive) of the multiplicity range to use.
-   * @param to the end index (exclusive) of the multiplicity range to use.
-   * @param value the value to compare the permutation count against.
-   * @return a negative integer, zero, or a positive integer if the count is less
-   *     than, equal to, or greater than {@code value}.
+   * @param k the length of the permutations.
+   * @param repetition how many times each distinct value can appear.
+   * @return the number of permutations of length {@code k}.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static int compareP(int k, int[] m, int from, int to, long value) {
-    return compareP(k, buildMultiplicityGroup(m, from, to), value);
+  public static BigInteger exactP(int k, int... repetition) {
+    return exactP(k, repetition, 0, repetition.length);
   }
 
   /**
-   * Compares the number of permutations of length {@code k} from a domain's
-   * multiplicity against a value.
+   * Returns the exact number of permutations of length {@code k} from a range of a domain's
+   * repetition.
    *
-   * @param k the rank of the permutations to count.
-   * @param m the multiplicity of the domain elements.
-   * @param value the value to compare the permutation count against.
-   * @return a negative integer, zero, or a positive integer if the count is less
-   *     than, equal to, or greater than {@code value}.
+   * @param k the length of the permutations.
+   * @param repetition how many times each distinct value can appear.
+   * @param from the start index (inclusive) of the range to use.
+   * @param to the end index (exclusive) of the range to use.
+   * @return the number of permutations of length {@code k} from the range.
+   * @throws IllegalArgumentException if a repetition is negative.
    */
-  public static int compareP(int k, int[] m, long value) {
-    return compareP(k, buildMultiplicityGroup(m), value);
-  }
-
-  private static int compareP(int k, MultiplicityGroup group, long value) {
-    if(k == 0) return 1 < value ? -1 : value == 1 ? 0 : 1;
-    if(group == null) return 0 < value ? -1 : value == 0 ? 0 : 1;
-    long result = 0;
-
-    ArrayList<CombinationCountFrame> stack = new ArrayList<>();
-    stack.add(0, new CombinationCountFrame().init(k, group, group.multiplicity, 0, 1, 1));
-
-    while(!stack.isEmpty()) {
-      CombinationCountFrame frame = stack.remove(0);
-
-      MultiplicityGroup current = frame.group;
-
-      if(frame.remainingRank > (current.groupSize + frame.leftDistinct) * frame.level + current.rightCount) {
-        continue;
-      }
-
-      for(int e = 0; e <= frame.group.groupSize + frame.leftDistinct && e * frame.level <= frame.remainingRank; e++) {
-        int nextRemainingRank = frame.remainingRank - (e * frame.level);
-        int nextLevel = frame.level - 1;
-        long nextWays = frame.ways * MathUtils.binomialCoefficient(frame.group.groupSize + frame.leftDistinct, e);
-        long nextPermutationDenominator = frame.permutationDenominator * MathUtils.pow(MathUtils.factorial(frame.level), e);
-
-        if(nextRemainingRank == 0) {
-          result += (nextWays * (MathUtils.factorial(k) / nextPermutationDenominator));
-          if(result > value) return 1;
+  public static BigInteger exactP(int k, int[] repetition, int from, int to) {
+    int[] r = clamp(k, repetition, from, to);
+    if(r == null) {
+      return BigInteger.ZERO;
+    }
+    // placing j copies of a value among t + j positions, where the other t positions
+    // already hold an arrangement, can be done in C(t + j, j) ways
+    BigInteger[] ways = start(k);
+    for(int value : r) {
+      BigInteger[] next = zeros(k);
+      for(int t = 0; t <= k; t++) {
+        if(ways[t].signum() == 0) {
           continue;
         }
-
-        else if(nextLevel == 0) continue;
-
-        else if(frame.group.next == null || frame.group.next.multiplicity < nextLevel) {
-          int nextLeftDistinct = frame.leftDistinct - e;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group, nextLevel, nextLeftDistinct, nextWays, nextPermutationDenominator));
-        }
-
-        else {
-          int nextLeftDistinct = frame.leftDistinct - e + current.groupSize;
-          stack.add(0, new CombinationCountFrame().init(nextRemainingRank, frame.group.next, nextLevel, nextLeftDistinct, nextWays, nextPermutationDenominator));
+        BigInteger choose = BigInteger.ONE;
+        for(int j = 0; j <= value && t + j <= k; j++) {
+          if(j > 0) {
+            choose = choose.multiply(BigInteger.valueOf(t + j)).divide(BigInteger.valueOf(j));
+          }
+          next[t + j] = next[t + j].add(ways[t].multiply(choose));
         }
       }
+      ways = next;
     }
-
-    return result < value ? -1 : 0;
+    return ways[k];
   }
 
   /**
-   * Returns the total number of combinations that can be formed from the entire
-   * domain of a multiplicity.
+   * Compares the number of permutations of length {@code k} from a domain's repetition
+   * against a value.
    *
-   * @param m the multiplicity of the domain elements.
-   * @return the total number of combinations from the domain multiplicity {@code m}.
+   * @param k the length of the permutations.
+   * @param repetition how many times each distinct value can appear.
+   * @param value the value to compare the count against.
+   * @return a negative integer, zero, or a positive integer if the count is less than,
+   *     equal to, or greater than {@code value}.
    */
-  public static long cAll(int... m) {
-    int total = 0;
-    for(int i = 0; i < m.length; total += m[i], i++);
-    return c(total, buildMultiplicityGroup(m, 0, m.length));
+  public static int compareP(int k, int[] repetition, long value) {
+    return compareP(k, repetition, 0, repetition.length, value);
   }
 
   /**
-   * Returns the total number of permutations that can be formed from the entire
-   * domain of a multiplicity.
+   * Compares the number of permutations of length {@code k} from a range of a domain's
+   * repetition against a value.
    *
-   * @param m the multiplicity of the domain elements.
-   * @return the total number of permutations from the domain multiplicity {@code m}.
+   * @param k the length of the permutations.
+   * @param repetition how many times each distinct value can appear.
+   * @param from the start index (inclusive) of the range to use.
+   * @param to the end index (exclusive) of the range to use.
+   * @param value the value to compare the count against.
+   * @return a negative integer, zero, or a positive integer if the count is less than,
+   *     equal to, or greater than {@code value}.
    */
-  public static long pAll(int... m) {
-    int total = 0;
-    for(int i = 0; i < m.length; total += m[i], i++);
-    return p(total, buildMultiplicityGroup(m, 0, m.length));
+  public static int compareP(int k, int[] repetition, int from, int to, long value) {
+    try {
+      return Long.compare(p(k, repetition, from, to), value);
+    }
+    catch(ArithmeticException tooMany) {
+      return 1;
+    }
+  }
+
+  /**
+   * Returns the number of combinations that use every element of a domain, which is always
+   * one: the whole domain is a single combination.
+   *
+   * @param repetition how many times each distinct value can appear.
+   * @return the number of combinations of every element.
+   * @throws IllegalArgumentException if a repetition is negative.
+   */
+  public static long cAll(int... repetition) {
+    return c(fullLength(repetition), repetition);
+  }
+
+  /**
+   * Returns the number of permutations that use every element of a domain.
+   *
+   * @param repetition how many times each distinct value can appear.
+   * @return the number of permutations of every element.
+   * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
+   *     {@link #exactP(int, int...)} for the exact count.
+   * @throws IllegalArgumentException if a repetition is negative.
+   */
+  public static long pAll(int... repetition) {
+    return p(fullLength(repetition), repetition);
+  }
+
+  private static int fullLength(int[] repetition) {
+    long total = 0;
+    for(int value : repetition) {
+      total += value;
+    }
+    return Math.toIntExact(total);
+  }
+
+  /**
+   * Copies a range of a repetition, with each value clamped to k.
+   *
+   * @return the clamped range, or null when no result of length k exists.
+   */
+  private static int[] clamp(int k, int[] repetition, int from, int to) {
+    int[] r = Arrays.copyOfRange(repetition, from, to);
+    for(int i = 0; i < r.length; i++) {
+      if(r[i] < 0) {
+        throw new IllegalArgumentException("repetition must not be negative, but was " + r[i]);
+      }
+      r[i] = Math.min(r[i], Math.max(k, 0));
+    }
+    if(k < 0 || total(r) < k) {
+      return null;
+    }
+    return r;
+  }
+
+  private static long total(int[] r) {
+    long total = 0;
+    for(int value : r) {
+      total += value;
+    }
+    return total;
+  }
+
+  /**
+   * Returns C(n, j) given C(n - 1, j - 1), without an intermediate value larger than the
+   * result: j divides previous * n, so dividing out their common factor first leaves j / g
+   * dividing n.
+   */
+  private static long nextBinomial(long previous, int n, int j) {
+    long g = gcd(previous, j);
+    return Math.multiplyExact(previous / g, n / (j / g));
+  }
+
+  private static long gcd(long a, long b) {
+    while(b != 0) {
+      long t = a % b;
+      a = b;
+      b = t;
+    }
+    return a;
+  }
+
+  private static BigInteger[] start(int k) {
+    BigInteger[] ways = zeros(k);
+    ways[0] = BigInteger.ONE;
+    return ways;
+  }
+
+  private static BigInteger[] zeros(int k) {
+    BigInteger[] values = new BigInteger[k + 1];
+    Arrays.fill(values, BigInteger.ZERO);
+    return values;
   }
 }
