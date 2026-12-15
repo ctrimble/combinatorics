@@ -214,8 +214,8 @@ public class FluentBuilderTest {
   }
 
   @Test(expected = ArithmeticException.class)
-  public void ordersRejectCountsPastLongMaxValue() {
-    distinct(30).arrangeAll().order(PermutationOrder.HEAP);
+  public void ordersRejectLongSizePastLongMaxValue() {
+    distinct(30).arrangeAll().order(PermutationOrder.HEAP).longSize();
   }
 
   @Test(expected = ArithmeticException.class)

@@ -93,8 +93,9 @@ Ask before you pick with `supportedOrders()`:
 Domain.of(1, 1, 2, 2).arrange(3).supportedOrders(); // [LEXICOGRAPHIC, TWO_CHANGE]
 ```
 
-`order()` also throws `ArithmeticException` when there are more than `Long.MAX_VALUE` results, because a
-`Combinatoric` is indexed by a `long`.
+Past `Long.MAX_VALUE` results, ranks no longer fit in a `long`: `longSize()`, `unrank()`, `rank()`,
+`listIterator(long)` and `subList()` throw `ArithmeticException`, while `iterator()`, `stream()` and `forEachChange()`
+still list the results from the first one. `TWO_CHANGE` ranks every step, so its `order()` throws instead.
 
 ## Counting
 

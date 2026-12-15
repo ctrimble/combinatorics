@@ -64,6 +64,11 @@ abstract class DelegatingCombinatoric<T> implements Combinatoric<T> {
   }
 
   @Override
+  public boolean isEmpty() {
+    return delegate().isEmpty();
+  }
+
+  @Override
   public T[] unrank(long index) {
     return delegate().unrank(index);
   }

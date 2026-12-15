@@ -89,9 +89,6 @@ import picocli.CommandLine.Spec;
     })
 public final class Comb implements Callable<Integer> {
 
-  /** The library indexes results with a long, so it can generate at most this many. */
-  static final BigInteger MAX_RESULTS = BigInteger.valueOf(Long.MAX_VALUE);
-
   @Spec
   CommandSpec spec;
 
@@ -227,10 +224,6 @@ public final class Comb implements Callable<Integer> {
         out.flush();
       }
       else if(total.signum() > 0) {
-        if(total.compareTo(MAX_RESULTS) > 0) {
-          throw new IllegalStateException("there are " + total + " results, more than the "
-              + MAX_RESULTS + " that can be generated");
-        }
         Combinatoric<Integer> results = type == Type.COMBINATION
             ? Domain.of(domain).choose(k)
             : Domain.of(domain).arrange(k);

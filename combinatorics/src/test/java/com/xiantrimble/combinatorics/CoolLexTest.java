@@ -334,7 +334,7 @@ public class CoolLexTest {
     assertEquals(0, new CoolLexPermutations<Integer>(7, Domain.of(1, 1, 2, 2, 3, 3)).longSize());
     assertEquals(0, new CoolLexCombinations<Integer>(5, Domain.of(1, 2, 3, 4)).longSize());
     try {
-      new CoolLexPermutations<Integer>(21, range(21));
+      new CoolLexPermutations<Integer>(21, range(21)).longSize();
       fail("expected ArithmeticException");
     }
     catch (ArithmeticException expected) {

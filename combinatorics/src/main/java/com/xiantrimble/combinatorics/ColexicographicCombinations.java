@@ -59,7 +59,7 @@ final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T
       for(int j = 1; j <= k; j++) {
         long count = 0;
         for(int t = 0; t <= m[v] && t <= j; t++) {
-          count += below[j - t][v];
+          count = Utils.saturatedAdd(count, below[j - t][v]);
         }
         below[j][v + 1] = count;
       }
@@ -78,6 +78,11 @@ final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T
    */
   ColexicographicCombinations(int k, T[] domain) {
     this(k, Domain.of(domain));
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return true;
   }
 
   @Override
@@ -193,7 +198,7 @@ final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

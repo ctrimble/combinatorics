@@ -84,7 +84,7 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
     super(k, Requirement.NO_REPETITION.check(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.name(), k, domain));
     long factorial = 1;
     for(int i = 2; i <= k; i++) {
-      factorial = saturatedMultiply(factorial, i);
+      factorial = Utils.saturatedMultiply(factorial, i);
     }
     this.groupSize = factorial;
     int width = Math.min(k, distinct) + 1;
@@ -92,7 +92,7 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
     for(int a = 0; a <= distinct; a++) {
       binomial[a][0] = 1;
       for(int t = 1; t < width && t <= a; t++) {
-        binomial[a][t] = saturatedAdd(binomial[a - 1][t - 1], t <= a - 1 ? binomial[a - 1][t] : 0);
+        binomial[a][t] = Utils.saturatedAdd(binomial[a - 1][t - 1], t <= a - 1 ? binomial[a - 1][t] : 0);
       }
     }
   }
@@ -108,13 +108,9 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
     this(k, Domain.of(domain));
   }
 
-  private static long saturatedAdd(long a, long b) {
-    long sum = a + b;
-    return sum < 0 ? Long.MAX_VALUE : sum;
-  }
-
-  private static long saturatedMultiply(long a, long b) {
-    return a > Long.MAX_VALUE / b ? Long.MAX_VALUE : a * b;
+  @Override
+  protected boolean isCombination() {
+    return false;
   }
 
   @Override
@@ -430,7 +426,7 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

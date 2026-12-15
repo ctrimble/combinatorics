@@ -77,4 +77,32 @@ final class Utils {
     }
     return list;
   }
+
+  /**
+   * Adds two counts, returning {@link Long#MAX_VALUE} instead of overflowing.  Count tables
+   * saturate so that collections with more than {@link Long#MAX_VALUE} elements can still
+   * unrank and step through their first {@link Long#MAX_VALUE} elements.
+   *
+   * @param a a count, not negative.
+   * @param b a count, not negative.
+   * @return the sum, or {@link Long#MAX_VALUE} if it does not fit.
+   */
+  static long saturatedAdd(long a, long b) {
+    long sum = a + b;
+    return sum < 0 ? Long.MAX_VALUE : sum;
+  }
+
+  /**
+   * Multiplies two counts, returning {@link Long#MAX_VALUE} instead of overflowing.
+   *
+   * @param a a count, not negative.
+   * @param b a count, not negative.
+   * @return the product, or {@link Long#MAX_VALUE} if it does not fit.
+   */
+  static long saturatedMultiply(long a, long b) {
+    if(a == 0 || b == 0) {
+      return 0;
+    }
+    return a > Long.MAX_VALUE / b ? Long.MAX_VALUE : a * b;
+  }
 }

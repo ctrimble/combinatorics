@@ -105,6 +105,11 @@ final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> 
   }
 
   @Override
+  protected boolean isCombination() {
+    return true;
+  }
+
+  @Override
   protected long computeSize(int k, Domain<T> domain) {
     return Counts.c(k, domain.multiplicities());
   }
@@ -163,6 +168,26 @@ final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> 
       }
       s -= t;
       for(int c = 0; c < t; c++) {
+        state[--p] = v;
+      }
+    }
+  }
+
+  /**
+   * Builds the first combination group by group, as {@link #step(int[], int[], boolean)}
+   * does, without the counts, which saturate when there are more than
+   * {@link Long#MAX_VALUE} combinations.
+   */
+  @Override
+  protected void first(int[] state) {
+    int remaining = k;
+    boolean reversed = false;
+    int p = k;
+    for(int v = distinct - 1; v >= 0; v--) {
+      int c = reversed ? Math.min(m[v], remaining) : Math.max(0, remaining - capacity[v]);
+      reversed ^= (c & 1) == 1;
+      remaining -= c;
+      for(; c > 0; c--) {
         state[--p] = v;
       }
     }
@@ -256,7 +281,7 @@ final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> 
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

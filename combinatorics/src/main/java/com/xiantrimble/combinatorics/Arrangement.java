@@ -58,7 +58,8 @@ public final class Arrangement<T> extends FluentCombinatoric<T, Arrangement<T>> 
    * @return the permutations, in the specified order.
    * @throws IllegalArgumentException if the order does not support this length and domain;
    *     the message says why and names the orders that do.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
+   * @throws ArithmeticException if the order is {@link PermutationOrder#TWO_CHANGE} and there
+   *     are more than {@link Long#MAX_VALUE} permutations.
    */
   public Combinatoric<T> order(PermutationOrder order) {
     return order.create(k, domain);

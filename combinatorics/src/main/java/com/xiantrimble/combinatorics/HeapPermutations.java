@@ -79,7 +79,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   private final int p;
   /**
    * The number of permutations in each block at level {@code m}, {@code (m - 1)! / p!},
-   * for {@code p < m <= n}.
+   * for {@code p < m <= n}, or {@link Long#MAX_VALUE} if it is larger.
    */
   private final long[] weight;
 
@@ -112,7 +112,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
       long w = 1;
       for(int m = p + 1; m <= n; m++) {
         weight[m] = w;
-        w *= m;
+        w = Utils.saturatedMultiply(w, m);
       }
     }
     this.buffer = COUNTERS + n;
@@ -129,6 +129,11 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   HeapPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return false;
   }
 
   @Override
@@ -392,7 +397,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
     int[] scratch = newScratch();
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     sync(state, scratch);
     T[] element = toElement(state);
     visitor.initialize(element);

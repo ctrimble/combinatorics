@@ -58,7 +58,6 @@ public final class Selection<T> extends FluentCombinatoric<T, Selection<T>> {
    * @return the combinations, in the specified order.
    * @throws IllegalArgumentException if the order does not support this length and domain;
    *     the message says why and names the orders that do.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} combinations.
    */
   public Combinatoric<T> order(CombinationOrder order) {
     return order.create(k, domain);

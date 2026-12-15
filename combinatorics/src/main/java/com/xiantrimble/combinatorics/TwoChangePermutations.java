@@ -92,6 +92,11 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   TwoChangePermutations(int k, Domain<T> domain) {
     super(k, domain);
+    if(oversized) {
+      throw new ArithmeticException("Two-change order ranks every step, so it cannot list the "
+          + computeExactSize(k, this.domain) + " permutations, more than " + Long.MAX_VALUE
+          + "; use another order, such as LEXICOGRAPHIC, to visit them.");
+    }
     this.levelCount = levelCounts(domainRepetition);
     this.below = new int[distinct];
     for(int l = 1; l < distinct; l++) {
@@ -163,7 +168,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
           if(rest == 0) {
             continue;
           }
-          sum = saturatedAdd(sum, saturatedMultiply(bitStrings.choose(length, j), rest));
+          sum = Utils.saturatedAdd(sum, Utils.saturatedMultiply(bitStrings.choose(length, j), rest));
         }
         words[l][length] = sum;
       }
@@ -172,15 +177,9 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     return words;
   }
 
-  private static long saturatedAdd(long a, long b) {
-    long sum = a + b;
-    return sum < 0 ? Long.MAX_VALUE : sum;
-  }
-
-  private static long saturatedMultiply(long a, long b) {
-    long high = Math.multiplyHigh(a, b);
-    long low = a * b;
-    return high != 0 || low < 0 ? Long.MAX_VALUE : low;
+  @Override
+  protected boolean isCombination() {
+    return false;
   }
 
   @Override
@@ -827,7 +826,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

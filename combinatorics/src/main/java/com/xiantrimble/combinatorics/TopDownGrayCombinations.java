@@ -52,8 +52,9 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
   /** The number of positions. */
   private final int positions;
   /**
-   * {@code binomial[m][j]} is m choose j.  Entries that are never used can overflow, but
-   * they are computed modulo 2<sup>64</sup>, so every entry that is used is exact.
+   * {@code binomial[m][j]} is m choose j, or {@link Long#MAX_VALUE} if it is larger, so
+   * small ranks unrank exactly even when there are more than {@link Long#MAX_VALUE}
+   * combinations.
    */
   private final long[][] binomial;
 
@@ -81,9 +82,14 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
     for(int m = 0; m <= positions; m++) {
       binomial[m][0] = 1;
       for(int j = 1; j <= k; j++) {
-        binomial[m][j] = m == 0 ? 0 : binomial[m - 1][j - 1] + binomial[m - 1][j];
+        binomial[m][j] = m == 0 ? 0 : Utils.saturatedAdd(binomial[m - 1][j - 1], binomial[m - 1][j]);
       }
     }
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return true;
   }
 
   @Override
@@ -271,7 +277,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();
