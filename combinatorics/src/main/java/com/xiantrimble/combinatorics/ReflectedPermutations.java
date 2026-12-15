@@ -34,7 +34,7 @@ package com.xiantrimble.combinatorics;
  * </ul>
  * For other domains, where some value can repeat more than once but fewer than
  * {@code k} times, reflected order is not a Gray code and the constructor throws
- * {@link UnsupportedOperationException}.
+ * {@link IllegalArgumentException}.
  *
  * <p>
  * Ranking and unranking cost the same as {@link LexicographicPermutations}.
@@ -43,7 +43,7 @@ package com.xiantrimble.combinatorics;
  *
  * @param <T> the type of the elements being permuted.
  */
-public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The repetition of each unique value. */
   private final int[] m;
   /** Pascal's triangle up to {@code k}. */
@@ -54,16 +54,12 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public ReflectedPermutations(int k, Domain<T> domain) {
-    super(k, domain);
+  ReflectedPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.UNIFORM_REPETITION.check(PermutationOrder.REFLECTED.name(), k, domain));
     this.m = domainRepetition;
-    if(!isSupported(k, m)) {
-      throw new UnsupportedOperationException(
-          "Reflected permutations are only a Gray code when the domain has no like elements or every value can repeat k times");
-    }
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {
       binomial[n] = new long[n + 1];
@@ -79,34 +75,11 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public ReflectedPermutations(int k, T[] domain) {
+  ReflectedPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if reflected order is a Gray code for the permutations of length
-   * {@code k} over the domain, so the constructor accepts it: every value occurs once, or
-   * every value can repeat {@code k} times.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @return true if {@link ReflectedPermutations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toRepetition());
-  }
-
-  private static boolean isSupported(int k, int[] repetition) {
-    boolean set = true;
-    boolean unrestricted = true;
-    for(int count : repetition) {
-      set &= count == 1;
-      unrestricted &= count >= k;
-    }
-    return set || unrestricted;
   }
 
   @Override

@@ -313,12 +313,12 @@ public class HeapPermutationsTest {
 
   @Test
   public void rejectsLikeElements() {
-    assertTrue(HeapPermutations.supports(3, Domain.of(1, 2, 3)));
-    assertFalse(HeapPermutations.supports(2, Domain.of(1, 2, 2)));
-    assertFalse(HeapPermutations.supports(2, Domain.of(1, 2, 3).repetition(2)));
-    assertTrue(HeapPermutations.supports(2, Domain.of(1, 2, 3).repetition(1)));
+    assertTrue(PermutationOrder.HEAP.supports(3, Domain.of(1, 2, 3)));
+    assertFalse(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 2)));
+    assertFalse(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 3).repetition(2)));
+    assertTrue(PermutationOrder.HEAP.supports(2, Domain.of(1, 2, 3).repetition(1)));
     // no value can repeat in a permutation of length 1.
-    assertTrue(HeapPermutations.supports(1, Domain.of(1, 1, 2)));
+    assertTrue(PermutationOrder.HEAP.supports(1, Domain.of(1, 1, 2)));
     assertEquals(Arrays.asList(Arrays.asList(1), Arrays.asList(2)), list(new HeapPermutations<Integer>(1, Domain.of(1, 1, 2))));
     for(Domain<Integer> domain : Arrays.asList(Domain.of(1, 1, 2, 3), Domain.of(1, 2, 3).repetition(3))) {
       try {

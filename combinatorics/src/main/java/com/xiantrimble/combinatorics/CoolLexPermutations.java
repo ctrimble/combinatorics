@@ -35,7 +35,7 @@ import java.util.Arrays;
  *
  * <p>
  * Only permutations of the whole domain have a cool-lex order, so {@code k} must be the
- * size of the domain.  The constructor throws {@link UnsupportedOperationException} for
+ * size of the domain.  The constructor throws {@link IllegalArgumentException} for
  * other lengths, except {@code 0} and lengths larger than the domain, which have one and
  * no permutations in every order.
  *
@@ -61,7 +61,7 @@ import java.util.Arrays;
  *
  * @param <T> the type of the elements being permuted.
  */
-public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The repetition of each unique value. */
   private final int[] m;
   /** The number of elements in the domain. */
@@ -73,17 +73,13 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param k the length of the permutations: the size of the domain, {@code 0}, or a
    *     length larger than the domain.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if {@code k} is positive and smaller than the
+   * @throws IllegalArgumentException if {@code k} is positive and smaller than the
    *     size of the domain.
    */
-  public CoolLexPermutations(int k, Domain<T> domain) {
-    super(k, domain);
+  CoolLexPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.FULL_LENGTH_OR_TRIVIAL.check(PermutationOrder.COOL_LEX.name(), k, domain));
     this.m = domainRepetition;
     this.total = Arrays.stream(m).sum();
-    if(!isSupported(k, total)) {
-      throw new UnsupportedOperationException(
-          "Cool-lex permutations are only defined for permutations of the whole domain, k = " + total);
-    }
   }
 
   /**
@@ -92,27 +88,11 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param k the length of the permutations: the size of the domain, {@code 0}, or a
    *     length larger than the domain.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if {@code k} is positive and smaller than the
+   * @throws IllegalArgumentException if {@code k} is positive and smaller than the
    *     size of the domain.
    */
-  public CoolLexPermutations(int k, T[] domain) {
+  CoolLexPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if the constructor accepts the permutations of length {@code k} over the
-   * domain: {@code k} is the size of the domain, {@code 0}, or larger than the domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @return true if {@link CoolLexPermutations} supports the length.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, Arrays.stream(domain.toRepetition()).sum());
-  }
-
-  private static boolean isSupported(int k, int total) {
-    return k == 0 || k >= total;
   }
 
   /**

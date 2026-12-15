@@ -20,9 +20,11 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * What an order needs from the length and the domain, and the message that explains a
- * configuration that does not meet it.  Each order's own {@code supports} method decides;
- * the requirement only words the reason.
+ * What an order needs from the length and the domain.  This is the one place that decides
+ * whether an order supports a configuration: {@link CombinationOrder#supports(int, Domain)},
+ * {@link PermutationOrder#supports(int, Domain)} and the constructor of every order ask
+ * {@link #supports(int, Domain)}, and every refusal is an {@link IllegalArgumentException}
+ * whose message comes from {@link #reason(String, int, Domain)}.
  */
 enum Requirement {
   /** Any domain and any length. */
@@ -41,7 +43,70 @@ enum Requirement {
   /**
    * The results use every element of the domain.
    */
-  FULL_LENGTH;
+  FULL_LENGTH,
+
+  /**
+   * The results use every element of the domain, or the list is trivial: {@code k} is 0, so
+   * the list holds only the empty result, or {@code k} is more than the domain holds, so the
+   * list is empty.
+   */
+  FULL_LENGTH_OR_TRIVIAL;
+
+  /**
+   * Returns true if a length and domain meet this requirement.
+   *
+   * @param k the length of the results.
+   * @param domain the domain.
+   * @return true if the length is not negative and the domain meets this requirement.
+   */
+  boolean supports(int k, Domain<?> domain) {
+    if(k < 0) {
+      return false;
+    }
+    switch (this) {
+      case UNIFORM_REPETITION: {
+        boolean set = true;
+        boolean unrestricted = true;
+        for(int count : domain.toRepetition()) {
+          set &= count == 1;
+          unrestricted &= count >= k;
+        }
+        return set || unrestricted;
+      }
+      case NO_REPETITION:
+        for(int count : domain.maxRepetition(k).toRepetition()) {
+          if(count > 1) {
+            return false;
+          }
+        }
+        return true;
+      case FULL_LENGTH:
+        return k == domain.totalSize();
+      case FULL_LENGTH_OR_TRIVIAL:
+        return k == 0 || k >= domain.totalSize();
+      default:
+        return true;
+    }
+  }
+
+  /**
+   * Checks that a length and domain meet this requirement, for the constructor of an order.
+   *
+   * @param order the name of the order.
+   * @param k the length of the results.
+   * @param domain the domain.
+   * @param <T> the type of the domain's values.
+   * @return the domain.
+   * @throws IllegalArgumentException if the length is negative or the domain does not meet
+   *     this requirement.
+   */
+  <T> Domain<T> check(String order, int k, Domain<T> domain) {
+    checkLength(k);
+    if(!supports(k, domain)) {
+      throw new IllegalArgumentException(reason(order, k, domain));
+    }
+    return domain;
+  }
 
   /**
    * Explains why an order does not support a length and domain.
@@ -59,6 +124,7 @@ enum Requirement {
       case NO_REPETITION:
         return order + " needs values that do not repeat, but " + repeated(domain) + ".";
       case FULL_LENGTH:
+      case FULL_LENGTH_OR_TRIVIAL:
         return order + " needs every element of the domain, so k must be " + domain.totalSize() + ", but k is "
             + k + ".";
       default:

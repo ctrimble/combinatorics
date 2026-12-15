@@ -43,7 +43,7 @@ package com.xiantrimble.combinatorics;
  * values.</li>
  * </ul>
  * For other domains, where some value can repeat more than once but fewer than
- * {@code k} times, the constructor throws {@link UnsupportedOperationException}: cool-lex
+ * {@code k} times, the constructor throws {@link IllegalArgumentException}: cool-lex
  * order is not known to extend to them.
  *
  * <p>
@@ -60,7 +60,7 @@ package com.xiantrimble.combinatorics;
  *
  * @param <T> the type of the elements being combined.
  */
-public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
+final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
   /** True if the domain has like elements, so combinations are written as stars and bars. */
   private final boolean repetition;
   /** The number of zeros in each bitstring, or -1 if there are no combinations. */
@@ -73,15 +73,11 @@ public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public CoolLexCombinations(int k, Domain<T> domain) {
-    super(k, domain);
-    if(!isSupported(k, domainRepetition)) {
-      throw new UnsupportedOperationException(
-          "Cool-lex combinations are only defined when the domain has no like elements or every value can repeat k times");
-    }
+  CoolLexCombinations(int k, Domain<T> domain) {
+    super(k, Requirement.UNIFORM_REPETITION.check(CombinationOrder.COOL_LEX.name(), k, domain));
     boolean set = true;
     for(int count : domainRepetition) {
       set &= count == 1;
@@ -105,34 +101,11 @@ public class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public CoolLexCombinations(int k, T[] domain) {
+  CoolLexCombinations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if cool-lex order is defined for the combinations of length {@code k}
-   * over the domain, so the constructor accepts it: every value occurs once, or every
-   * value can repeat {@code k} times.
-   *
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   * @return true if {@link CoolLexCombinations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toRepetition());
-  }
-
-  private static boolean isSupported(int k, int[] repetition) {
-    boolean set = true;
-    boolean unrestricted = true;
-    for(int count : repetition) {
-      set &= count == 1;
-      unrestricted &= count >= k;
-    }
-    return set || unrestricted;
   }
 
   @Override

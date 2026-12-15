@@ -137,17 +137,17 @@ Combinatoric<Integer> lex =
 
 | Order | Combinations | Permutations |
 |-------|--------------|--------------|
-| `LEXICOGRAPHIC` | `Combinations` (default) | `LexicographicPermutations` (default) |
-| `COLEXICOGRAPHIC` | `ColexicographicCombinations` | |
-| `REVOLVING_DOOR` | `RevolvingDoorCombinations`: each combination differs from the one before it by exchanging one element for another | |
-| `CHASE` | `ChaseCombinations`: Chase's sequence, each step moves one element by one or two values, for domains without like elements or with unrestricted repetition, see below | |
-| `EADES_MCKAY` | `EadesMcKayCombinations`: each step exchanges one element for another with no element between them, for domains without like elements or with unrestricted repetition, see below | |
-| `REFLECTED` | | `ReflectedPermutations`: a Gray code for domains without like elements or with unrestricted repetition, see below |
-| `SWAP` | | `SwapPermutations`: a Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
-| `TWO_CHANGE` | | `TwoChangePermutations`: a near Gray code for any domain and any length, where each step makes one change and a few steps make two, see below |
-| `MYRVOLD_RUSKEY` | | `MyrvoldRuskeyPermutations`: linear-time ranking and unranking for domains without like elements, see below |
-| `STEINHAUS_JOHNSON_TROTTER` | | `SteinhausJohnsonTrotterPermutations`: plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
-| `COOL_LEX` | `CoolLexCombinations`: each combination rotates a prefix of the one before it, see below | `CoolLexPermutations`: each permutation moves one element of the one before it to the front, see below |
+| `LEXICOGRAPHIC` | Default | Default |
+| `COLEXICOGRAPHIC` | Yes | |
+| `REVOLVING_DOOR` | Each combination differs from the one before it by exchanging one element for another | |
+| `CHASE` | Chase's sequence, each step moves one element by one or two values, for domains without like elements or with unrestricted repetition, see below | |
+| `EADES_MCKAY` | Each step exchanges one element for another with no element between them, for domains without like elements or with unrestricted repetition, see below | |
+| `REFLECTED` | | A Gray code for domains without like elements or with unrestricted repetition, see below |
+| `SWAP` | | A Gray code for permutations of every element of any domain, where each step swaps two positions, see below |
+| `TWO_CHANGE` | | A near Gray code for any domain and any length, where each step makes one change and a few steps make two, see below |
+| `MYRVOLD_RUSKEY` | | Linear-time ranking and unranking for domains without like elements, see below |
+| `STEINHAUS_JOHNSON_TROTTER` | | Plain changes, where each permutation differs from the one before it by swapping two adjacent positions; domains without like elements only, see below |
+| `COOL_LEX` | Each combination rotates a prefix of the one before it, see below | Each permutation moves one element of the one before it to the front, see below |
 
 ### Gray Codes
 

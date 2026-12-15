@@ -309,14 +309,14 @@ public class CoolLexTest {
   public void unsupportedDomainsThrow() {
     // 2 copies of each value: a value can repeat more than once but fewer than 3 times.
     Domain<Integer> restricted = Domain.of(1, 1, 2, 2, 3, 3);
-    assertTrue(CoolLexCombinations.supports(2, restricted));
-    assertFalse(CoolLexCombinations.supports(3, restricted));
-    assertTrue(CoolLexCombinations.supports(3, Domain.of(1, 2, 3, 4)));
-    assertTrue(CoolLexCombinations.supports(3, Domain.of(1, 2).repetition(3)));
-    assertTrue(CoolLexPermutations.supports(6, restricted));
-    assertTrue(CoolLexPermutations.supports(0, restricted));
-    assertTrue(CoolLexPermutations.supports(7, restricted));
-    assertFalse(CoolLexPermutations.supports(5, restricted));
+    assertTrue(CombinationOrder.COOL_LEX.supports(2, restricted));
+    assertFalse(CombinationOrder.COOL_LEX.supports(3, restricted));
+    assertTrue(CombinationOrder.COOL_LEX.supports(3, Domain.of(1, 2, 3, 4)));
+    assertTrue(CombinationOrder.COOL_LEX.supports(3, Domain.of(1, 2).repetition(3)));
+    assertTrue(PermutationOrder.COOL_LEX.supports(6, restricted));
+    assertTrue(PermutationOrder.COOL_LEX.supports(0, restricted));
+    assertTrue(PermutationOrder.COOL_LEX.supports(7, restricted));
+    assertFalse(PermutationOrder.COOL_LEX.supports(5, restricted));
     try {
       restricted.choose(3).order(CombinationOrder.COOL_LEX);
       fail("expected IllegalArgumentException");

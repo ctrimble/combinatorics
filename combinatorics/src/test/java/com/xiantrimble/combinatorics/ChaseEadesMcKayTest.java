@@ -374,13 +374,13 @@ public class ChaseEadesMcKayTest {
   @Test
   public void restrictedRepetitionIsRejected() {
     Domain<Integer> restricted = Domain.of(1, 1, 2, 2, 3, 3);
-    assertTrue(ChaseCombinations.supports(1, restricted));
-    assertTrue(EadesMcKayCombinations.supports(2, restricted));
-    assertFalse(ChaseCombinations.supports(3, restricted));
-    assertFalse(EadesMcKayCombinations.supports(3, restricted));
-    assertFalse(ChaseCombinations.supports(2, Domain.of(1, 2, 2)));
-    assertTrue(EadesMcKayCombinations.supports(3, Domain.of(1, 2, 3)));
-    assertTrue(EadesMcKayCombinations.supports(3, Domain.of(1, 2, 3).repetition(4)));
+    assertTrue(CombinationOrder.CHASE.supports(1, restricted));
+    assertTrue(CombinationOrder.EADES_MCKAY.supports(2, restricted));
+    assertFalse(CombinationOrder.CHASE.supports(3, restricted));
+    assertFalse(CombinationOrder.EADES_MCKAY.supports(3, restricted));
+    assertFalse(CombinationOrder.CHASE.supports(2, Domain.of(1, 2, 2)));
+    assertTrue(CombinationOrder.EADES_MCKAY.supports(3, Domain.of(1, 2, 3)));
+    assertTrue(CombinationOrder.EADES_MCKAY.supports(3, Domain.of(1, 2, 3).repetition(4)));
     for(CombinationOrder order : new CombinationOrder[]{CombinationOrder.CHASE, CombinationOrder.EADES_MCKAY}) {
       try {
         restricted.choose(3).order(order);

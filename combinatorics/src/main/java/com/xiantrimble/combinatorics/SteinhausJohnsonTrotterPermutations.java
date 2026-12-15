@@ -46,8 +46,8 @@ import java.util.Arrays;
  * the permutations of most multisets: each swap changes the parity of the number of
  * inversions, so a list must alternate between even and odd arrangements, but four of the
  * six arrangements of {@code 1, 1, 2, 2} are even.
- * The constructor throws {@link UnsupportedOperationException} for a domain with like
- * elements when {@code k > 1}; see {@link #supports(int, Domain)}.  With {@code k} at most
+ * The constructor throws {@link IllegalArgumentException} for a domain with like
+ * elements when {@code k > 1}; see {@link PermutationOrder#supports(int, Domain)}.  With {@code k} at most
  * one no value can repeat, so like elements are accepted, as in {@link HeapPermutations}.
  *
  * <p>
@@ -58,7 +58,7 @@ import java.util.Arrays;
  *
  * @param <T> the type of the elements being permuted.
  */
-public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** Scratch layout: whether the cache is valid. */
   private static final int VALID = 0;
   /** Scratch layout: the parity of the cached pattern. */
@@ -78,14 +78,10 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and {@code k > 1}.
+   * @throws IllegalArgumentException if the domain has like elements and {@code k > 1}.
    */
-  public SteinhausJohnsonTrotterPermutations(int k, Domain<T> domain) {
-    super(k, domain);
-    if(!isSupported(domainRepetition)) {
-      throw new UnsupportedOperationException(
-          "Steinhaus-Johnson-Trotter order lists permutations by adjacent transpositions, which only works for domains without like elements");
-    }
+  SteinhausJohnsonTrotterPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.NO_REPETITION.check(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.name(), k, domain));
     long factorial = 1;
     for(int i = 2; i <= k; i++) {
       factorial = saturatedMultiply(factorial, i);
@@ -106,31 +102,10 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and {@code k > 1}.
+   * @throws IllegalArgumentException if the domain has like elements and {@code k > 1}.
    */
-  public SteinhausJohnsonTrotterPermutations(int k, T[] domain) {
+  SteinhausJohnsonTrotterPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if no value can appear twice in a permutation of length {@code k}, so the
-   * constructor accepts it.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @return true if {@link SteinhausJohnsonTrotterPermutations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(domain.maxRepetition(k).toRepetition());
-  }
-
-  private static boolean isSupported(int[] repetition) {
-    for(int count : repetition) {
-      if(count > 1) {
-        return false;
-      }
-    }
-    return true;
   }
 
   private static long saturatedAdd(long a, long b) {

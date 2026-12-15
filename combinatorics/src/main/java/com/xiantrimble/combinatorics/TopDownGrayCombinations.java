@@ -64,14 +64,10 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
    * @param top the kind of the whole list.
    * @param presentFirst which part comes first, by kind and parity.
    * @param child the kind of each part, by kind, parity and part.
-   * @throws UnsupportedOperationException if the domain has restricted repetition.
+   * @throws IllegalArgumentException if the domain has restricted repetition.
    */
   protected TopDownGrayCombinations(int k, Domain<T> domain, String name, int top, byte[] presentFirst, byte[] child) {
-    super(k, domain);
-    if(!isSupported(k, domainRepetition)) {
-      throw new UnsupportedOperationException(
-          name + " is only defined when the domain has no like elements or every value can repeat k times");
-    }
+    super(k, Requirement.UNIFORM_REPETITION.check(name, k, domain));
     this.top = top;
     this.presentFirst = presentFirst;
     this.child = child;
@@ -88,20 +84,6 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
         binomial[m][j] = m == 0 ? 0 : binomial[m - 1][j - 1] + binomial[m - 1][j];
       }
     }
-  }
-
-  /**
-   * Returns true if the order is defined for the combinations of length {@code k} over the
-   * domain: every value occurs once, or every value can repeat {@code k} times.
-   */
-  static boolean isSupported(int k, int[] repetition) {
-    boolean set = true;
-    boolean unrestricted = true;
-    for(int count : repetition) {
-      set &= count == 1;
-      unrestricted &= count >= k;
-    }
-    return set || unrestricted;
   }
 
   @Override

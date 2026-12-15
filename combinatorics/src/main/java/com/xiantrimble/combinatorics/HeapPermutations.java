@@ -59,7 +59,7 @@ import java.util.Arrays;
  * elements it lists the same permutation more than once.  There is no standard way to
  * restrict it to distinct permutations that keeps its structure, so when {@code k > 1},
  * domains with like elements, including restricted and unrestricted repetition, throw
- * {@link UnsupportedOperationException}.  {@link #supports(int, Domain)} checks a domain
+ * {@link IllegalArgumentException}.  {@link PermutationOrder#supports(int, Domain)} checks a domain
  * first.
  *
  * <p>
@@ -72,7 +72,7 @@ import java.util.Arrays;
  *
  * @param <T> the type of the elements being permuted.
  */
-public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
+final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The number of values. */
   private final int n;
   /** The number of positions before the permutation, {@code n - k}. */
@@ -100,14 +100,11 @@ public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and
+   * @throws IllegalArgumentException if the domain has like elements and
    *     {@code k > 1}.
    */
-  public HeapPermutations(int k, Domain<T> domain) {
-    super(k, domain);
-    if(!isSupported(domainRepetition)) {
-      throw new UnsupportedOperationException("Heap's order needs a domain without like elements");
-    }
+  HeapPermutations(int k, Domain<T> domain) {
+    super(k, Requirement.NO_REPETITION.check(PermutationOrder.HEAP.name(), k, domain));
     this.n = distinct;
     this.p = Math.max(n - k, 0);
     this.weight = new long[n + 1];
@@ -127,33 +124,11 @@ public class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws UnsupportedOperationException if the domain has like elements and
+   * @throws IllegalArgumentException if the domain has like elements and
    *     {@code k > 1}.
    */
-  public HeapPermutations(int k, T[] domain) {
+  HeapPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if {@link HeapPermutations} supports the permutations of length
-   * {@code k} over the domain: no value can repeat in a permutation, because the domain
-   * has no like elements or {@code k} is at most 1.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @return true if the constructor accepts the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(domain.maxRepetition(k).toRepetition());
-  }
-
-  private static boolean isSupported(int[] repetition) {
-    for(int count : repetition) {
-      if(count > 1) {
-        return false;
-      }
-    }
-    return true;
   }
 
   @Override

@@ -44,7 +44,7 @@ package com.xiantrimble.combinatorics;
  * {@code n + k - 1} values by {@code x[i] = c[i] + i}, so each step changes one element of
  * the combination by one or two without passing another element.  Restricted repetition,
  * where a value can repeat more than once but fewer than {@code k} times, throws
- * {@link UnsupportedOperationException}; use {@link #supports(int, Domain)} to check a
+ * {@link IllegalArgumentException}; use {@link CombinationOrder#supports(int, Domain)} to check a
  * domain first.
  *
  * <p>
@@ -57,7 +57,7 @@ package com.xiantrimble.combinatorics;
  *
  * @param <T> the type of the elements being combined.
  */
-public class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
+final class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
   /** The kinds of list: C and Ĉ. */
   private static final int C = 0;
   private static final int C_HAT = 1;
@@ -81,11 +81,11 @@ public class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public ChaseCombinations(int k, Domain<T> domain) {
-    super(k, domain, "Chase's sequence", C, PRESENT_FIRST, CHILD);
+  ChaseCombinations(int k, Domain<T> domain) {
+    super(k, domain, CombinationOrder.CHASE.name(), C, PRESENT_FIRST, CHILD);
   }
 
   /**
@@ -93,23 +93,10 @@ public class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws UnsupportedOperationException if the domain has like elements and some value
+   * @throws IllegalArgumentException if the domain has like elements and some value
    *     can repeat fewer than {@code k} times.
    */
-  public ChaseCombinations(int k, T[] domain) {
+  ChaseCombinations(int k, T[] domain) {
     this(k, Domain.of(domain));
-  }
-
-  /**
-   * Returns true if Chase's sequence is defined for the combinations of length {@code k}
-   * over the domain, so the constructor accepts it: every value occurs once, or every value
-   * can repeat {@code k} times.
-   *
-   * @param k the length of the combinations.
-   * @param domain the domain.
-   * @return true if {@link ChaseCombinations} supports the domain.
-   */
-  public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toRepetition());
   }
 }
