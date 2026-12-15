@@ -15,7 +15,6 @@
  */
 package com.xiantrimble.combinatorics;
 
-import java.math.BigInteger;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
@@ -187,20 +186,6 @@ enum Requirement {
   static void checkLength(int k) {
     if(k < 0) {
       throw new IllegalArgumentException("k must not be negative, but was " + k);
-    }
-  }
-
-  /**
-   * Checks that a count fits in a {@code long}, so the results can be indexed.
-   *
-   * @param count the exact count.
-   * @param kind what is being counted, such as "combinations".
-   * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}.
-   */
-  static void checkSize(BigInteger count, String kind) {
-    if(count.bitLength() > 63) {
-      throw new ArithmeticException("There are " + count + " " + kind + ", more than the " + Long.MAX_VALUE
-          + " that can be indexed.");
     }
   }
 }

@@ -113,7 +113,6 @@ public enum CombinationOrder {
    * @return the combinations, in this order.
    * @throws IllegalArgumentException if {@code k} is negative, or this order does not
    *     support the length and domain; the message says why and names the orders that do.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} combinations.
    */
   public <T> Combinatoric<T> create(int k, Domain<T> domain) {
     Requirement.checkLength(k);
@@ -121,7 +120,6 @@ public enum CombinationOrder {
       throw new IllegalArgumentException(
           Requirement.unsupported(requirement.reason(name(), k, domain), supportedOrders(k, domain)));
     }
-    Requirement.checkSize(Counts.exactC(k, domain.multiplicities()), "combinations");
     switch (this) {
       case LEXICOGRAPHIC:
         return new LexicographicCombinations<T>(k, domain);

@@ -27,7 +27,7 @@ import java.util.function.Consumer;
  *
  * <p>
  * The state of an element is an {@code int[]} of length {@code k}, where each entry is
- * the index of a unique domain value (see {@link Domain#uniqueElements()}).  Working on
+ * the index of a unique domain value (see {@link Domain#distinct()}).  Working on
  * indices keeps the hot paths free of boxing and equality checks: iteration only calls
  * {@link #successor(int[], int[])} or {@link #predecessor(int[], int[])} and then copies
  * the values for the state into a new result array.
@@ -77,6 +77,33 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
   protected abstract void unrank(long rank, int[] state);
 
   /**
+   * Writes the state of the first element.  This implementation unranks 0.  When the
+   * collection has more than {@link Long#MAX_VALUE} elements its count tables saturate, and
+   * an order whose unranking is not exact for small ranks then overrides this method, so
+   * that iteration can start without a rank.
+   *
+   * @param state the array to write the state into.
+   */
+  protected void first(int[] state) {
+    unrank(0, state);
+  }
+
+  /**
+   * Writes the state of the element at a rank, with {@link #first(int[])} for rank 0.
+   *
+   * @param rank a rank in {@code [0, longSize())}.
+   * @param state the array to write the state into.
+   */
+  final void seek(long rank, int[] state) {
+    if(rank == 0) {
+      first(state);
+    }
+    else {
+      unrank(rank, state);
+    }
+  }
+
+  /**
    * Returns a scratch array for {@link #successor(int[], int[])} and
    * {@link #predecessor(int[], int[])}.  Each iterator allocates one scratch array, so the
    * successor and predecessor functions do not need to allocate.
@@ -124,6 +151,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
    */
   @Override
   public T[] unrank(long index) {
+    requireLongSize();
     checkElementIndex(index, size);
     int[] state = new int[k];
     unrank(index, state);
@@ -135,6 +163,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
    */
   @Override
   public long rank(T[] element) {
+    requireLongSize();
     if(element == null || element.length != k) {
       return -1;
     }
@@ -147,6 +176,33 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
       state[i] = index;
     }
     return rank(state);
+  }
+
+  /**
+   * Finds the element by rank, or, when this collection has more than
+   * {@link Long#MAX_VALUE} elements, checks that each value is in the domain, appears no
+   * more often than its multiplicity allows and, for combinations, is in domain order.
+   */
+  @Override
+  public boolean contains(T[] element) {
+    if(!oversized) {
+      return super.contains(element);
+    }
+    if(element == null || element.length != k
+        || !componentType.isAssignableFrom(element.getClass().getComponentType())) {
+      return false;
+    }
+    int[] used = new int[distinct];
+    int previous = 0;
+    for(int i = 0; i < k; i++) {
+      Integer index = valueIndex.get(element[i]);
+      if(index == null || ++used[index] > domainRepetition[index]
+          || (isCombination() && index < previous)) {
+        return false;
+      }
+      previous = index;
+    }
+    return true;
   }
 
   /**
@@ -250,7 +306,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
         predecessor(state, scratch);
       }
       else {
-        unrank(target, state);
+        seek(target, state);
       }
       stateIndex = target;
     }

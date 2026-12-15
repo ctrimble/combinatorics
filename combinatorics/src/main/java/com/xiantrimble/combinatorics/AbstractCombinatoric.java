@@ -16,7 +16,10 @@
 package com.xiantrimble.combinatorics;
 
 import java.lang.reflect.Array;
+import java.math.BigInteger;
 import java.util.Arrays;
+import java.util.Spliterator;
+import java.util.Spliterators;
 
 /**
  * An abstract base class for combinatoric implementations.
@@ -37,8 +40,13 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   protected final T[][] domainValues;
   /** A view of the domain repetition. */
   protected final int[] domainRepetition;
-  /** The length of this collection. */
+  /**
+   * The length of this collection, or {@link Long#MAX_VALUE} when it has more elements than
+   * a {@code long} can count, so that iteration has no end in practice.
+   */
   protected final long size;
+  /** True when this collection has more than {@link Long#MAX_VALUE} elements. */
+  protected final boolean oversized;
   /** The component type for the arrays that will be returned. */
   protected final Class<T> componentType;
 
@@ -54,7 +62,18 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     this.k = k;
     this.given = domain;
     this.domain = domain.maxMultiplicity(k);
-    this.size = computeSize(this.k, this.domain);
+    long computed;
+    boolean over;
+    try {
+      computed = computeSize(this.k, this.domain);
+      over = false;
+    }
+    catch(ArithmeticException e) {
+      computed = Long.MAX_VALUE;
+      over = true;
+    }
+    this.size = computed;
+    this.oversized = over;
     this.componentType = this.domain.componentType();
     this.domainValues = this.domain.toValueArray();
     this.domainRepetition = this.domain.multiplicities();
@@ -92,6 +111,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public long longSize() {
+    requireLongSize();
     return size;
   }
 
@@ -99,7 +119,53 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * {@inheritDoc}
    */
   @Override
+  public BigInteger exactSize() {
+    return oversized ? computeExactSize(k, domain) : BigInteger.valueOf(size);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public boolean isEmpty() {
+    return !oversized && size == 0;
+  }
+
+  /**
+   * Returns an unsized spliterator over the iterator when this collection has more than
+   * {@link Long#MAX_VALUE} elements, and a sized one that splits by rank otherwise.
+   */
+  @Override
+  public Spliterator<T[]> spliterator() {
+    if(oversized) {
+      return Spliterators.spliteratorUnknownSize(iterator(),
+          Spliterator.ORDERED | Spliterator.IMMUTABLE | Spliterator.NONNULL);
+    }
+    return Combinatoric.super.spliterator();
+  }
+
+  /**
+   * Throws if this collection has more than {@link Long#MAX_VALUE} elements, for the
+   * methods that need a rank or the size.
+   *
+   * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
+   *     elements.
+   */
+  protected final void requireLongSize() {
+    if(oversized) {
+      throw new ArithmeticException("There are " + computeExactSize(k, domain)
+          + (isCombination() ? " combinations" : " permutations") + ", more than the " + Long.MAX_VALUE
+          + " that can be indexed; visit them with iterator(), stream() or forEachChange(), and"
+          + " count them with exactSize().");
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public T[] unrank(long index) {
+    requireLongSize();
     checkElementIndex(index, size);
     return iterator(index, index + 1, 0).next();
   }
@@ -119,12 +185,14 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public CombinatoricIterator<T> listIterator(long index) {
+    requireLongSize();
     checkPositionIndex(index, size);
     return iterator(0, size, index);
   }
 
   @Override
   public Combinatoric<T> subList(final long fromIndex, final long toIndex) {
+    requireLongSize();
     checkRange(fromIndex, toIndex, size);
     return new SubCombinatoric(fromIndex, toIndex);
   }
@@ -135,7 +203,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public String toString() {
-    return getClass().getSimpleName() + "[k=" + k + ", domain=" + given + ", size=" + size + "]";
+    return getClass().getSimpleName() + "[k=" + k + ", domain=" + given + ", size=" + exactSize() + "]";
   }
 
   /**
@@ -153,6 +221,28 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * @return
    */
   protected abstract long computeSize(int k, Domain<T> domain);
+
+  /**
+   * Returns true if this collection holds combinations, whose values are in domain order,
+   * and false if it holds permutations.
+   *
+   * @return true for combinations and false for permutations.
+   */
+  protected abstract boolean isCombination();
+
+  /**
+   * Computes the exact size of the result for the given length (k) and domain, for
+   * collections with more than {@link Long#MAX_VALUE} elements.  This counts the
+   * combinations or the permutations, as {@link #isCombination()} says.
+   *
+   * @param k the length of each result.
+   * @param domain the domain to operate on.
+   * @return the exact size of the result.
+   */
+  protected BigInteger computeExactSize(int k, Domain<T> domain) {
+    int[] multiplicities = domain.multiplicities();
+    return isCombination() ? Counts.exactC(k, multiplicities) : Counts.exactP(k, multiplicities);
+  }
 
   protected abstract class AbstractCombinatoricIterator
       implements CombinatoricIterator<T>

@@ -525,9 +525,23 @@ BigInteger combinationCount = domain.choose(6).exactSize();
 BigInteger permutationCount = domain.arrange(6).exactSize();
 ```
 
-`longSize()` gives the same count as a `long`. A `Combinatoric` is indexed by a
-`long`, so `order()` throws `ArithmeticException` when there are more than
-`Long.MAX_VALUE` results.
+`longSize()` gives the same count as a `long`. Ranks are `long`s too, so past
+`Long.MAX_VALUE` results `longSize()`, `unrank()`, `rank()`, `listIterator(long)`
+and `subList()` throw `ArithmeticException`. The results can still be listed from
+the first one with `iterator()`, `stream()` and `forEachChange()`, and
+`contains()` still checks them. Two-change order ranks every step, so its
+`order()` throws instead.
+
+```java
+import com.xiantrimble.combinatorics.Domain;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+// 21! is about 5.1e19, more than Long.MAX_VALUE.
+Domain<Integer> twentyOne = Domain.copyOf(IntStream.rangeClosed(1, 21).boxed().collect(Collectors.toList()));
+List<Integer[]> firstFive = twentyOne.arrangeAll().stream().limit(5).collect(Collectors.toList());
+```
 
 The `Counts` class counts straight from a domain's `multiplicities()`, without
 building a list. `c(k, multiplicities)` and `p(k, multiplicities)` return a `long`

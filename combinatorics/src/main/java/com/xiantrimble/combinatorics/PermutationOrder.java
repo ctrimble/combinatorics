@@ -140,7 +140,6 @@ public enum PermutationOrder {
    * @return the permutations, in this order.
    * @throws IllegalArgumentException if {@code k} is negative, or this order does not
    *     support the length and domain; the message says why and names the orders that do.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
   public <T> Combinatoric<T> create(int k, Domain<T> domain) {
     Requirement.checkLength(k);
@@ -148,7 +147,6 @@ public enum PermutationOrder {
       throw new IllegalArgumentException(
           Requirement.unsupported(requirement.reason(name(), k, domain), supportedOrders(k, domain)));
     }
-    Requirement.checkSize(Counts.exactP(k, domain.multiplicities()), "permutations");
     switch (this) {
       case LEXICOGRAPHIC:
         return new LexicographicPermutations<T>(k, domain);

@@ -81,6 +81,11 @@ final class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T> 
   }
 
   @Override
+  protected boolean isCombination() {
+    return false;
+  }
+
+  @Override
   protected long computeSize(int k, Domain<T> domain) {
     return Counts.p(k, domain.multiplicities());
   }
@@ -247,7 +252,7 @@ final class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T> 
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

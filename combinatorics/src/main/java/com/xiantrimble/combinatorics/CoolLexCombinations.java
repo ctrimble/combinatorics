@@ -65,7 +65,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
   private final boolean repetition;
   /** The number of zeros in each bitstring, or -1 if there are no combinations. */
   private final int zeros;
-  /** {@code binomial[a][j]} is {@code c(a + j, j)}, for up to {@code zeros} and {@code k}. */
+  /** {@code binomial[a][j]} is {@code c(a + j, j)}, or {@link Long#MAX_VALUE} if it is larger, for up to {@code zeros} and {@code k}. */
   private final long[][] binomial;
 
   /**
@@ -91,7 +91,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
     this.binomial = new long[zeros + 1][k + 1];
     for(int a = 0; a <= zeros; a++) {
       for(int j = 0; j <= k; j++) {
-        binomial[a][j] = a == 0 || j == 0 ? 1 : binomial[a - 1][j] + binomial[a][j - 1];
+        binomial[a][j] = a == 0 || j == 0 ? 1 : Utils.saturatedAdd(binomial[a - 1][j], binomial[a][j - 1]);
       }
     }
   }
@@ -106,6 +106,11 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    */
   CoolLexCombinations(int k, T[] domain) {
     this(k, Domain.of(domain));
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return true;
   }
 
   @Override
@@ -265,7 +270,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

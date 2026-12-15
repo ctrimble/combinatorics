@@ -35,6 +35,11 @@ public class LexicographicCombinationsBenchmark<T>
     return Counts.c(k, domain.multiplicities());
   }
 
+  @Override
+  protected boolean isCombination() {
+    return true;
+  }
+
   protected class CombinationIterator
       extends AbstractCombinatoric<T>.AbstractCombinatoricIterator
   {

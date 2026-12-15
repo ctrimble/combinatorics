@@ -45,6 +45,13 @@ import java.util.stream.StreamSupport;
  * {@code long} size, so {@code stream().count()} is exact even for collections with
  * more than {@link Integer#MAX_VALUE} elements, and it splits by rank range, so
  * {@code parallelStream()} divides the work without first buffering elements.
+ *
+ * <p>
+ * A collection can have more than {@link Long#MAX_VALUE} elements.  Then
+ * {@link #iterator()}, {@link #stream()} and {@link #forEachChange(Visitor)} still list the
+ * elements from the first one, {@link #exactSize()} counts them and
+ * {@link #contains(Object[])} checks them, while the methods that need the size or a rank
+ * throw {@link ArithmeticException}.
  * 
  * @author Christian Trimble
  * 
@@ -70,11 +77,14 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * The number of elements in this combinatoric collection.
    * 
    * @return the number of elements in this combinatoric collection.
+   * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
+   *     elements; {@link #exactSize()} counts them.
    */
   public long longSize();
 
   /**
-   * The exact number of elements in this combinatoric collection.
+   * The exact number of elements in this combinatoric collection, even when there are
+   * more than {@link Long#MAX_VALUE}.
    *
    * @return the number of elements in this combinatoric collection.
    */
@@ -94,8 +104,9 @@ public interface Combinatoric<T> extends Iterable<T[]> {
   /**
    * Returns true if the array is an element of this combinatoric collection.  Elements
    * compare by their values, as with {@link java.util.Arrays#equals(Object[], Object[])}, and
-   * are found by rank, not by scanning the collection.  Combinations are elements only when
-   * their values are in domain order.
+   * are found by rank, not by scanning the collection, or, past {@link Long#MAX_VALUE}
+   * elements, by checking their values.  Combinations are elements only when their values are
+   * in domain order.
    *
    * @param element the array to look for.
    * @return true if the array is an element of this collection.
@@ -108,6 +119,8 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    *
    * @param element the array to find.
    * @return the index of the element, or -1 if it is not an element of this collection.
+   * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
+   *     elements, so ranks do not fit in a {@code long}.
    */
   public long rank(T[] element);
 
@@ -118,12 +131,15 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * @param index the index of the element.
    * @return the element at the index.
    * @throws IndexOutOfBoundsException if the index is out of range.
+   * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
+   *     elements, so ranks do not fit in a {@code long}.
    */
   public T[] unrank(long index);
 
   /**
    * An iterator over the elements of this collection, in rank order, starting at the first
-   * element.  It can also move backwards.  Each element is a new array.
+   * element.  It can also move backwards.  Each element is a new array.  It works for any
+   * size: past {@link Long#MAX_VALUE} elements it lists the first {@link Long#MAX_VALUE}.
    * 
    * @return the iterator for this combinatoric collection.
    */
@@ -149,6 +165,8 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * @return an iterator positioned at the index.
    * @throws IndexOutOfBoundsException if the index is less than 0 or more than
    *     {@link #longSize()}.
+   * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
+   *     elements, so ranks do not fit in a {@code long}.
    */
   public CombinatoricIterator<T> listIterator(long index);
 
@@ -160,6 +178,8 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * @param toIndex the high endpoint (exclusive) of the view.
    * @return a view of the specified range of this collection.
    * @throws IndexOutOfBoundsException if the range is out of bounds.
+   * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
+   *     elements, so ranks do not fit in a {@code long}.
    */
   public Combinatoric<T> subList(long fromIndex, long toIndex);
 
@@ -182,7 +202,8 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * spliterator reports {@link Spliterator#ORDERED}, {@link Spliterator#SIZED},
    * {@link Spliterator#SUBSIZED}, {@link Spliterator#IMMUTABLE} and
    * {@link Spliterator#NONNULL}, reports the exact {@code long} size of the collection
-   * and splits by rank range.
+   * and splits by rank range.  Past {@link Long#MAX_VALUE} elements it reports neither size
+   * and walks the iterator.
    *
    * @return a spliterator over the elements of this collection.
    */

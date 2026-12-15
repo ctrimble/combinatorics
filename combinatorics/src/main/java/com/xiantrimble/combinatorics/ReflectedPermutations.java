@@ -46,7 +46,7 @@ package com.xiantrimble.combinatorics;
 final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The repetition of each unique value. */
   private final int[] m;
-  /** Pascal's triangle up to {@code k}. */
+  /** Pascal's triangle up to {@code k}, saturated at {@link Long#MAX_VALUE}. */
   private final long[][] binomial;
 
   /**
@@ -65,7 +65,7 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
       binomial[n] = new long[n + 1];
       binomial[n][0] = binomial[n][n] = 1;
       for(int r = 1; r < n; r++) {
-        binomial[n][r] = binomial[n - 1][r - 1] + binomial[n - 1][r];
+        binomial[n][r] = Utils.saturatedAdd(binomial[n - 1][r - 1], binomial[n - 1][r]);
       }
     }
   }
@@ -80,6 +80,11 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   ReflectedPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return false;
   }
 
   @Override
@@ -104,7 +109,7 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
       for(int s = length; s > 0; s--) {
         long total = 0;
         for(int t = 0; t <= a && t <= s; t++) {
-          total += binomial[s][t] * ways[s - t];
+          total = Utils.saturatedAdd(total, Utils.saturatedMultiply(binomial[s][t], ways[s - t]));
         }
         ways[s] = total;
       }
@@ -349,7 +354,7 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
       return;
     }
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

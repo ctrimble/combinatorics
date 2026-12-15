@@ -28,7 +28,7 @@ package com.xiantrimble.combinatorics;
 final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /** The repetition of each unique value. */
   private final int[] m;
-  /** Pascal's triangle up to {@code k}. */
+  /** Pascal's triangle up to {@code k}, saturated at {@link Long#MAX_VALUE}. */
   private final long[][] binomial;
 
   /**
@@ -45,7 +45,7 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
       binomial[n] = new long[n + 1];
       binomial[n][0] = binomial[n][n] = 1;
       for(int r = 1; r < n; r++) {
-        binomial[n][r] = binomial[n - 1][r - 1] + binomial[n - 1][r];
+        binomial[n][r] = Utils.saturatedAdd(binomial[n - 1][r - 1], binomial[n - 1][r]);
       }
     }
   }
@@ -61,13 +61,18 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
   }
 
   @Override
+  protected boolean isCombination() {
+    return false;
+  }
+
+  @Override
   protected long computeSize(int k, Domain<T> domain) {
     return Counts.p(k, domain.multiplicities());
   }
 
   /**
    * Counts the arrangements of length {@code length} that can be made from the available
-   * counts.
+   * counts, or returns {@link Long#MAX_VALUE} if there are more.
    */
   private long arrangements(int length, int[] available, long[] ways) {
     ways[0] = 1;
@@ -82,7 +87,7 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
       for(int s = length; s > 0; s--) {
         long total = 0;
         for(int t = 0; t <= a && t <= s; t++) {
-          total += binomial[s][t] * ways[s - t];
+          total = Utils.saturatedAdd(total, Utils.saturatedMultiply(binomial[s][t], ways[s - t]));
         }
         ways[s] = total;
       }
@@ -198,7 +203,7 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

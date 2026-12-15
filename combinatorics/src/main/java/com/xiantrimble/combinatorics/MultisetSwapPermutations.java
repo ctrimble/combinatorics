@@ -76,7 +76,6 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param k the length of the permutations, which must be the total size of the domain.
    * @param domain the elements that make up the permutations.
    * @throws IllegalArgumentException if {@code k} is not the total size of the domain.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
   MultisetSwapPermutations(int k, Domain<T> domain) {
     super(k, Requirement.FULL_LENGTH.check(PermutationOrder.MULTISET_SWAP.name(), k, domain));
@@ -105,10 +104,14 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param k the length of the permutations, which must be the number of elements.
    * @param domain the elements that make up the permutations.
    * @throws IllegalArgumentException if {@code k} is not the number of elements.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
   MultisetSwapPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return false;
   }
 
   @Override
@@ -347,7 +350,7 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[n];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

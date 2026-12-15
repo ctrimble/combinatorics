@@ -63,7 +63,7 @@ final class LexicographicCombinations<T>
       for(int j = 1; j <= k; j++) {
         long count = 0;
         for(int t = 0; t <= m[v] && t <= j; t++) {
-          count += above[j - t][v + 1];
+          count = Utils.saturatedAdd(count, above[j - t][v + 1]);
         }
         above[j][v] = count;
       }
@@ -72,6 +72,11 @@ final class LexicographicCombinations<T>
     for(int v = distinct - 1; v >= 0; v--) {
       suffixTotal[v] = suffixTotal[v + 1] + m[v];
     }
+  }
+
+  @Override
+  protected boolean isCombination() {
+    return true;
   }
 
   /**
@@ -94,7 +99,7 @@ final class LexicographicCombinations<T>
     long count = 0;
     int cap = m[value] - (value == v ? used : 0) - 1;
     for(int t = 0; t <= cap && t <= remaining; t++) {
-      count += above[remaining - t][value + 1];
+      count = Utils.saturatedAdd(count, above[remaining - t][value + 1]);
     }
     return count;
   }
@@ -216,7 +221,7 @@ final class LexicographicCombinations<T>
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

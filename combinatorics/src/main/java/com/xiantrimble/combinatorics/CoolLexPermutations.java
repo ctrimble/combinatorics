@@ -95,11 +95,14 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
     this(k, Domain.of(domain));
   }
 
+  @Override
+  protected boolean isCombination() {
+    return false;
+  }
+
   /**
    * Counts the permutations with the multinomial coefficient, one element at a time, so
    * no intermediate value is larger than the result.
-   *
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
   @Override
   protected long computeSize(int k, Domain<T> domain) {
@@ -216,6 +219,20 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
     return rank;
   }
 
+  /**
+   * Writes the first permutation, which lists the values in decreasing order, without the
+   * size, which is not known when there are more than {@link Long#MAX_VALUE} permutations.
+   */
+  @Override
+  protected void first(int[] state) {
+    int p = 0;
+    for(int v = distinct - 1; v >= 0 && p < k; v--) {
+      for(int c = m[v]; c > 0 && p < k; c--) {
+        state[p++] = v;
+      }
+    }
+  }
+
   @Override
   protected void unrank(long rank, int[] state) {
     if(k == 0) {
@@ -321,7 +338,7 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
     int[] state = new int[k];
-    unrank(fromIndex, state);
+    seek(fromIndex, state);
     T[] element = toElement(state);
     visitor.initialize(element);
     visitor.visit();

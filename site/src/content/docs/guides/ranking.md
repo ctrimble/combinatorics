@@ -24,6 +24,10 @@ Lists can be far larger than `Integer.MAX_VALUE`, so every size and index is a `
 which compare by identity. Where an API needs a `List`, `asList()` returns an unmodifiable view of a list with at most
 `Integer.MAX_VALUE` results.
 
+Past `Long.MAX_VALUE` results, ranks no longer fit in a `long`, so `longSize()`, `unrank(long)`, `rank(T[])`,
+`listIterator(long)` and `subList(long, long)` throw `ArithmeticException`. `exactSize()` still counts the results, and
+`iterator()`, `stream()` and `forEachChange()` still list them from the first one.
+
 ```java
 import java.util.Arrays;
 

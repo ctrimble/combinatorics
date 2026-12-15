@@ -70,7 +70,7 @@ final class ChangeWalker {
     final T[] values = indexed.values;
     int[] current = new int[indexed.k()];
     int[] scratch = indexed.newScratch();
-    indexed.unrank(fromIndex, current);
+    indexed.seek(fromIndex, current);
     int[] previous = current.clone();
     int[] changed = new int[current.length];
 
