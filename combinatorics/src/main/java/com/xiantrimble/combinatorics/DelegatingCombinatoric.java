@@ -134,4 +134,9 @@ abstract class DelegatingCombinatoric<T> extends AbstractList<T[]> implements Co
   public Spliterator<T[]> spliterator() {
     return delegate().spliterator();
   }
+
+  @Override
+  public void forEachChange(Visitor<? super T> visitor) {
+    delegate().forEachChange(visitor);
+  }
 }

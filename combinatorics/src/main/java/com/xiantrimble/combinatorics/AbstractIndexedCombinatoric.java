@@ -184,6 +184,15 @@ public abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatori
   }
 
   /**
+   * {@inheritDoc}  Moves a single state array with the successor function, so no element
+   * arrays are created.
+   */
+  @Override
+  public void forEachChange(Visitor<? super T> visitor) {
+    ChangeWalker.walk(this, 0, size, visitor);
+  }
+
+  /**
    * A bidirectional iterator that moves a single state array with the successor and
    * predecessor functions, and only unranks when it jumps.
    */

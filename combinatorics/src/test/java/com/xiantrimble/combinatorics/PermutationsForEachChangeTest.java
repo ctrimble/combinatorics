@@ -19,28 +19,28 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class PermutationsGeneratorForwardTest extends AbstractPermutationsIteratorTest {
+public class PermutationsForEachChangeTest extends AbstractPermutationsIteratorTest {
 
   @Override
   public List<List<Integer>> createPermutations(List<Integer> elements, int k) {
-    CombinatoricGenerator<Integer> permutationsGenerator = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).arrange(k).generator();
+    Combinatoric<Integer> permutations = Domain.of((Integer[])elements.toArray(new Integer[elements.size()])).arrange(k);
     final List<List<Integer>> result = new ArrayList<List<Integer>>();
     final Integer[] state = new Integer[k];
-    permutationsGenerator.setHandler(new AbstractCombinatoricHandler<Integer>() {
+    permutations.forEachChange(new Visitor<Integer>() {
       @Override
-      public void evaluate() {
+      public void visit() {
         result.add(Arrays.asList(Arrays.copyOf(state, state.length)));
       }
 
       @Override
-      public void init(Integer[] newState) {
+      public void initialize(Integer[] newState) {
         for(int i = 0; i < newState.length; i++) {
           state[i] = newState[i];
         }
       }
 
       @Override
-      public void swap(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(Integer newA, int ai, Integer newB, int bi) {
         state[ai] = newA;
         state[bi] = newB;
       }
@@ -50,7 +50,6 @@ public class PermutationsGeneratorForwardTest extends AbstractPermutationsIterat
         state[i] = newValue;
       }
     });
-    permutationsGenerator.execute();
 
     return result;
   }

@@ -17,7 +17,6 @@ package com.xiantrimble.combinatorics;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -28,10 +27,10 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Checks that generators list the elements of every order, and report each change with
- * the events that {@link OrderedCombinatoricGenerator} describes.
+ * Checks that {@link Combinatoric#forEachChange(Visitor)} visits the elements of every order,
+ * and reports each change with the calls that {@link ChangeWalker} describes.
  */
-public class CombinatoricGeneratorTest {
+public class ForEachChangeTest {
 
   private static final Integer[][] DOMAINS = {
       {},
@@ -43,23 +42,17 @@ public class CombinatoricGeneratorTest {
       {1, 1, 1, 2, 3, 3}
   };
 
-  /** Rebuilds each element from the events and records how many events each step took. */
-  private static class Recorder extends AbstractCombinatoricHandler<Integer> {
+  /** Rebuilds each element from the changes and records how many changes each step took. */
+  private static class Recorder implements Visitor<Integer> {
     final List<List<Integer>> elements = new ArrayList<List<Integer>>();
     final List<String> steps = new ArrayList<String>();
     Integer[] replayed;
     Integer[] live;
-    int starts;
     int ends;
-    int inits;
-    int swaps;
+    int initializes;
+    int interchanges;
     int replaces;
     StringBuilder step = new StringBuilder();
-
-    @Override
-    public void start() {
-      starts++;
-    }
 
     @Override
     public void end() {
@@ -67,22 +60,22 @@ public class CombinatoricGeneratorTest {
     }
 
     @Override
-    public void init(Integer[] state) {
-      inits++;
+    public void initialize(Integer[] state) {
+      initializes++;
       live = state;
       replayed = Arrays.copyOf(state, state.length);
       step.append('i');
     }
 
     @Override
-    public void swap(Integer newA, int ai, Integer newB, int bi) {
-      swaps++;
-      assertTrue("a swap moves two different positions", ai != bi);
-      assertEquals("newA was at bi before the swap", replayed[bi], newA);
-      assertEquals("newB was at ai before the swap", replayed[ai], newB);
+    public void interchange(Integer newA, int ai, Integer newB, int bi) {
+      interchanges++;
+      assertTrue("an interchange moves two different positions", ai != bi);
+      assertEquals("newA was at bi before the interchange", replayed[bi], newA);
+      assertEquals("newB was at ai before the interchange", replayed[ai], newB);
       replayed[ai] = newA;
       replayed[bi] = newB;
-      step.append('s');
+      step.append('x');
     }
 
     @Override
@@ -95,19 +88,17 @@ public class CombinatoricGeneratorTest {
     }
 
     @Override
-    public void evaluate() {
-      assertEquals("the live state matches the events", Arrays.asList(replayed), Arrays.asList(live));
+    public void visit() {
+      assertEquals("the live state matches the changes", Arrays.asList(replayed), Arrays.asList(live));
       elements.add(Arrays.asList(Arrays.copyOf(replayed, replayed.length)));
       steps.add(step.toString());
       step.setLength(0);
     }
   }
 
-  private static Recorder run(CombinatoricGenerator<Integer> generator) {
+  private static Recorder run(Combinatoric<Integer> combinatoric) {
     Recorder recorder = new Recorder();
-    generator.setHandler(recorder);
-    generator.execute();
-    assertEquals(1, recorder.starts);
+    combinatoric.forEachChange(recorder);
     assertEquals(1, recorder.ends);
     return recorder;
   }
@@ -153,18 +144,18 @@ public class CombinatoricGeneratorTest {
   }
 
   @Test
-  public void generatorsListEveryOrder() {
+  public void visitsEveryOrder() {
     int checked = 0;
     for(Domain<Integer> domain : domains()) {
       for(int k = 0; k <= domain.totalSize() + 1; k++) {
         for(Combinatoric<Integer> combinatoric : allOrders(domain, k)) {
           String label = combinatoric.getClass().getSimpleName() + " k=" + k + " " + domain;
-          Recorder recorder = run(combinatoric.generator());
+          Recorder recorder = run(combinatoric);
           assertEquals(label, list(combinatoric), recorder.elements);
-          assertEquals(label, combinatoric.isEmpty() ? 0 : 1, recorder.inits);
+          assertEquals(label, combinatoric.isEmpty() ? 0 : 1, recorder.initializes);
           for(int i = 1; i < recorder.steps.size(); i++) {
             String step = recorder.steps.get(i);
-            assertTrue(label + " step " + i + " is one swap or only replaces: " + step, step.equals("s") || step.matches("r+"));
+            assertTrue(label + " step " + i + " is one interchange or only replaces: " + step, step.equals("x") || step.matches("r+"));
           }
           checked++;
         }
@@ -175,14 +166,16 @@ public class CombinatoricGeneratorTest {
 
   @Test
   public void walkingAnyCombinatoricMatchesTheIndexedWalk() {
-    // a sub list is not an indexed combinatoric, so the generator walks its iterator.
+    // combinatorics that are not indexed are walked with their iterator.
     for(Domain<Integer> domain : domains()) {
       for(int k = 0; k <= domain.totalSize(); k++) {
         for(Combinatoric<Integer> combinatoric : allOrders(domain, k)) {
           long size = combinatoric.longSize();
           Combinatoric<Integer> middle = combinatoric.subList(size / 3, size - size / 3);
-          Recorder viaIterator = run(new OrderedCombinatoricGenerator<Integer>(middle));
-          Recorder viaStates = run(new OrderedCombinatoricGenerator<Integer>(combinatoric).range(size / 3, size - size / 3));
+          Recorder viaIterator = new Recorder();
+          ChangeWalker.walk(middle.iterator(), viaIterator);
+          assertEquals(1, viaIterator.ends);
+          Recorder viaStates = run(middle);
           assertEquals(list(middle), viaIterator.elements);
           assertEquals(viaStates.elements, viaIterator.elements);
           assertEquals(viaStates.steps, viaIterator.steps);
@@ -192,45 +185,43 @@ public class CombinatoricGeneratorTest {
   }
 
   @Test
-  public void defaultGeneratorOrdersAreLexicographic() {
-    Recorder permutations = run(Domain.of(1, 2, 3).arrange(3).generator());
+  public void defaultOrdersAreLexicographic() {
+    Recorder permutations = run(Domain.of(1, 2, 3).arrange(3));
     assertEquals(
         Arrays.asList(
             Arrays.asList(1, 2, 3), Arrays.asList(1, 3, 2), Arrays.asList(2, 1, 3),
             Arrays.asList(2, 3, 1), Arrays.asList(3, 1, 2), Arrays.asList(3, 2, 1)),
         permutations.elements);
     assertEquals(list(new LexicographicPermutations<Integer>(3, Domain.of(1, 1, 2, 3))),
-        run(Domain.of(1, 1, 2, 3).arrange(3).generator()).elements);
+        run(Domain.of(1, 1, 2, 3).arrange(3)).elements);
     assertEquals(list(new Combinations<Integer>(3, Domain.of(1, 1, 2, 3, 4))),
-        run(Domain.of(1, 1, 2, 3, 4).choose(3).generator()).elements);
+        run(Domain.of(1, 1, 2, 3, 4).choose(3)).elements);
     assertEquals(list(new Combinations<Integer>(2, Domain.of(1, 2, 3))),
-        run(Domain.of(1, 2, 3).choose(2).generator()).elements);
+        run(Domain.of(1, 2, 3).choose(2)).elements);
   }
 
   @Test
-  public void steinhausJohnsonTrotterSwapsAdjacentPositions() {
+  public void steinhausJohnsonTrotterInterchangesAdjacentPositions() {
     final List<Integer> distances = new ArrayList<Integer>();
-    CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3, 4, 5).arrange(5).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).generator();
-    generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
+    Domain.of(1, 2, 3, 4, 5).arrange(5).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).forEachChange(new Visitor<Integer>() {
       @Override
-      public void init(Integer[] state) {
+      public void initialize(Integer[] state) {
       }
 
       @Override
-      public void swap(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(Integer newA, int ai, Integer newB, int bi) {
         distances.add(Math.abs(ai - bi));
       }
 
       @Override
       public void replace(Integer newValue, Integer oldValue, int i) {
-        fail("plain changes only swap");
+        fail("plain changes only interchange");
       }
 
       @Override
-      public void evaluate() {
+      public void visit() {
       }
     });
-    generator.execute();
     assertEquals(119, distances.size());
     for(int distance : distances) {
       assertEquals(1, distance);
@@ -238,89 +229,94 @@ public class CombinatoricGeneratorTest {
   }
 
   @Test
-  public void permutationGrayCodesReportOneEventPerElement() {
+  public void permutationGrayCodesReportOneChangePerElement() {
     Domain<Integer> set = Domain.of(1, 2, 3, 4, 5);
-    assertOneEventPerStep(set.arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).generator());
-    assertOneEventPerStep(set.arrange(4).order(PermutationOrder.REFLECTED).generator());
-    assertOneEventPerStep(Domain.of(1, 2).repetition(3).arrange(3).order(PermutationOrder.REFLECTED).generator());
+    assertOneChangePerStep(set.arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER));
+    assertOneChangePerStep(set.arrange(4).order(PermutationOrder.REFLECTED));
+    assertOneChangePerStep(Domain.of(1, 2).repetition(3).arrange(3).order(PermutationOrder.REFLECTED));
   }
 
-  private static void assertOneEventPerStep(CombinatoricGenerator<Integer> generator) {
-    Recorder recorder = run(generator);
-    assertEquals(generator.longSize(), recorder.elements.size());
+  private static void assertOneChangePerStep(Combinatoric<Integer> combinatoric) {
+    Recorder recorder = run(combinatoric);
+    assertEquals(combinatoric.longSize(), recorder.elements.size());
     for(int i = 1; i < recorder.steps.size(); i++) {
       assertEquals(1, recorder.steps.get(i).length());
     }
   }
 
   @Test
-  public void rangeListsTheRanksInRange() {
+  public void subListsVisitTheRanksInRange() {
     Combinatoric<Integer> permutations = Domain.of(1, 2, 3, 4, 5).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
-    CombinatoricGenerator<Integer> generator = permutations.generator();
-    assertEquals(120, generator.longSize());
-    assertSame(generator, generator.range(17, 61));
-    assertEquals(44, generator.longSize());
-    assertEquals(44, generator.size());
-    assertEquals(list(permutations.subList(17L, 61L)), run(generator).elements);
+    assertEquals(list(permutations.subList(17L, 61L)), run(permutations.subList(17L, 61L)).elements);
+    assertEquals(list(permutations.subList(100L, 120L)), run(permutations.subList(100L, 120L)).elements);
 
-    // ranks are those of the whole collection, so a later range replaces the earlier one.
-    generator.range(100, 120);
-    assertEquals(list(permutations.subList(100L, 120L)), run(generator).elements);
+    // a sub list of a sub list keeps the ranks of the whole collection.
+    assertEquals(list(permutations.subList(30L, 40L)), run(permutations.subList(20L, 60L).subList(10L, 20L)).elements);
 
-    Recorder empty = run(generator.range(5, 5));
-    assertEquals(0, empty.inits);
+    Recorder empty = run(permutations.subList(5L, 5L));
+    assertEquals(0, empty.initializes);
     assertTrue(empty.elements.isEmpty());
 
-    Recorder combinations = run(Domain.of(1, 2, 3, 4).choose(2).generator().range(2, 5));
+    Recorder combinations = run(Domain.of(1, 2, 3, 4).choose(2).subList(2L, 5L));
     assertEquals(list(new Combinations<Integer>(2, Domain.of(1, 2, 3, 4)).subList(2L, 5L)), combinations.elements);
   }
 
   @Test
-  public void rangeRejectsOutOfBounds() {
-    CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3).choose(2).generator();
-    long[][] bad = {{-1, 2}, {0, 4}, {2, 1}};
-    for(long[] range : bad) {
-      try {
-        generator.range(range[0], range[1]);
-        fail("expected IndexOutOfBoundsException for " + Arrays.toString(range));
-      }
-      catch (IndexOutOfBoundsException e) {
-        // expected.
-      }
-    }
-    assertEquals(3, generator.longSize());
-  }
-
-  @Test
-  public void emptyCollectionsOnlyStartAndEnd() {
-    Recorder recorder = run(Domain.of(1, 2, 3).arrange(4).generator());
-    assertEquals(0, recorder.inits);
+  public void emptyCollectionsOnlyEnd() {
+    Recorder recorder = run(Domain.of(1, 2, 3).arrange(4));
+    assertEquals(0, recorder.initializes);
     assertTrue(recorder.elements.isEmpty());
   }
 
   @Test
-  public void theEmptyElementIsReportedOnce() {
-    Recorder recorder = run(Domain.of(1, 2, 3).choose(0).generator());
-    assertEquals(1, recorder.inits);
+  public void theEmptyElementIsVisitedOnce() {
+    Recorder recorder = run(Domain.of(1, 2, 3).choose(0));
+    assertEquals(1, recorder.initializes);
     assertEquals(Arrays.asList(Arrays.<Integer>asList()), recorder.elements);
   }
 
-  @Test(expected = IllegalStateException.class)
-  public void executeNeedsAHandler() {
-    Domain.of(1, 2).arrange(2).generator().execute();
+  @Test(expected = NullPointerException.class)
+  public void forEachChangeNeedsAVisitor() {
+    Domain.of(1, 2).arrange(2).forEachChange(null);
   }
 
   @Test
-  public void endIsCalledWhenTheHandlerThrows() {
-    final int[] ends = {0};
-    CombinatoricGenerator<Integer> generator = Domain.of(1, 2, 3).arrange(2).generator();
-    generator.setHandler(new AbstractCombinatoricHandler<Integer>() {
+  public void endDefaultsToDoingNothing() {
+    final List<String> calls = new ArrayList<String>();
+    Domain.of(1, 2).choose(1).forEachChange(new Visitor<Integer>() {
       @Override
-      public void init(Integer[] state) {
+      public void initialize(Integer[] state) {
+        calls.add("initialize");
       }
 
       @Override
-      public void swap(Integer newA, int ai, Integer newB, int bi) {
+      public void interchange(Integer newA, int ai, Integer newB, int bi) {
+        calls.add("interchange");
+      }
+
+      @Override
+      public void replace(Integer newValue, Integer oldValue, int i) {
+        calls.add("replace");
+      }
+
+      @Override
+      public void visit() {
+        calls.add("visit");
+      }
+    });
+    assertEquals(Arrays.asList("initialize", "visit", "replace", "visit"), calls);
+  }
+
+  @Test
+  public void endIsCalledWhenTheVisitorThrows() {
+    final int[] ends = {0};
+    Visitor<Integer> visitor = new Visitor<Integer>() {
+      @Override
+      public void initialize(Integer[] state) {
+      }
+
+      @Override
+      public void interchange(Integer newA, int ai, Integer newB, int bi) {
         throw new IllegalArgumentException("stop");
       }
 
@@ -330,20 +326,55 @@ public class CombinatoricGeneratorTest {
       }
 
       @Override
-      public void evaluate() {
+      public void visit() {
       }
 
       @Override
       public void end() {
         ends[0]++;
       }
-    });
+    };
     try {
-      generator.execute();
-      fail("expected the handler's exception");
+      Domain.of(1, 2, 3).arrange(2).forEachChange(visitor);
+      fail("expected the visitor's exception");
     }
     catch (IllegalArgumentException e) {
       assertEquals(1, ends[0]);
     }
+    try {
+      ChangeWalker.walk(Domain.of(1, 2, 3).arrange(2).iterator(), visitor);
+      fail("expected the visitor's exception");
+    }
+    catch (IllegalArgumentException e) {
+      assertEquals(2, ends[0]);
+    }
+  }
+
+  @Test
+  public void aVisitorOfASuperTypeCanVisit() {
+    final List<Object> visited = new ArrayList<Object>();
+    Visitor<Object> visitor = new Visitor<Object>() {
+      private Object[] state;
+
+      @Override
+      public void initialize(Object[] state) {
+        this.state = state;
+      }
+
+      @Override
+      public void interchange(Object newA, int ai, Object newB, int bi) {
+      }
+
+      @Override
+      public void replace(Object newValue, Object oldValue, int i) {
+      }
+
+      @Override
+      public void visit() {
+        visited.add(Arrays.asList(state.clone()));
+      }
+    };
+    Domain.of(1, 2, 3).choose(2).forEachChange(visitor);
+    assertEquals(list(Domain.of(1, 2, 3).choose(2)), visited);
   }
 }
