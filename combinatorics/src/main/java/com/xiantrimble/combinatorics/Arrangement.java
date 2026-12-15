@@ -51,7 +51,7 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
    * @return the permutations of length {@code k} with unrestricted repetition.
    */
   public Arrangement<T> withRepetition() {
-    return new Arrangement<T>(domain.withMultiplicity(Math.max(k, 1)), k);
+    return new Arrangement<T>(domain.repetition(Math.max(k, 1)), k);
   }
 
   /**
@@ -83,7 +83,7 @@ public final class Arrangement<T> extends DelegatingCombinatoric<T> {
    * @return the exact number of permutations.
    */
   public BigInteger exactSize() {
-    return CombMathUtils.exactP(k, domain.toMultiplicity());
+    return CombMathUtils.exactP(k, domain.toRepetition());
   }
 
   @Override

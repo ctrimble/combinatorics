@@ -51,7 +51,7 @@ public final class Selection<T> extends DelegatingCombinatoric<T> {
    * @return the combinations of length {@code k} with unrestricted repetition.
    */
   public Selection<T> withRepetition() {
-    return new Selection<T>(domain.withMultiplicity(Math.max(k, 1)), k);
+    return new Selection<T>(domain.repetition(Math.max(k, 1)), k);
   }
 
   /**
@@ -83,7 +83,7 @@ public final class Selection<T> extends DelegatingCombinatoric<T> {
    * @return the exact number of combinations.
    */
   public BigInteger exactSize() {
-    return CombMathUtils.exactC(k, domain.toMultiplicity());
+    return CombMathUtils.exactC(k, domain.toRepetition());
   }
 
   @Override

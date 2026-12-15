@@ -132,22 +132,22 @@ public class CombinatoricStreamTest {
     assertEquals(Domain.of(3, 1, 1, 2), domain);
     assertEquals(Domain.of(1, 1, 2, 3), domain.sorted());
     assertEquals(Integer.class, domain.getComponentType());
-    assertArrayEquals(new int[]{1, 2, 1}, domain.toMultiplicity());
+    assertArrayEquals(new int[]{1, 2, 1}, domain.toRepetition());
     assertEquals(Domain.of(1, 1, 2, 3), Domain.of(Integer.class, Arrays.asList(1, 2, 1, 3)));
   }
 
   @Test
-  public void withMultiplicity() {
-    Domain<Integer> domain = Domain.of(1, 2, 2, 3).withMultiplicity(3);
-    assertArrayEquals(new int[]{3, 3, 3}, domain.toMultiplicity());
+  public void repetition() {
+    Domain<Integer> domain = Domain.of(1, 2, 2, 3).repetition(3);
+    assertArrayEquals(new int[]{3, 3, 3}, domain.toRepetition());
     assertEquals(Arrays.asList(1, 1, 1, 2, 2, 2, 3, 3, 3), domain.flatView());
     // combinations with unrestricted repetition: c(n + k - 1, k).
-    assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), Domain.of(1, 2, 3).withMultiplicity(4).choose(4).longSize());
+    assertEquals(MathUtils.binomialCoefficient(3 + 4 - 1, 4), Domain.of(1, 2, 3).repetition(4).choose(4).longSize());
     // permutations with unrestricted repetition: n^k.
     for(PermutationOrder order : PermutationOrder.values()) {
       Combinatoric<Integer> permutations;
       try {
-        permutations = Domain.of(1, 2, 3).withMultiplicity(4).arrange(4).order(order);
+        permutations = Domain.of(1, 2, 3).repetition(4).arrange(4).order(order);
       }
       catch (IllegalArgumentException e) {
         // some orders need a domain without like elements, or every element.
@@ -156,7 +156,7 @@ public class CombinatoricStreamTest {
       assertEquals(81, permutations.longSize());
     }
     try {
-      Domain.of(1).withMultiplicity(0);
+      Domain.of(1).repetition(0);
       fail();
     }
     catch (IllegalArgumentException expected) {

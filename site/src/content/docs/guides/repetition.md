@@ -25,11 +25,11 @@ Combinatoric<Integer> sequences = Domain.of(1, 2, 3).arrange(4).withRepetition()
 
 ## A limit for every value
 
-`Domain.withMultiplicity(m)` lets every value repeat up to `m` times:
+`Domain.repetition(m)` lets every value repeat up to `m` times:
 
 ```java
 // the 6 combinations of length 4 where each value appears at most twice
-Combinatoric<Integer> pairs = Domain.of(1, 2, 3).withMultiplicity(2).choose(4);
+Combinatoric<Integer> pairs = Domain.of(1, 2, 3).repetition(2).choose(4);
 ```
 
 ## Restricted repetition and orders

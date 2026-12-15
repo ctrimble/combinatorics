@@ -147,8 +147,8 @@ public class CombinatoricGeneratorTest {
     for(Integer[] values : DOMAINS) {
       domains.add(Domain.of(values));
     }
-    domains.add(Domain.of(1, 2, 3).withMultiplicity(3));
-    domains.add(Domain.of(1, 2, 3).withMultiplicity(2));
+    domains.add(Domain.of(1, 2, 3).repetition(3));
+    domains.add(Domain.of(1, 2, 3).repetition(2));
     return domains;
   }
 
@@ -242,7 +242,7 @@ public class CombinatoricGeneratorTest {
     Domain<Integer> set = Domain.of(1, 2, 3, 4, 5);
     assertOneEventPerStep(set.arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER).generator());
     assertOneEventPerStep(set.arrange(4).order(PermutationOrder.REFLECTED).generator());
-    assertOneEventPerStep(Domain.of(1, 2).withMultiplicity(3).arrange(3).order(PermutationOrder.REFLECTED).generator());
+    assertOneEventPerStep(Domain.of(1, 2).repetition(3).arrange(3).order(PermutationOrder.REFLECTED).generator());
   }
 
   private static void assertOneEventPerStep(CombinatoricGenerator<Integer> generator) {

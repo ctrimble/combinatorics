@@ -37,7 +37,7 @@ public class FluentBuilderTest {
   public void valuesKeepTheOrderTheyFirstAppear() {
     Domain<String> domain = Domain.of("b", "a", "b");
     assertEquals(Arrays.asList("b", "a"), values(domain));
-    assertArrayEquals(new int[]{2, 1}, domain.toMultiplicity());
+    assertArrayEquals(new int[]{2, 1}, domain.toRepetition());
     assertArrayEquals(new String[]{"b", "b"}, domain.choose(2).get(0));
   }
 

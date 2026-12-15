@@ -36,10 +36,10 @@ public class SwapPermutationsPerformanceTest {
   public MethodRule benchmarkRun = new BenchmarkRule();
 
   /** {1, 1, 2, 2, ..., 6, 6}: 7,484,400 permutations. */
-  private static final Domain<Integer> PAIRS = Domain.of(1, 2, 3, 4, 5, 6).withMultiplicity(2);
+  private static final Domain<Integer> PAIRS = Domain.of(1, 2, 3, 4, 5, 6).repetition(2);
 
   /** Each value of {1, ..., 10} twice: about 2.4 * 10^15 permutations. */
-  private static final Domain<Integer> LARGE = Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).withMultiplicity(2);
+  private static final Domain<Integer> LARGE = Domain.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).repetition(2);
 
   private static final int SAMPLES = 1_000_000;
 

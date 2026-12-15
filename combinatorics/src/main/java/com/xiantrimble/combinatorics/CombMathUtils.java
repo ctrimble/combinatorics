@@ -23,7 +23,7 @@ import java.util.Arrays;
  *
  * <p>
  * A domain is described by its repetition: one entry per distinct value, giving how many
- * times that value can appear in a result, as returned by {@link Domain#toMultiplicity()}.
+ * times that value can appear in a result, as returned by {@link Domain#toRepetition()}.
  * The {@code c} methods count combinations and the {@code p} methods count permutations.
  * They return a {@code long} and throw {@link ArithmeticException} when the count does not
  * fit; {@link #exactC(int, int...)} and {@link #exactP(int, int...)} return the exact count

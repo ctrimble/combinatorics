@@ -34,9 +34,9 @@ import org.junit.runners.Parameterized.Parameters;
  * This fact has implications for computing the size of a permutation, when you know
  * the size of some permutation near it.
  * 
- * Let kP be a permutation with a known k (kK), known multiplicity (kM[]), and known size (kS).
+ * Let kP be a permutation with a known k (kK), known repetition (kM[]), and known size (kS).
  * Let p be a permutation that varies from kP by type removal of some element from kM[i], with a known k (k=kK-1),
- * a known multiplicity (m[]), and an undetermined size (s).
+ * a known repetition (m[]), and an undetermined size (s).
  *
  * Then, this will be true:
  * s = ( kM[i] / total(kM) ) * kS
@@ -77,8 +77,8 @@ public class LeadingElementPerportionTest {
       leadingTwos[i] /= leadingGcd[i];
     }
 
-    int totalOnes = permutations.getDomain().rankView().get(0).getMultiplicity();
-    int totalTwos = permutations.getDomain().rankView().get(1).getMultiplicity();
+    int totalOnes = permutations.getDomain().rankView().get(0).getRepetition();
+    int totalTwos = permutations.getDomain().rankView().get(1).getRepetition();
 
     // Turn the total into a proper fraction.
     int totalGcd = MathUtils.gcd(totalOnes, totalTwos);
@@ -101,7 +101,7 @@ public class LeadingElementPerportionTest {
   public void alwaysDivisible() {
     long size = permutations.size();
     int kTotalM = permutations.getDomain().totalSize();
-    for(int m : permutations.getDomain().toMultiplicity()) {
+    for(int m : permutations.getDomain().toRepetition()) {
       long gcd = MathUtils.gcd(kTotalM, m);
       long den = kTotalM / gcd;
       assertEquals("Greatest common divisor is not denominator", den, MathUtils.gcd(size, den));
@@ -112,7 +112,7 @@ public class LeadingElementPerportionTest {
   public void relativeComputation() {
     long kS = permutations.size();
     int kTotalM = permutations.getDomain().totalSize();
-    int[] kM = permutations.getDomain().toMultiplicity();
+    int[] kM = permutations.getDomain().toRepetition();
     for(int i = 0; i < kM.length; i++) {
       long gcd = MathUtils.gcd(kTotalM, kM[i]);
       long num = kM[i] / gcd;

@@ -26,7 +26,7 @@ package com.xiantrimble.combinatorics;
  * Two kinds of domain are supported, and both give a minimal change order:
  * <ul>
  * <li>When every value can repeat {@code k} times, for example with
- * {@link Domain#withMultiplicity(int)}, this is the reflected {@code n}-ary Gray code of
+ * {@link Domain#repetition(int)}, this is the reflected {@code n}-ary Gray code of
  * Knuth, <i>The Art of Computer Programming</i>, Volume 4A, section 7.2.1.1: each
  * permutation differs from the one before it in one position, by a neighbouring value.</li>
  * <li>When the domain has no like elements, each permutation differs from the one before
@@ -44,7 +44,7 @@ package com.xiantrimble.combinatorics;
  * @param <T> the type of the elements being permuted.
  */
 public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The multiplicity of each unique value. */
+  /** The repetition of each unique value. */
   private final int[] m;
   /** Pascal's triangle up to {@code k}. */
   private final long[][] binomial;
@@ -59,7 +59,7 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   public ReflectedPermutations(int k, Domain<T> domain) {
     super(k, domain);
-    this.m = domainMultiplicity;
+    this.m = domainRepetition;
     if(!isSupported(k, m)) {
       throw new UnsupportedOperationException(
           "Reflected permutations are only a Gray code when the domain has no like elements or every value can repeat k times");
@@ -96,13 +96,13 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @return true if {@link ReflectedPermutations} supports the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toMultiplicity());
+    return isSupported(k, domain.toRepetition());
   }
 
-  private static boolean isSupported(int k, int[] multiplicity) {
+  private static boolean isSupported(int k, int[] repetition) {
     boolean set = true;
     boolean unrestricted = true;
-    for(int count : multiplicity) {
+    for(int count : repetition) {
       set &= count == 1;
       unrestricted &= count >= k;
     }
@@ -111,7 +111,7 @@ public class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.p(k, domain.toMultiplicity());
+    return CombMathUtils.p(k, domain.toRepetition());
   }
 
   /**

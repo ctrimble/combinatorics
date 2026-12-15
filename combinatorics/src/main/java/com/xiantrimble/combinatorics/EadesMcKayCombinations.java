@@ -115,6 +115,6 @@ public class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
    * @return true if {@link EadesMcKayCombinations} supports the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, domain.toMultiplicity());
+    return isSupported(k, domain.toRepetition());
   }
 }

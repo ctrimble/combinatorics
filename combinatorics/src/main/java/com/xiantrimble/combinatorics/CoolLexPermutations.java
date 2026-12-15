@@ -62,7 +62,7 @@ import java.util.Arrays;
  * @param <T> the type of the elements being permuted.
  */
 public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The multiplicity of each unique value. */
+  /** The repetition of each unique value. */
   private final int[] m;
   /** The number of elements in the domain. */
   private final int total;
@@ -78,7 +78,7 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   public CoolLexPermutations(int k, Domain<T> domain) {
     super(k, domain);
-    this.m = domainMultiplicity;
+    this.m = domainRepetition;
     this.total = Arrays.stream(m).sum();
     if(!isSupported(k, total)) {
       throw new UnsupportedOperationException(
@@ -108,7 +108,7 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @return true if {@link CoolLexPermutations} supports the length.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(k, Arrays.stream(domain.toMultiplicity()).sum());
+    return isSupported(k, Arrays.stream(domain.toRepetition()).sum());
   }
 
   private static boolean isSupported(int k, int total) {
@@ -123,8 +123,8 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    */
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    int[] multiplicity = domain.toMultiplicity();
-    int all = Arrays.stream(multiplicity).sum();
+    int[] repetition = domain.toRepetition();
+    int all = Arrays.stream(repetition).sum();
     if(k == 0) {
       return 1;
     }
@@ -133,7 +133,7 @@ public class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
     }
     long size = 1;
     int length = 0;
-    for(int count : multiplicity) {
+    for(int count : repetition) {
       for(int c = 1; c <= count; c++) {
         length++;
         // size * length / c, which is exact.

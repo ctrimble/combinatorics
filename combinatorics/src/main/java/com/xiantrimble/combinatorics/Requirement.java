@@ -70,7 +70,7 @@ enum Requirement {
     Domain.Element<?> once = null;
     Domain.Element<?> repeats = null;
     for(Domain.Element<?> element : domain) {
-      int count = Math.min(element.getMultiplicity(), k);
+      int count = Math.min(element.getRepetition(), k);
       if(count > 1 && count < k) {
         return "value " + element.getValue() + " can only repeat " + count + " times and k is " + k;
       }
@@ -83,15 +83,15 @@ enum Requirement {
     }
     if(once != null && repeats != null) {
       return "value " + once.getValue() + " appears once and value " + repeats.getValue() + " can repeat "
-          + Math.min(repeats.getMultiplicity(), k) + " times";
+          + Math.min(repeats.getRepetition(), k) + " times";
     }
     return "the domain " + domain + " does not fit k = " + k;
   }
 
   private static String repeated(Domain<?> domain) {
     for(Domain.Element<?> element : domain) {
-      if(element.getMultiplicity() > 1) {
-        return "value " + element.getValue() + " appears " + element.getMultiplicity() + " times";
+      if(element.getRepetition() > 1) {
+        return "value " + element.getValue() + " appears " + element.getRepetition() + " times";
       }
     }
     return "the domain " + domain + " has like elements";

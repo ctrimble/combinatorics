@@ -78,15 +78,15 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
     this(group(domain.clone()), Utils.getComponentType(domain));
   }
 
-  private Domain(final Domain<E> restricted, final int maxRank) {
-    this(clamp(restricted.elements, maxRank), restricted.componentType);
+  private Domain(final Domain<E> restricted, final int max) {
+    this(clamp(restricted.elements, max), restricted.componentType);
   }
 
   private static <E> List<Domain.Element<E>> clamp(
-      final List<Domain.Element<E>> elements, final int maxRank) {
+      final List<Domain.Element<E>> elements, final int max) {
     final List<Domain.Element<E>> clamped = new ArrayList<Domain.Element<E>>(elements.size());
     for(Domain.Element<E> group : elements) {
-      clamped.add(Domain.Element.of(group.getValue(), Math.min(group.getMultiplicity(), maxRank)));
+      clamped.add(Domain.Element.of(group.getValue(), Math.min(group.getRepetition(), max)));
     }
     return clamped;
   }
@@ -106,11 +106,11 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
   private static <E> List<E> expand(final List<Domain.Element<E>> elements) {
     int total = 0;
     for(Domain.Element<E> element : elements) {
-      total += element.getMultiplicity();
+      total += element.getRepetition();
     }
     final List<E> view = new ArrayList<E>(total);
     for(Domain.Element<E> element : elements) {
-      for(int i = 0; i < element.getMultiplicity(); i++) {
+      for(int i = 0; i < element.getRepetition(); i++) {
         view.add(element.getValue());
       }
     }
@@ -183,7 +183,7 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
   }
 
   /**
-   * Returns the total number of elements in this domain, the sum of all multiplicities.
+   * Returns the total number of elements in this domain, the sum of all repetitions.
    *
    * @return the total number of elements in this domain.
    */
@@ -201,34 +201,37 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
   }
 
   /**
-   * Returns a new domain where the multiplicity of each unique element is
-   * clamped to the specified maximum.
+   * Returns a new domain where no unique element can repeat more than the specified
+   * number of times.  Elements that repeat fewer times keep their repetition.
    *
-   * @param maxRank the maximum multiplicity for any unique element.
-   * @return a new domain with multiplicities clamped to the specified maximum.
+   * @param max the most times any unique element can repeat.
+   * @return a new domain with repetitions clamped to the specified maximum.
+   * @throws IllegalArgumentException if the maximum is negative.
    */
-  public Domain<E> restrictRank(final int maxRank) {
-    return new Domain<E>(this, maxRank);
+  public Domain<E> maxRepetition(final int max) {
+    if(max < 0) {
+      throw new IllegalArgumentException("the maximum repetition must not be negative, but was " + max);
+    }
+    return new Domain<E>(this, max);
   }
 
   /**
    * Returns a new domain with the same unique elements as this domain, where every
-   * unique element has the specified multiplicity.  This expresses repetition: the
-   * combinations of length {@code k} over {@code Domain.of(a, b, c).withMultiplicity(k)}
-   * are the combinations with unrestricted repetition, and a smaller multiplicity limits
-   * how many times each value can repeat.
+   * unique element can repeat the specified number of times, whatever its repetition in
+   * this domain.  For example, {@code Domain.of(a, b, c).repetition(2).choose(4)} lists the
+   * combinations of length 4 where each value appears at most twice.
    *
-   * @param multiplicity the multiplicity of every unique element.
-   * @return a new domain where every unique element has the specified multiplicity.
-   * @throws IllegalArgumentException if the multiplicity is less than one.
+   * @param repetition how many times every unique element can repeat.
+   * @return a new domain where every unique element has the specified repetition.
+   * @throws IllegalArgumentException if the repetition is less than one.
    */
-  public Domain<E> withMultiplicity(final int multiplicity) {
-    if(multiplicity < 1) {
-      throw new IllegalArgumentException("multiplicity must be positive, but was " + multiplicity);
+  public Domain<E> repetition(final int repetition) {
+    if(repetition < 1) {
+      throw new IllegalArgumentException("repetition must be positive, but was " + repetition);
     }
     final List<Domain.Element<E>> repeated = new ArrayList<Domain.Element<E>>(elements.size());
     for(Domain.Element<E> group : elements) {
-      repeated.add(Domain.Element.of(group.getValue(), multiplicity));
+      repeated.add(Domain.Element.of(group.getValue(), repetition));
     }
     return new Domain<E>(repeated, componentType);
   }
@@ -304,7 +307,7 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
 
   /**
    * Returns the flat view of this domain, listing every element expanded to its
-   * multiplicity.  The view is constructed eagerly when this domain is built.
+   * repetition.  The view is constructed eagerly when this domain is built.
    *
    * @return the flat view of this domain.
    */
@@ -313,22 +316,22 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
   }
 
   /**
-   * Returns a multiplicity array for this domain object.
+   * Returns a repetition array for this domain object.
    *
-   * @return a multiplicity array for this domain object.
+   * @return a repetition array for this domain object.
    */
-  public int[] toMultiplicity() {
+  public int[] toRepetition() {
     int[] rankArray = new int[elements.size()];
     int i = 0;
     for(Domain.Element<E> element : elements) {
-      rankArray[i++] = element.getMultiplicity();
+      rankArray[i++] = element.getRepetition();
     }
     return rankArray;
   }
 
   /**
    * Returns a two dimensional array representation of this domain, where each
-   * row contains the element value repeated its multiplicity times.
+   * row contains the element value repeated its repetition times.
    *
    * @return a two dimensional array representation of this domain.
    */
@@ -336,9 +339,9 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
     E[][] valueArray = Utils.newArray(componentType, elements.size(), 0);
     for(int i = 0; i < elements.size(); i++) {
       Domain.Element<E> element = elements.get(i);
-      int multiplicity = element.getMultiplicity();
-      E[] row = Utils.newArray(componentType, multiplicity);
-      for(int j = 0; j < multiplicity; j++) {
+      int repetition = element.getRepetition();
+      E[] row = Utils.newArray(componentType, repetition);
+      for(int j = 0; j < repetition; j++) {
         row[j] = element.getValue();
       }
       valueArray[i] = row;
@@ -362,7 +365,7 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
 
   /**
    * Returns a grouping view of this domain, one entry per unique value, where
-   * each entry carries its value and multiplicity.  The returned list is
+   * each entry carries its value and repetition.  The returned list is
    * unmodifiable.
    *
    * @return the grouping view of this domain.
@@ -404,30 +407,30 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
     /** The unique value of this element. */
     private final E value;
     /** The number of times this value occurs in the domain. */
-    private final int multiplicity;
+    private final int repetition;
 
     /**
-     * Constructs an element with the specified value and multiplicity.  This
+     * Constructs an element with the specified value and repetition.  This
      * constructor is the basis for the generated builder.
      *
      * @param value the unique value.
-     * @param multiplicity the number of occurrences of the value.
+     * @param repetition the number of occurrences of the value.
      */
     @GeneratePojoBuilder
-    protected Element(final E value, final int multiplicity) {
+    protected Element(final E value, final int repetition) {
       this.value = value;
-      this.multiplicity = multiplicity;
+      this.repetition = repetition;
     }
 
     /**
-     * Creates a new element with the specified value and multiplicity.
+     * Creates a new element with the specified value and repetition.
      *
      * @param value the unique value.
-     * @param multiplicity the number of occurrences of the value.
+     * @param repetition the number of occurrences of the value.
      * @return a new element.
      */
-    public static <E> Domain.Element<E> of(final E value, final int multiplicity) {
-      return new Domain.Element<E>(value, multiplicity);
+    public static <E> Domain.Element<E> of(final E value, final int repetition) {
+      return new Domain.Element<E>(value, repetition);
     }
 
     /**
@@ -440,12 +443,12 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
     }
 
     /**
-     * Returns the multiplicity of this element in the domain.
+     * Returns the repetition of this element in the domain.
      *
-     * @return the multiplicity of this element in the domain.
+     * @return the repetition of this element in the domain.
      */
-    public int getMultiplicity() {
-      return multiplicity;
+    public int getRepetition() {
+      return repetition;
     }
 
     @Override
@@ -453,17 +456,17 @@ public final class Domain<E> extends AbstractList<Domain.Element<E>> {
       if(this == o) return true;
       if(!(o instanceof Domain.Element)) return false;
       Domain.Element<?> other = (Domain.Element<?>)o;
-      return multiplicity == other.multiplicity && Objects.equals(value, other.getValue());
+      return repetition == other.repetition && Objects.equals(value, other.getValue());
     }
 
     @Override
     public int hashCode() {
-      return Objects.hash(value, multiplicity);
+      return Objects.hash(value, repetition);
     }
 
     @Override
     public String toString() {
-      return "Element{value=" + value + ", multiplicity=" + multiplicity + "}";
+      return "Element{value=" + value + ", repetition=" + repetition + "}";
     }
   }
 

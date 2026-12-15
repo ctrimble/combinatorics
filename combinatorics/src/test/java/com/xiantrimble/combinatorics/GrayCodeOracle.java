@@ -34,7 +34,7 @@ final class GrayCodeOracle {
    */
   static List<List<Integer>> revolvingDoor(Domain<Integer> domain, int k) {
     List<Integer> values = domain.uniqueElements();
-    int[] m = domain.toMultiplicity();
+    int[] m = domain.toRepetition();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     for(int[] copies : revolvingDoor(m, m.length, k)) {
       List<Integer> combination = new ArrayList<Integer>();
@@ -77,7 +77,7 @@ final class GrayCodeOracle {
   static List<List<Integer>> reflected(Domain<Integer> domain, int k) {
     List<Integer> values = domain.uniqueElements();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
-    for(List<Integer> indices : reflected(domain.toMultiplicity(), k)) {
+    for(List<Integer> indices : reflected(domain.toRepetition(), k)) {
       List<Integer> permutation = new ArrayList<Integer>();
       for(int index : indices) {
         permutation.add(values.get(index));
@@ -120,7 +120,7 @@ final class GrayCodeOracle {
    */
   static List<List<Integer>> swap(Domain<Integer> domain) {
     List<Integer> values = domain.uniqueElements();
-    int[] m = domain.toMultiplicity();
+    int[] m = domain.toRepetition();
     List<List<Integer>> result = new ArrayList<List<Integer>>();
     for(List<Integer> indices : swap(m, 0)) {
       List<Integer> permutation = new ArrayList<Integer>();

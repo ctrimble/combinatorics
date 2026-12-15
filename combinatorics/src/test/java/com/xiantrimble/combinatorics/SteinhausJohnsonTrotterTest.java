@@ -189,7 +189,7 @@ public class SteinhausJohnsonTrotterTest {
   public void rejectsLikeElements() {
     assertTrue(SteinhausJohnsonTrotterPermutations.supports(3, Domain.of(1, 2, 3)));
     assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 1, 2)));
-    assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 2, 3).withMultiplicity(2)));
+    assertFalse(SteinhausJohnsonTrotterPermutations.supports(2, Domain.of(1, 2, 3).repetition(2)));
     try {
       Domain.of(1, 1, 2, 2).arrange(4).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
       fail("expected IllegalArgumentException");

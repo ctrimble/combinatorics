@@ -26,7 +26,7 @@ package com.xiantrimble.combinatorics;
  * @param <T> the type of the elements being permuted.
  */
 public class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The multiplicity of each unique value. */
+  /** The repetition of each unique value. */
   private final int[] m;
   /** Pascal's triangle up to {@code k}. */
   private final long[][] binomial;
@@ -39,7 +39,7 @@ public class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T>
    */
   public LexicographicPermutations(int k, Domain<T> domain) {
     super(k, domain);
-    this.m = domainMultiplicity;
+    this.m = domainRepetition;
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {
       binomial[n] = new long[n + 1];
@@ -62,7 +62,7 @@ public class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T>
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.p(k, domain.toMultiplicity());
+    return CombMathUtils.p(k, domain.toRepetition());
   }
 
   /**

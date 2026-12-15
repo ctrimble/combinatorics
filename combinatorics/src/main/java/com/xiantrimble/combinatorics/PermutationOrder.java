@@ -176,7 +176,7 @@ public enum PermutationOrder {
       throw new IllegalArgumentException(
           Requirement.unsupported(requirement.reason(name(), k, domain), supportedOrders(k, domain)));
     }
-    Requirement.checkSize(CombMathUtils.exactP(k, domain.toMultiplicity()), "permutations");
+    Requirement.checkSize(CombMathUtils.exactP(k, domain.toRepetition()), "permutations");
     switch (this) {
       case LEXICOGRAPHIC:
         return new LexicographicPermutations<T>(k, domain);

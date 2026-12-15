@@ -36,8 +36,8 @@ import org.junit.Test;
  */
 public class CoolLexTest {
 
-  /** Every multiplicity vector over up to {@code n} values, with multiplicities up to {@code max}. */
-  private static List<int[]> multiplicities(int n, int max) {
+  /** Every repetition vector over up to {@code n} values, with repetitions up to {@code max}. */
+  private static List<int[]> repetitions(int n, int max) {
     List<int[]> result = new ArrayList<int[]>();
     for(int size = 1; size <= n; size++) {
       int[] m = new int[size];
@@ -167,7 +167,7 @@ public class CoolLexTest {
       for(int k = 0; k <= 6; k++) {
         List<String> expected = coolLexBitstrings(n - 1, k);
         List<String> actual = new ArrayList<String>();
-        Domain<Integer> domain = Domain.of(range(n)).withMultiplicity(Math.max(k, 1));
+        Domain<Integer> domain = Domain.of(range(n)).repetition(Math.max(k, 1));
         for(List<Integer> combination : list(new CoolLexCombinations<Integer>(k, domain))) {
           actual.add(starsAndBars(combination, n));
         }
@@ -254,7 +254,7 @@ public class CoolLexTest {
 
   @Test
   public void permutationsMatchWilliamsAlgorithm() {
-    for(int[] m : multiplicities(5, 3)) {
+    for(int[] m : repetitions(5, 3)) {
       Integer[] values = values(m);
       if(values.length > 9) {
         continue;
@@ -267,7 +267,7 @@ public class CoolLexTest {
 
   @Test
   public void eachPermutationMovesOneElementToTheFront() {
-    for(int[] m : multiplicities(4, 3)) {
+    for(int[] m : repetitions(4, 3)) {
       Integer[] values = values(m);
       List<List<Integer>> permutations = list(new CoolLexPermutations<Integer>(values.length, values));
       for(int i = 1; i < permutations.size(); i++) {
@@ -312,7 +312,7 @@ public class CoolLexTest {
     assertTrue(CoolLexCombinations.supports(2, restricted));
     assertFalse(CoolLexCombinations.supports(3, restricted));
     assertTrue(CoolLexCombinations.supports(3, Domain.of(1, 2, 3, 4)));
-    assertTrue(CoolLexCombinations.supports(3, Domain.of(1, 2).withMultiplicity(3)));
+    assertTrue(CoolLexCombinations.supports(3, Domain.of(1, 2).repetition(3)));
     assertTrue(CoolLexPermutations.supports(6, restricted));
     assertTrue(CoolLexPermutations.supports(0, restricted));
     assertTrue(CoolLexPermutations.supports(7, restricted));
@@ -367,7 +367,7 @@ public class CoolLexTest {
   @Test
   public void largeCombinationRanks() {
     checkLargeRanks(new CoolLexCombinations<Integer>(17, range(40)), 1);
-    checkLargeRanks(new CoolLexCombinations<Integer>(20, Domain.of(range(10)).withMultiplicity(20)), 2);
+    checkLargeRanks(new CoolLexCombinations<Integer>(20, Domain.of(range(10)).repetition(20)), 2);
     checkLargeRanks(new CoolLexCombinations<Integer>(30, range(60)), 3);
   }
 

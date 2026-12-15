@@ -82,7 +82,7 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
    */
   public SteinhausJohnsonTrotterPermutations(int k, Domain<T> domain) {
     super(k, domain);
-    if(!isSupported(domainMultiplicity)) {
+    if(!isSupported(domainRepetition)) {
       throw new UnsupportedOperationException(
           "Steinhaus-Johnson-Trotter order lists permutations by adjacent transpositions, which only works for domains without like elements");
     }
@@ -121,11 +121,11 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
    * @return true if {@link SteinhausJohnsonTrotterPermutations} supports the domain.
    */
   public static boolean supports(int k, Domain<?> domain) {
-    return isSupported(domain.restrictRank(k).toMultiplicity());
+    return isSupported(domain.maxRepetition(k).toRepetition());
   }
 
-  private static boolean isSupported(int[] multiplicity) {
-    for(int count : multiplicity) {
+  private static boolean isSupported(int[] repetition) {
+    for(int count : repetition) {
       if(count > 1) {
         return false;
       }
@@ -144,7 +144,7 @@ public class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombi
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
-    return CombMathUtils.p(k, domain.toMultiplicity());
+    return CombMathUtils.p(k, domain.toRepetition());
   }
 
   private long binomial(int a, int t) {

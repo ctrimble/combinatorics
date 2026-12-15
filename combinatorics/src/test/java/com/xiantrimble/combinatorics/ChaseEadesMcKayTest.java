@@ -180,7 +180,7 @@ public class ChaseEadesMcKayTest {
     int k = combinatoric.getK();
     if(Math.pow(combinatoric.getDomain().distinctSize(), k) <= 50000) {
       HashSet<List<Integer>> members = new HashSet<List<Integer>>(expected);
-      for(List<Integer> candidate : OrderingOracleTest.enumerate(combinatoric.getDomain().withMultiplicity(Math.max(k, 1)), k, true)) {
+      for(List<Integer> candidate : OrderingOracleTest.enumerate(combinatoric.getDomain().repetition(Math.max(k, 1)), k, true)) {
         if(!members.contains(candidate)) {
           assertEquals(label + " " + candidate, -1, combinatoric.longIndexOf(candidate.toArray(new Integer[k])));
         }
@@ -216,7 +216,7 @@ public class ChaseEadesMcKayTest {
       for(int k = 0; k <= 5; k++) {
         // exactly k copies, and more than k copies, of every value.
         for(int copies : new int[]{Math.max(k, 1), k + 2}) {
-          Domain<Integer> domain = Domain.of(values(n)).withMultiplicity(copies);
+          Domain<Integer> domain = Domain.of(values(n)).repetition(copies);
           int positions = k == 0 ? n : n + k - 1;
           String label = " n=" + n + " k=" + k + " copies=" + copies;
           checkAgainst("chase" + label, withRepetition(chase(positions, k, false)), new ChaseCombinations<Integer>(k, domain));
@@ -352,7 +352,7 @@ public class ChaseEadesMcKayTest {
   public void repetitionChangesOneElementWithoutPassingAnother() {
     for(int n = 1; n <= 5; n++) {
       for(int k = 1; k <= 6; k++) {
-        Domain<Integer> domain = Domain.of(values(n)).withMultiplicity(k);
+        Domain<Integer> domain = Domain.of(values(n)).repetition(k);
         List<List<Integer>> chase = list(new ChaseCombinations<Integer>(k, domain));
         List<List<Integer>> eadesMcKay = list(new EadesMcKayCombinations<Integer>(k, domain));
         for(int i = 1; i < chase.size(); i++) {
@@ -380,7 +380,7 @@ public class ChaseEadesMcKayTest {
     assertFalse(EadesMcKayCombinations.supports(3, restricted));
     assertFalse(ChaseCombinations.supports(2, Domain.of(1, 2, 2)));
     assertTrue(EadesMcKayCombinations.supports(3, Domain.of(1, 2, 3)));
-    assertTrue(EadesMcKayCombinations.supports(3, Domain.of(1, 2, 3).withMultiplicity(4)));
+    assertTrue(EadesMcKayCombinations.supports(3, Domain.of(1, 2, 3).repetition(4)));
     for(CombinationOrder order : new CombinationOrder[]{CombinationOrder.CHASE, CombinationOrder.EADES_MCKAY}) {
       try {
         restricted.choose(3).order(order);
@@ -413,7 +413,7 @@ public class ChaseEadesMcKayTest {
 
   @Test
   public void largeRanks() {
-    Domain<Integer> repetition = Domain.of(values(10)).withMultiplicity(20);
+    Domain<Integer> repetition = Domain.of(values(10)).repetition(20);
     checkLargeRanks(new ChaseCombinations<Integer>(17, values(40)), 1);
     checkLargeRanks(new EadesMcKayCombinations<Integer>(17, values(40)), 2);
     checkLargeRanks(new ChaseCombinations<Integer>(20, repetition), 3);
