@@ -243,4 +243,74 @@ public class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T>
     }
     return false;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * This walk keeps the copies of each value, and the length and direction of the list
+   * below each value, between steps, so it only recomputes them for the values below the
+   * one that changes.  It rewrites the positions of those values and reports the replace
+   * for each position that changed.
+   */
+  @Override
+  protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
+    int[] state = new int[k];
+    unrank(fromIndex, state);
+    T[] element = toElement(state);
+    visitor.initialize(element);
+    visitor.visit();
+    if(toIndex - fromIndex == 1) {
+      return;
+    }
+    int[] copies = new int[distinct];
+    for(int j = 0; j < k; j++) {
+      copies[state[j]]++;
+    }
+    // the length and direction of the list over the values up to each value.
+    int[] length = new int[distinct];
+    int[] reversed = new int[distinct];
+    for(int v = distinct - 1, s = k, r = 0; v > 0; v--) {
+      length[v] = s;
+      reversed[v] = r;
+      r ^= copies[v] & 1;
+      s -= copies[v];
+    }
+    int[] previous = state.clone();
+    int[] changed = new int[k];
+    for(long index = fromIndex + 1; index < toIndex; index++) {
+      // the smallest value whose group can change.
+      int v = 1;
+      int t;
+      int filled;
+      while(true) {
+        t = copies[v] + (reversed[v] == 1 ? -1 : 1);
+        filled = length[v];
+        if(t >= 0 && t <= m[v] && t <= filled && filled - t <= capacity[v]) {
+          break;
+        }
+        v++;
+      }
+      copies[v] = t;
+      // the first combination of the group, in the group's direction.
+      int groupReversed = reversed[v] ^ (t & 1);
+      int remaining = filled - t;
+      for(int u = v - 1; u >= 0; u--) {
+        length[u] = remaining;
+        reversed[u] = groupReversed;
+        int c = groupReversed == 1 ? Math.min(m[u], remaining) : Math.max(0, remaining - capacity[u]);
+        copies[u] = c;
+        groupReversed ^= c & 1;
+        remaining -= c;
+      }
+      // only the values up to v move, and they fill the first positions.
+      for(int u = 0, p = 0; u <= v; u++) {
+        for(int c = copies[u]; c > 0; c--) {
+          state[p++] = u;
+        }
+      }
+      ChangeWalker.report(previous, state, 0, filled, values, element, changed, visitor);
+      visitor.visit();
+    }
+  }
 }
