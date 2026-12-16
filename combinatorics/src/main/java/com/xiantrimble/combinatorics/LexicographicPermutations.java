@@ -26,7 +26,7 @@ package com.xiantrimble.combinatorics;
  * @param <T> the type of the elements being permuted.
  */
 final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The repetition of each unique value. */
+  /** The multiplicity of each distinct value. */
   private final int[] m;
   /** Pascal's triangle up to {@code k}, saturated at {@link Long#MAX_VALUE}. */
   private final long[][] binomial;
@@ -38,8 +38,8 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
    * @param domain the elements that make up the permutations.
    */
   LexicographicPermutations(int k, Domain<T> domain) {
-    super(k, domain);
-    this.m = domainRepetition;
+    super(k, domain, Kind.PERMUTATIONS);
+    this.m = multiplicities;
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {
       binomial[n] = new long[n + 1];
@@ -48,26 +48,6 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
         binomial[n][r] = Utils.saturatedAdd(binomial[n - 1][r - 1], binomial[n - 1][r]);
       }
     }
-  }
-
-  /**
-   * Creates the lexicographic permutations of length {@code k} over the domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   */
-  LexicographicPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.multiplicities());
   }
 
   /**

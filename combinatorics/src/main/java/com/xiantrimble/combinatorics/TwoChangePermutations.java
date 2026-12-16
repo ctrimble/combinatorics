@@ -38,7 +38,7 @@ import java.util.List;
  * prefer it.
  *
  * <p>
- * The order peels the first unique value {@code t}, with repetition {@code m}.  Every
+ * The order peels the first unique value {@code t}, with multiplicity {@code m}.  Every
  * permutation is a permutation of the other elements, of some length {@code k - j},
  * together with a bit string of length {@code k} that marks the {@code j} positions of
  * {@code t} with 0.  Permutations are grouped by {@code j}, from {@code min(m, k)} copies
@@ -65,7 +65,7 @@ import java.util.List;
  */
 final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
   /**
-   * The repetition of each level.  Level {@code l} holds unique value
+   * The multiplicity of each level.  Level {@code l} holds unique value
    * {@code distinct - 1 - l}, so the last level holds the first unique value, which is
    * peeled first.
    */
@@ -88,16 +88,10 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
    */
   TwoChangePermutations(int k, Domain<T> domain) {
-    super(k, domain);
-    if(oversized) {
-      throw new ArithmeticException("Two-change order ranks every step, so it cannot list the "
-          + computeBigSize(k, this.domain) + " permutations, more than " + Long.MAX_VALUE
-          + "; use another order, such as LEXICOGRAPHIC, to visit them.");
-    }
-    this.levelCount = levelCounts(domainRepetition);
+    super(k, domain, Kind.PERMUTATIONS);
+    this.levelCount = levelCounts(multiplicities);
     this.below = new int[distinct];
     for(int l = 1; l < distinct; l++) {
       below[l] = below[l - 1] + levelCount[l - 1];
@@ -117,22 +111,11 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     }
   }
 
-  /**
-   * Creates the two-change order permutations of length {@code k} of a domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @throws ArithmeticException if there are more than {@link Long#MAX_VALUE} permutations.
-   */
-  TwoChangePermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  private static int[] levelCounts(int[] repetition) {
-    int distinct = repetition.length;
+  private static int[] levelCounts(int[] multiplicities) {
+    int distinct = multiplicities.length;
     int[] counts = new int[distinct];
     for(int l = 0; l < distinct; l++) {
-      counts[l] = repetition[distinct - 1 - l];
+      counts[l] = multiplicities[distinct - 1 - l];
     }
     return counts;
   }
@@ -175,24 +158,6 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
       below += m;
     }
     return words;
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    int[] counts = levelCounts(domain.multiplicities());
-    if(counts.length == 0) {
-      return k == 0 ? 1 : 0;
-    }
-    long size = wordCounts(k, counts, new EadesMcKay(k, column(counts)))[counts.length - 1][k];
-    if(size == Long.MAX_VALUE) {
-      throw new ArithmeticException("More than Long.MAX_VALUE permutations");
-    }
-    return size;
   }
 
   /** The kinds of path through a group, by its place among the groups of a length. */

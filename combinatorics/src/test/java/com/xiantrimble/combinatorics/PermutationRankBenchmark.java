@@ -70,8 +70,8 @@ public class PermutationRankBenchmark {
     }
     int k = Integer.parseInt(parts[1]);
     permutations = order.equals("lexicographic")
-        ? new LexicographicPermutations<Integer>(k, domain)
-        : new MyrvoldRuskeyPermutations<Integer>(k, domain);
+        ? Domain.of(domain).arrange(k).order(PermutationOrder.LEXICOGRAPHIC)
+        : Domain.of(domain).arrange(k).order(PermutationOrder.MYRVOLD_RUSKEY);
     long size = permutations.longSize();
     Random random = new Random(1);
     ranks = new long[SAMPLES];

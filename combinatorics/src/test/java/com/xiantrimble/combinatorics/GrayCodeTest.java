@@ -177,7 +177,7 @@ public class GrayCodeTest {
         values[i] = i;
       }
       for(int k = 0; k <= n; k++) {
-        List<Integer[]> elements = list(new ReflectedPermutations<Integer>(k, values));
+        List<Integer[]> elements = list(Domain.of(values).arrange(k).order(PermutationOrder.REFLECTED));
         for(int i = 1; i < elements.size(); i++) {
           assertTrue(oneChangeOrSwap(elements.get(i - 1), elements.get(i)), "n=" + n + " k=" + k + " at " + i);
         }
@@ -274,7 +274,7 @@ public class GrayCodeTest {
     for(int i = 0; i < values.length; i++) {
       values[i] = i % 13;
     }
-    checkLargeRanks(new RevolvingDoorCombinations<Integer>(17, values), 1);
+    checkLargeRanks(Domain.of(values).choose(17).order(CombinationOrder.REVOLVING_DOOR), 1);
     checkLargeRanks(new RevolvingDoorCombinations<Integer>(20, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).multiplicity(20)), 2);
   }
 
@@ -284,7 +284,7 @@ public class GrayCodeTest {
     for(int i = 0; i < values.length; i++) {
       values[i] = i;
     }
-    checkLargeRanks(new ReflectedPermutations<Integer>(9, values), 3);
+    checkLargeRanks(Domain.of(values).arrange(9).order(PermutationOrder.REFLECTED), 3);
     checkLargeRanks(new ReflectedPermutations<Integer>(15, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).multiplicity(15)), 4);
   }
 
@@ -415,14 +415,14 @@ public class GrayCodeTest {
     for(int i = 0; i < values.length; i++) {
       values[i] = i;
     }
-    checkLargeRanks(new MultisetSwapPermutations<Integer>(20, values), 7);
+    checkLargeRanks(Domain.of(values).arrange(20).order(PermutationOrder.MULTISET_SWAP), 7);
     // one value with many copies.
     Integer[] skewed = new Integer[5003];
     Arrays.fill(skewed, 0);
     skewed[5000] = 1;
     skewed[5001] = 2;
     skewed[5002] = 3;
-    checkLargeRanks(new MultisetSwapPermutations<Integer>(skewed.length, skewed), 8);
+    checkLargeRanks(Domain.of(skewed).arrange(skewed.length).order(PermutationOrder.MULTISET_SWAP), 8);
   }
 
   @Test
@@ -610,18 +610,21 @@ public class GrayCodeTest {
     for(int i = 0; i < values.length; i++) {
       values[i] = i;
     }
-    checkLargeRanks(new TwoChangePermutations<Integer>(9, values), 13);
+    checkLargeRanks(Domain.of(values).arrange(9).order(PermutationOrder.TWO_CHANGE), 13);
     // one value with many copies.
     Integer[] skewed = new Integer[5003];
     Arrays.fill(skewed, 0);
     skewed[5000] = 1;
     skewed[5001] = 2;
     skewed[5002] = 3;
-    checkLargeRanks(new TwoChangePermutations<Integer>(5000, skewed), 14);
+    checkLargeRanks(Domain.of(skewed).arrange(5000).order(PermutationOrder.TWO_CHANGE), 14);
   }
 
   @Test
   public void twoChangeRejectsMoreThanLongMaxValuePermutations() {
-    assertThrows(ArithmeticException.class, () -> new TwoChangePermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).multiplicity(2)));
+    Domain<Integer> domain = Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).multiplicity(2);
+    IllegalArgumentException refusal = assertThrows(IllegalArgumentException.class,
+        () -> domain.arrange(28).order(PermutationOrder.TWO_CHANGE));
+    assertTrue(refusal.getMessage().startsWith("TWO_CHANGE ranks every step"), refusal.getMessage());
   }
 }

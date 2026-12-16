@@ -100,11 +100,9 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and
-   *     {@code k > 1}.
    */
   HeapPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.NO_REPETITION.check(PermutationOrder.HEAP.name(), k, domain));
+    super(k, domain, Kind.PERMUTATIONS);
     this.n = distinct;
     this.p = Math.max(n - k, 0);
     this.weight = new long[n + 1];
@@ -117,28 +115,6 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
     }
     this.buffer = COUNTERS + n;
     this.cache = buffer + p;
-  }
-
-  /**
-   * Creates the permutations of length {@code k} over the domain, in Heap's order.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and
-   *     {@code k > 1}.
-   */
-  HeapPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.multiplicities());
   }
 
   /** The first arrangement: the first k values in the last k positions. */

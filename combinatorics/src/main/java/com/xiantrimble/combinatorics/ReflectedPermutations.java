@@ -33,7 +33,7 @@ package com.xiantrimble.combinatorics;
  * it in one position or by swapping the elements of two positions.</li>
  * </ul>
  * For other domains, where some value can repeat more than once but fewer than
- * {@code k} times, reflected order is not a Gray code and the constructor throws
+ * {@code k} times, reflected order is not a Gray code and {@link PermutationOrder#create(int, Domain)} throws
  * {@link IllegalArgumentException}.
  *
  * <p>
@@ -44,7 +44,7 @@ package com.xiantrimble.combinatorics;
  * @param <T> the type of the elements being permuted.
  */
 final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The repetition of each unique value. */
+  /** The multiplicity of each distinct value. */
   private final int[] m;
   /** Pascal's triangle up to {@code k}, saturated at {@link Long#MAX_VALUE}. */
   private final long[][] binomial;
@@ -54,12 +54,10 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
    */
   ReflectedPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.UNIFORM_REPETITION.check(PermutationOrder.REFLECTED.name(), k, domain));
-    this.m = domainRepetition;
+    super(k, domain, Kind.PERMUTATIONS);
+    this.m = multiplicities;
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {
       binomial[n] = new long[n + 1];
@@ -68,28 +66,6 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
         binomial[n][r] = Utils.saturatedAdd(binomial[n - 1][r - 1], binomial[n - 1][r]);
       }
     }
-  }
-
-  /**
-   * Creates the reflected permutations of length {@code k} over the domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
-   */
-  ReflectedPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.multiplicities());
   }
 
   /**

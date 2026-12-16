@@ -81,22 +81,9 @@ final class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
    */
   ChaseCombinations(int k, Domain<T> domain) {
-    super(k, domain, CombinationOrder.CHASE.name(), C, PRESENT_FIRST, CHILD);
+    super(k, domain, C, PRESENT_FIRST, CHILD);
   }
 
-  /**
-   * Creates the combinations of length {@code k} over the domain in Chase's sequence.
-   *
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
-   */
-  ChaseCombinations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
 }

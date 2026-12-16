@@ -26,7 +26,7 @@ package com.xiantrimble.combinatorics;
 final class LexicographicCombinations<T>
     extends AbstractIndexedCombinatoric<T>
 {
-  /** The repetition of each unique value. */
+  /** The multiplicity of each distinct value. */
   private final int[] m;
   /**
    * {@code above[j][v]} is the number of combinations of length {@code j} that only use
@@ -38,23 +38,13 @@ final class LexicographicCombinations<T>
 
   /**
    * Creates a new LexicographicCombinations object over the domain.
-   * 
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   */
-  LexicographicCombinations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  /**
-   * Creates a new LexicographicCombinations object over the domain.
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
    */
   LexicographicCombinations(int k, Domain<T> domain) {
-    super(k, domain);
-    this.m = domainRepetition;
+    super(k, domain, Kind.COMBINATIONS);
+    this.m = multiplicities;
     this.above = new long[k + 1][distinct + 1];
     for(int v = 0; v <= distinct; v++) {
       above[0][v] = 1;
@@ -72,22 +62,6 @@ final class LexicographicCombinations<T>
     for(int v = distinct - 1; v >= 0; v--) {
       suffixTotal[v] = suffixTotal[v + 1] + m[v];
     }
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return true;
-  }
-
-  /**
-   * Computes the number of combinations for the specified length and domain.
-   * 
-   * @param k the length of the combinations.
-   * @param domain the elements to be combined.
-   */
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.multiplicities());
   }
 
   /**

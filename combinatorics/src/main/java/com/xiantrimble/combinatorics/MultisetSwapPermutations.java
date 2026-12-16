@@ -48,7 +48,7 @@ import java.util.Arrays;
  *
  * <p>
  * When {@code k} is less than the size of the domain, no rankable swap order is known,
- * and the constructor throws {@link IllegalArgumentException}, unless {@code k} is 0, which
+ * and {@link PermutationOrder#create(int, Domain)} throws {@link IllegalArgumentException}, unless {@code k} is 0, which
  * has one permutation, the empty one.  When {@code k} is more than the size of the domain
  * there are no permutations.
  *
@@ -81,12 +81,10 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param k the length of the permutations: the total size of the domain, {@code 0}, or
    *     a length larger than the domain.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if {@code k} is positive and smaller than the total
-   *     size of the domain.
    */
   MultisetSwapPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.FULL_LENGTH.check(PermutationOrder.MULTISET_SWAP.name(), k, domain));
-    int[] m = domainRepetition;
+    super(k, domain, Kind.PERMUTATIONS);
+    int[] m = multiplicities;
     // past the size of the domain there are no permutations, so size the tables to the domain.
     this.n = (int)Math.min(k, this.domain.totalSize());
     this.levelCount = new int[distinct];
@@ -104,48 +102,6 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
     for(int l = 0; l < distinct; l++) {
       levelSize[l] = bitStrings.choose(levelLength[l], levelCount[l]);
     }
-  }
-
-  /**
-   * Creates the swap order permutations of every element of the domain.
-   *
-   * @param k the length of the permutations: the number of elements, {@code 0}, or a
-   *     length larger than the domain.
-   * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if {@code k} is positive and smaller than the number
-   *     of elements.
-   */
-  MultisetSwapPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    if(k > domain.totalSize()) {
-      return 0;
-    }
-    int[] m = domain.multiplicities();
-    int column = 0;
-    for(int count : m) {
-      column = Math.max(column, count);
-    }
-    long[][] table = EadesMcKay.binomialTable(k, Math.min(column, k / 2));
-    long size = 1;
-    int length = 0;
-    for(int v = m.length - 1; v >= 0; v--) {
-      length += m[v];
-      long strings = table[length][Math.min(m[v], length - m[v])];
-      if(strings == Long.MAX_VALUE) {
-        throw new ArithmeticException("More than Long.MAX_VALUE permutations");
-      }
-      size = Math.multiplyExact(size, strings);
-    }
-    return size;
   }
 
   /**

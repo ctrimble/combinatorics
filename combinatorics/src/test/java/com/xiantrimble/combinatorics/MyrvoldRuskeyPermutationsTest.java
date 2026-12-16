@@ -140,7 +140,7 @@ public class MyrvoldRuskeyPermutationsTest {
   @Test
   public void rankIsThePapersRank1() {
     for(int n = 1; n <= 7; n++) {
-      MyrvoldRuskeyPermutations<Integer> permutations = new MyrvoldRuskeyPermutations<Integer>(n, range(n));
+      Combinatoric<Integer> permutations = Domain.of(range(n)).arrange(n).order(PermutationOrder.MYRVOLD_RUSKEY);
       for(Integer[] element : permutations) {
         int[] pi = new int[n];
         int[] inverse = new int[n];
@@ -156,7 +156,7 @@ public class MyrvoldRuskeyPermutationsTest {
   @Test
   public void firstPermutations() {
     // unrank1 swaps position 2 with 0, then position 1 with 0.
-    MyrvoldRuskeyPermutations<String> permutations = new MyrvoldRuskeyPermutations<String>(3, new String[]{"a", "b", "c"});
+    Combinatoric<String> permutations = Domain.of(new String[]{"a", "b", "c"}).arrange(3).order(PermutationOrder.MYRVOLD_RUSKEY);
     assertEquals(
         Arrays.asList("bca", "cab", "bac", "cba", "acb", "abc"),
         permutations.stream().map(p -> String.join("", p)).collect(Collectors.toList()));
@@ -167,7 +167,7 @@ public class MyrvoldRuskeyPermutationsTest {
     int n = 9;
     Random random = new Random(7);
     for(int k = 1; k <= n; k++) {
-      MyrvoldRuskeyPermutations<Integer> permutations = new MyrvoldRuskeyPermutations<Integer>(k, range(n));
+      Combinatoric<Integer> permutations = Domain.of(range(n)).arrange(k).order(PermutationOrder.MYRVOLD_RUSKEY);
       long size = permutations.longSize();
       for(int trial = 0; trial < 200; trial++) {
         long full = (long)(random.nextDouble() * 362_880L);
@@ -187,7 +187,7 @@ public class MyrvoldRuskeyPermutationsTest {
     Random random = new Random(11);
     int[][] cases = {{20, 20}, {20, 7}, {64, 10}, {1000, 4}, {100_000, 3}};
     for(int[] c : cases) {
-      MyrvoldRuskeyPermutations<Integer> permutations = new MyrvoldRuskeyPermutations<Integer>(c[1], range(c[0]));
+      Combinatoric<Integer> permutations = Domain.of(range(c[0])).arrange(c[1]).order(PermutationOrder.MYRVOLD_RUSKEY);
       long size = permutations.longSize();
       List<Long> ranks = new ArrayList<Long>(Arrays.asList(0L, 1L, size - 2, size - 1));
       for(int trial = 0; trial < 200; trial++) {
@@ -220,13 +220,13 @@ public class MyrvoldRuskeyPermutationsTest {
 
   @Test
   public void nonMembers() {
-    MyrvoldRuskeyPermutations<Integer> permutations = new MyrvoldRuskeyPermutations<Integer>(3, range(5));
+    Combinatoric<Integer> permutations = Domain.of(range(5)).arrange(3).order(PermutationOrder.MYRVOLD_RUSKEY);
     assertEquals(-1, permutations.rank(new Integer[]{1, 1, 2}));
     assertEquals(-1, permutations.rank(new Integer[]{1, 2}));
     assertEquals(-1, permutations.rank(new Integer[]{1, 2, 7}));
     assertFalse(permutations.contains(new Integer[]{4, 4, 4}));
     assertTrue(permutations.contains(new Integer[]{4, 0, 2}));
-    assertEquals(-1, new MyrvoldRuskeyPermutations<Integer>(6, range(5)).rank(range(6)));
+    assertEquals(-1, Domain.of(range(5)).arrange(6).order(PermutationOrder.MYRVOLD_RUSKEY).rank(range(6)));
   }
 
   @Test
@@ -250,7 +250,7 @@ public class MyrvoldRuskeyPermutationsTest {
     for(Domain<Integer> domain : unsupported) {
       assertFalse(PermutationOrder.MYRVOLD_RUSKEY.supports(2, domain));
       try {
-        new MyrvoldRuskeyPermutations<Integer>(2, domain);
+        PermutationOrder.MYRVOLD_RUSKEY.create(2, domain);
         fail();
       }
       catch (IllegalArgumentException expected) {

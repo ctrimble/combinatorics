@@ -51,13 +51,13 @@ public enum PermutationOrder {
    * The Gray code order that reflects lexicographic order: a minimal change order, defined
    * when the domain has no like elements or when every value can repeat {@code k} times.
    */
-  REFLECTED(Requirement.UNIFORM_REPETITION),
+  REFLECTED(Requirement.UNIFORM_MULTIPLICITY),
 
   /**
    * The order of Myrvold and Ruskey, built for ranking and unranking in linear time.  It is
    * defined for domains without like elements.
    */
-  MYRVOLD_RUSKEY(Requirement.NO_REPETITION),
+  MYRVOLD_RUSKEY(Requirement.SINGLE_MULTIPLICITY),
 
   /**
    * A Gray code order where each permutation differs from the one before it by swapping
@@ -73,14 +73,14 @@ public enum PermutationOrder {
    * domain, by changing the value in one position.  It is defined for domains without like
    * elements.
    */
-  STEINHAUS_JOHNSON_TROTTER(Requirement.NO_REPETITION),
+  STEINHAUS_JOHNSON_TROTTER(Requirement.SINGLE_MULTIPLICITY),
 
   /**
    * The order of Heap's algorithm, where each permutation differs from the one before it
    * by swapping two positions.  Shorter permutations differ by a swap or by replacing one
    * value.  It is defined for domains without like elements.
    */
-  HEAP(Requirement.NO_REPETITION),
+  HEAP(Requirement.SINGLE_MULTIPLICITY),
 
   /**
    * The prefix shift order of Williams, in which each permutation moves one element to the

@@ -59,36 +59,26 @@ public class PublicApiTest {
   }
 
   @Test
-  public void constructorsRefuseLikeTheFluentApi() {
+  public void createExplainsTheRefusalAndNamesTheOrdersThatFit() {
     Domain<Integer> like = Domain.of(1, 1, 2);
     Domain<Integer> restricted = Domain.of(1, 2, 3).multiplicity(2);
-    checkRefusal(CombinationOrder.COOL_LEX.name(), () -> new CoolLexCombinations<Integer>(3, restricted),
-        () -> restricted.choose(3).order(CombinationOrder.COOL_LEX));
-    checkRefusal(CombinationOrder.CHASE.name(), () -> new ChaseCombinations<Integer>(3, restricted),
-        () -> restricted.choose(3).order(CombinationOrder.CHASE));
-    checkRefusal(CombinationOrder.EADES_MCKAY.name(), () -> new EadesMcKayCombinations<Integer>(3, restricted),
-        () -> restricted.choose(3).order(CombinationOrder.EADES_MCKAY));
-    checkRefusal(PermutationOrder.REFLECTED.name(), () -> new ReflectedPermutations<Integer>(3, restricted),
-        () -> restricted.arrange(3).order(PermutationOrder.REFLECTED));
-    checkRefusal(PermutationOrder.MYRVOLD_RUSKEY.name(), () -> new MyrvoldRuskeyPermutations<Integer>(2, like),
-        () -> like.arrange(2).order(PermutationOrder.MYRVOLD_RUSKEY));
+    checkRefusal(CombinationOrder.COOL_LEX.name(), () -> restricted.choose(3).order(CombinationOrder.COOL_LEX));
+    checkRefusal(CombinationOrder.CHASE.name(), () -> restricted.choose(3).order(CombinationOrder.CHASE));
+    checkRefusal(CombinationOrder.EADES_MCKAY.name(), () -> restricted.choose(3).order(CombinationOrder.EADES_MCKAY));
+    checkRefusal(PermutationOrder.REFLECTED.name(), () -> restricted.arrange(3).order(PermutationOrder.REFLECTED));
+    checkRefusal(PermutationOrder.MYRVOLD_RUSKEY.name(), () -> like.arrange(2).order(PermutationOrder.MYRVOLD_RUSKEY));
     checkRefusal(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.name(),
-        () -> new SteinhausJohnsonTrotterPermutations<Integer>(2, like),
         () -> like.arrange(2).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER));
-    checkRefusal(PermutationOrder.HEAP.name(), () -> new HeapPermutations<Integer>(2, like),
-        () -> like.arrange(2).order(PermutationOrder.HEAP));
-    checkRefusal(PermutationOrder.MULTISET_SWAP.name(), () -> new MultisetSwapPermutations<Integer>(2, like),
-        () -> like.arrange(2).order(PermutationOrder.MULTISET_SWAP));
-    checkRefusal(PermutationOrder.COOL_LEX.name(), () -> new CoolLexPermutations<Integer>(2, like),
-        () -> like.arrange(2).order(PermutationOrder.COOL_LEX));
+    checkRefusal(PermutationOrder.HEAP.name(), () -> like.arrange(2).order(PermutationOrder.HEAP));
+    checkRefusal(PermutationOrder.MULTISET_SWAP.name(), () -> like.arrange(2).order(PermutationOrder.MULTISET_SWAP));
+    checkRefusal(PermutationOrder.COOL_LEX.name(), () -> like.arrange(2).order(PermutationOrder.COOL_LEX));
   }
 
-  private static void checkRefusal(String order, Supplier<?> direct, Supplier<?> fluent) {
-    String directMessage = refusal(direct);
-    String fluentMessage = refusal(fluent);
-    assertTrue(directMessage.startsWith(order + " needs "), directMessage);
-    // the fluent API adds the orders that do fit.
-    assertTrue(fluentMessage.startsWith(directMessage), fluentMessage);
+  /** The message starts with the reason, from {@link Requirement}, and lists the orders that fit. */
+  private static void checkRefusal(String order, Supplier<?> fluent) {
+    String message = refusal(fluent);
+    assertTrue(message.startsWith(order + " needs "), message);
+    assertTrue(message.contains(" These orders support this setup: LEXICOGRAPHIC"), message);
   }
 
   private static String refusal(Supplier<?> action) {

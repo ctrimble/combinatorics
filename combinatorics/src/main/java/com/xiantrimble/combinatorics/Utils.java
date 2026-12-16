@@ -15,43 +15,12 @@
  */
 package com.xiantrimble.combinatorics;
 
-import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Static utilities to support this package.
  * 
  * @author Christian Trimble
  */
 final class Utils {
-  /**
-   * Returns a new array for the type T.
-   * 
-   * @param componentType the component type for the array.
-   * @param length the length of the array.
-   * @return a new array for the type T.
-   */
-  @SuppressWarnings("unchecked")
-  public static final <T> T[] newArray(final Class<T> componentType, final int length)
-  {
-    return (T[])Array.newInstance(componentType, length);
-  }
-
-  /**
-   * Returns a two dimensional array for the type T.
-   * 
-   * @param componentType the component type for the array.
-   * @param firstDim the length of the array's first dimension.
-   * @param secondDim the length of the array's second dimension.
-   * @return a two dimensional array for the type T.
-   */
-  @SuppressWarnings("unchecked")
-  public static final <T> T[][] newArray(final Class<T> componentType, final int firstDim, final int secondDim)
-  {
-    return (T[][])Array.newInstance(componentType, firstDim, secondDim);
-  }
-
   /**
    * Returns the component type of an array.
    * 
@@ -61,21 +30,6 @@ final class Utils {
   @SuppressWarnings("unchecked")
   public static final <T> Class<T> getComponentType(final T[] array) {
     return (Class<T>)array.getClass().getComponentType();
-  }
-
-  /**
-   * Returns a standard ArrayList for the specified elements.
-   * 
-   * @param elements the elements to place in the list.
-   * @return a list of elements.
-   */
-  @SafeVarargs
-  public static final <E> List<E> list(final E... elements) {
-    ArrayList<E> list = new ArrayList<E>();
-    for(E element : elements) {
-      list.add(element);
-    }
-    return list;
   }
 
   /**
