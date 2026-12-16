@@ -108,6 +108,18 @@ public class DomainTest {
   }
 
   @Test
+  public void ofRejectsASinglePrimitiveArray() {
+    for(Object array : new Object[] {new int[] {1, 2, 3}, new long[] {1}, new char[] {'a', 'b'}, new int[0]}) {
+      IllegalArgumentException refusal = assertThrows(IllegalArgumentException.class, () -> Domain.of(array));
+      String type = array.getClass().getComponentType().getName();
+      assertTrue(refusal.getMessage().startsWith("Domain.of was given one " + type + "[]"), refusal.getMessage());
+    }
+    // arrays of objects spread into their values, and several arrays are several values.
+    assertEquals(3, Domain.of(new Integer[] {1, 2, 3}).distinctSize());
+    assertEquals(2, Domain.of(new int[] {1}, new int[] {2}).distinctSize());
+  }
+
+  @Test
   public void copyOfInfersOnlyASharedPublicClass() {
     assertEquals(Integer.class, Domain.copyOf(Arrays.asList(1, 2, 3)).componentType());
     // values of different classes do not say what type they were declared as.
