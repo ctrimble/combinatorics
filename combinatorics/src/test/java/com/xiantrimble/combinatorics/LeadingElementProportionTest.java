@@ -100,7 +100,7 @@ public class LeadingElementProportionTest {
   @Test
   public void alwaysDivisible() {
     long size = permutations.longSize();
-    int kTotalM = permutations.domain().totalSize();
+    long kTotalM = permutations.domain().totalSize();
     for(int m : permutations.domain().multiplicities()) {
       long gcd = MathUtils.gcd(kTotalM, m);
       long den = kTotalM / gcd;
@@ -111,7 +111,7 @@ public class LeadingElementProportionTest {
   @Test
   public void relativeComputation() {
     long kS = permutations.longSize();
-    int kTotalM = permutations.domain().totalSize();
+    long kTotalM = permutations.domain().totalSize();
     int[] kM = permutations.domain().multiplicities();
     for(int i = 0; i < kM.length; i++) {
       long gcd = MathUtils.gcd(kTotalM, kM[i]);

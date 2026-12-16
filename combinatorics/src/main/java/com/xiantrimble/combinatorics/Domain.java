@@ -15,14 +15,18 @@
   */
 package com.xiantrimble.combinatorics;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.RandomAccess;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
@@ -49,6 +53,10 @@ import java.util.stream.Collectors;
  * {@code Domain.of(1, 2, 3, 4).choose(2).order(CombinationOrder.CHASE)}.
  *
  * <p>
+ * A domain keeps only its entries, so a value can have any multiplicity up to
+ * {@link Integer#MAX_VALUE} without the domain holding a copy for each time it appears.
+ *
+ * <p>
  * Domains are immutable.  Two domains are equal when they have the same entries in the same
  * order and the same component type, the class of the arrays their combinations return.
  *
@@ -61,8 +69,8 @@ public final class Domain<E> {
   private final List<Domain.Entry<E>> entries;
   /** The class for the arrays that results over this domain use. */
   private final Class<E> componentType;
-  /** Every value, repeated as many times as it appears. */
-  private final List<E> flat;
+  /** The sum of the multiplicities. */
+  private final long totalSize;
 
   private Domain(final List<Domain.Entry<E>> entries, final Class<E> componentType) {
     final List<Domain.Entry<E>> kept = new ArrayList<Domain.Entry<E>>(entries.size());
@@ -73,7 +81,11 @@ public final class Domain<E> {
     }
     this.entries = List.copyOf(kept);
     this.componentType = Objects.requireNonNull(componentType, "componentType");
-    this.flat = expand(this.entries);
+    long total = 0;
+    for(Domain.Entry<E> entry : this.entries) {
+      total = Math.addExact(total, entry.multiplicity());
+    }
+    this.totalSize = total;
   }
 
   private static <E> List<Domain.Entry<E>> group(final Iterable<? extends E> values) {
@@ -86,16 +98,6 @@ public final class Domain<E> {
       groups.add(new Domain.Entry<E>(count.getKey(), count.getValue()));
     }
     return groups;
-  }
-
-  private static <E> List<E> expand(final List<Domain.Entry<E>> entries) {
-    final List<E> values = new ArrayList<E>();
-    for(Domain.Entry<E> entry : entries) {
-      for(int i = 0; i < entry.multiplicity(); i++) {
-        values.add(entry.value());
-      }
-    }
-    return List.copyOf(values);
   }
 
   /**
@@ -201,12 +203,14 @@ public final class Domain<E> {
   }
 
   /**
-   * Returns the total size of this domain, the sum of the multiplicities.
+   * Returns the total size of this domain, the sum of the multiplicities.  It is a
+   * {@code long}, because every value can have a multiplicity of up to
+   * {@link Integer#MAX_VALUE}.
    *
    * @return the total size of this domain.
    */
-  public int totalSize() {
-    return flat.size();
+  public long totalSize() {
+    return totalSize;
   }
 
   /**
@@ -246,12 +250,16 @@ public final class Domain<E> {
 
   /**
    * Returns every value of this domain, repeated as many times as it appears, in order:
-   * {@code Domain.of(1, 2, 1).asList()} is {@code [1, 1, 2]}.
+   * {@code Domain.of(1, 2, 1).asList()} is {@code [1, 1, 2]}.  The list is a view over the
+   * entries, so it holds no copies: {@code get} finds the entry of an index by binary
+   * search, and {@code contains} and {@code indexOf} look at each distinct value once.
    *
    * @return an unmodifiable list of {@link #totalSize()} values.
+   * @throws ArithmeticException if this domain has more than {@link Integer#MAX_VALUE}
+   *     values, more than a list can count.
    */
   public List<E> asList() {
-    return flat;
+    return new Flat<E>(entries, Math.toIntExact(totalSize));
   }
 
   /**
@@ -358,9 +366,15 @@ public final class Domain<E> {
    * {@code arrange(totalSize())}.
    *
    * @return the permutations of the whole domain, ready to be put in an order.
+   * @throws ArithmeticException if this domain has more than {@link Integer#MAX_VALUE}
+   *     values, so the permutations would be longer than an array can be.
    */
   public Arrangement<E> arrangeAll() {
-    return arrange(totalSize());
+    if(totalSize > Integer.MAX_VALUE) {
+      throw new ArithmeticException("the domain has " + totalSize + " values, so its permutations would be longer"
+          + " than the " + Integer.MAX_VALUE + " elements an array can hold");
+    }
+    return arrange((int)totalSize);
   }
 
   /**
@@ -397,11 +411,110 @@ public final class Domain<E> {
   }
 
   /**
-   * Returns every value as many times as it appears, as {@link #asList()} prints.
+   * Returns the entries in order, each value followed by {@code *} and its multiplicity when
+   * that is more than one, as {@link Domain.Entry#toString()} writes it:
+   * {@code Domain.of("b", "b", "b", "a", "c")} is {@code [b*3, a, c]}.  It is as long as the
+   * number of distinct values, whatever their multiplicities.
    */
   @Override
   public String toString() {
-    return flat.toString();
+    final StringBuilder result = new StringBuilder("[");
+    for(int i = 0; i < entries.size(); i++) {
+      if(i > 0) {
+        result.append(", ");
+      }
+      final Domain.Entry<E> entry = entries.get(i);
+      result.append(entry.multiplicity() == 1 ? String.valueOf(entry.value()) : entry.toString());
+    }
+    return result.append(']').toString();
+  }
+
+  /**
+   * The view that {@link Domain#asList()} returns: every value, repeated as many times as it
+   * appears, read from the entries.
+   *
+   * @param <E> the type of the values.
+   */
+  private static final class Flat<E> extends AbstractList<E> implements RandomAccess {
+    private final List<Domain.Entry<E>> entries;
+    /** The index after the last copy of each entry. */
+    private final int[] ends;
+    private final int size;
+
+    Flat(final List<Domain.Entry<E>> entries, final int size) {
+      this.entries = entries;
+      this.size = size;
+      this.ends = new int[entries.size()];
+      int end = 0;
+      for(int i = 0; i < ends.length; i++) {
+        end += entries.get(i).multiplicity();
+        ends[i] = end;
+      }
+    }
+
+    @Override
+    public E get(final int index) {
+      Objects.checkIndex(index, size);
+      // the first entry whose end is past the index.
+      int found = Arrays.binarySearch(ends, index + 1);
+      return entries.get(found >= 0 ? found : -found - 1).value();
+    }
+
+    @Override
+    public int size() {
+      return size;
+    }
+
+    @Override
+    public int indexOf(final Object o) {
+      for(int i = 0; i < ends.length; i++) {
+        if(entries.get(i).value().equals(o)) {
+          return i == 0 ? 0 : ends[i - 1];
+        }
+      }
+      return -1;
+    }
+
+    @Override
+    public int lastIndexOf(final Object o) {
+      for(int i = 0; i < ends.length; i++) {
+        if(entries.get(i).value().equals(o)) {
+          return ends[i] - 1;
+        }
+      }
+      return -1;
+    }
+
+    @Override
+    public boolean contains(final Object o) {
+      return indexOf(o) >= 0;
+    }
+
+    @Override
+    public Iterator<E> iterator() {
+      return new Iterator<E>() {
+        private int entry = 0;
+        private int copies = 0;
+
+        @Override
+        public boolean hasNext() {
+          return entry < ends.length;
+        }
+
+        @Override
+        public E next() {
+          if(entry >= ends.length) {
+            throw new NoSuchElementException();
+          }
+          final Domain.Entry<E> current = entries.get(entry);
+          if(++copies == current.multiplicity()) {
+            entry++;
+            copies = 0;
+          }
+          return current.value();
+        }
+      };
+    }
   }
 
   /**
