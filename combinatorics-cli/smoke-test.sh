@@ -20,6 +20,18 @@ if [ "$(locale charmap 2>/dev/null)" != "UTF-8" ]; then
 fi
 failures=0
 
+# Runs a command, killing it after the given number of seconds. timeout(1)
+# is GNU coreutils, which macOS lacks, so fall back to perl there.
+with_timeout() {
+  local seconds="$1"
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$seconds" "$@"
+  else
+    perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"' "$seconds" "$@"
+  fi
+}
+
 check() {
   local name="$1" expected="$2" actual="$3"
   if [ "$expected" == "$actual" ]; then
@@ -45,9 +57,19 @@ check "version" "comb " "$("${COMB[@]}" --version | cut -c1-5)"
 "${COMB[@]}" bogus a >/dev/null 2>&1
 check "usage error exit code" "2" "$?"
 
-# Stops quietly when the reader goes away.
-out="$("${COMB[@]}" p $(seq 1 10) 2>&1 | head -1)"
-check "broken pipe" $'1\t2\t3\t4\t5\t6\t7\t8\t9\t10' "$out"
+# Stops quietly when the reader goes away. The 20! permutations of 1..20
+# would take years to print, so comb only finishes if it notices that head
+# closed the pipe; the timeout turns a hang into a failing exit status (124
+# from timeout, 142 from perl's alarm). stderr goes to
+# a file, so the first line of stdout is all that head sees, and lines the
+# JVM itself prints for JAVA_TOOL_OPTIONS and the like are left out.
+err_file="$(mktemp)"
+trap 'rm -f "$err_file"' EXIT
+out="$(with_timeout 60 "${COMB[@]}" p $(seq 1 20) 2>"$err_file" | head -1; exit "${PIPESTATUS[0]}")"
+status=$?
+check "broken pipe output" "$(seq -s $'\t' 1 20)" "$out"
+check "broken pipe exit code" "0" "$status"
+check "broken pipe stderr" "" "$(grep -v '^Picked up ' "$err_file")"
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures check(s) failed"
