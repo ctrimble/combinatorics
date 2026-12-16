@@ -30,14 +30,6 @@ import java.util.Spliterators;
  */
 abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
-  /** Whether the results of an order are combinations or permutations. */
-  enum Kind {
-    /** Results list their values in domain order, and each multiset of values appears once. */
-    COMBINATIONS,
-    /** Results list their values in any order. */
-    PERMUTATIONS
-  }
-
   /** The length of each result. */
   protected final int k;
   /** The domain as it was given. */
@@ -46,8 +38,11 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   protected final Domain<T> domain;
   /** The multiplicity of each distinct value of {@link #domain}, capped at {@code k}. */
   protected final int[] multiplicities;
-  /** Whether this collection holds combinations or permutations. */
-  private final Kind kind;
+  /**
+   * The order of this collection, a {@link CombinationOrder} for combinations or a
+   * {@link PermutationOrder} for permutations.
+   */
+  private final Enum<?> order;
   /**
    * The length of this collection, or {@link Long#MAX_VALUE} when it has more elements than
    * a {@code long} can count, so that iteration has no end in practice.
@@ -59,26 +54,27 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   protected final Class<T> componentType;
 
   /**
-   * Sets up the length, the domain and the size, which {@link Counts} computes from the
-   * kind of the results, so subclasses build their own tables once, after this constructor.
+   * Sets up the length, the domain and the size, which {@link Counts} computes for
+   * combinations or permutations, as the order says, so subclasses build their own tables
+   * once, after this constructor.
    * Constructors do not check that an order supports the length and domain:
    * {@link CombinationOrder#create(int, Domain)} and
    * {@link PermutationOrder#create(int, Domain)} do, before they call one.
    *
    * @param k the length of the results, not negative.
    * @param domain the domain being operated on.
-   * @param kind whether the results are combinations or permutations.
+   * @param order the order, a {@link CombinationOrder} or a {@link PermutationOrder}.
    */
-  protected AbstractCombinatoric(int k, Domain<T> domain, Kind kind) {
+  protected AbstractCombinatoric(int k, Domain<T> domain, Enum<?> order) {
     this.k = k;
     this.given = domain;
     this.domain = domain.maxMultiplicity(k);
     this.multiplicities = this.domain.multiplicities();
-    this.kind = kind;
+    this.order = order;
     long computed;
     boolean over;
     try {
-      computed = kind == Kind.COMBINATIONS ? Counts.c(k, multiplicities) : Counts.p(k, multiplicities);
+      computed = isCombination() ? Counts.c(k, multiplicities) : Counts.p(k, multiplicities);
       over = false;
     }
     catch(ArithmeticException e) {
@@ -199,12 +195,14 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   }
 
   /**
-   * Describes this collection by its class, length, domain and size; it does not list the
+   * Describes this collection by its order, length, domain and size, as in
+   * {@code CombinationOrder.CHASE[k=2, domain=[a, b, c], size=3]}; it does not list the
    * elements.  Use {@code asList().toString()} to list them.
    */
   @Override
   public String toString() {
-    return getClass().getSimpleName() + "[k=" + k + ", domain=" + given + ", size=" + bigSize() + "]";
+    return order.getDeclaringClass().getSimpleName() + "." + order.name() + "[k=" + k + ", domain=" + given
+        + ", size=" + bigSize() + "]";
   }
 
   /**
@@ -232,7 +230,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * @return true for combinations and false for permutations.
    */
   final boolean isCombination() {
-    return kind == Kind.COMBINATIONS;
+    return order instanceof CombinationOrder;
   }
 
   /**

@@ -137,6 +137,24 @@ public class PublicApiTest {
   }
 
   @Test
+  public void toStringNamesTheOrder() {
+    Domain<String> abc = Domain.of("a", "b", "c");
+    assertEquals("CombinationOrder.CHASE[k=2, domain=[a, b, c], size=3]",
+        abc.choose(2).order(CombinationOrder.CHASE).toString());
+    assertEquals("CombinationOrder.LEXICOGRAPHIC[k=1, domain=[a, b, c], size=3]", abc.choose(1).toString());
+    assertEquals("PermutationOrder.TWO_CHANGE[k=2, domain=[a*2, b, c], size=7]",
+        Domain.of("a", "a", "b", "c").arrange(2).order(PermutationOrder.TWO_CHANGE).toString());
+    assertEquals("PermutationOrder.LEXICOGRAPHIC[k=3, domain=[a, b, c], size=6].subList(1, 3)",
+        abc.arrange(3).subList(1L, 3L).toString());
+    for(CombinationOrder order : CombinationOrder.values()) {
+      assertTrue(abc.choose(2).order(order).toString().startsWith("CombinationOrder." + order.name() + "["), order.name());
+    }
+    for(PermutationOrder order : PermutationOrder.supportedOrders(3, abc)) {
+      assertTrue(abc.arrange(3).order(order).toString().startsWith("PermutationOrder." + order.name() + "["), order.name());
+    }
+  }
+
+  @Test
   public void creationNamesANullArgument() {
     for(CombinationOrder order : CombinationOrder.values()) {
       assertEquals("domain", nullMessage(() -> order.create(2, null)), order.name());

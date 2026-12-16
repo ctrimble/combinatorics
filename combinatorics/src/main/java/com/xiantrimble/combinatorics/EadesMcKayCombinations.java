@@ -88,7 +88,7 @@ final class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
    * @param domain the elements that make up the combinations.
    */
   EadesMcKayCombinations(int k, Domain<T> domain) {
-    super(k, domain, E, PRESENT_FIRST, CHILD);
+    super(k, domain, CombinationOrder.EADES_MCKAY, E, PRESENT_FIRST, CHILD);
   }
 
 }

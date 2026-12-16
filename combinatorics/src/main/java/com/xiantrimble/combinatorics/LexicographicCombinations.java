@@ -43,7 +43,7 @@ final class LexicographicCombinations<T>
    * @param domain the elements that make up the combinations.
    */
   LexicographicCombinations(int k, Domain<T> domain) {
-    super(k, domain, Kind.COMBINATIONS);
+    super(k, domain, CombinationOrder.LEXICOGRAPHIC);
     this.m = multiplicities;
     this.above = new long[k + 1][distinct + 1];
     for(int v = 0; v <= distinct; v++) {

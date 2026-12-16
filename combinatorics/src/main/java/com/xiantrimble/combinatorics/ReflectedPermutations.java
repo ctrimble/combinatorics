@@ -56,7 +56,7 @@ final class ReflectedPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    */
   ReflectedPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.REFLECTED);
     this.m = multiplicities;
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {
