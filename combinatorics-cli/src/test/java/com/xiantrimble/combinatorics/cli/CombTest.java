@@ -245,7 +245,7 @@ class CombTest {
   }
 
   @Test
-  void countWorksWithAnOrderThatCannotListThatMany() {
+  void orderThatCannotRankThatManyIsRejectedEvenWhenCounting() {
     String[] args = new String[25];
     args[0] = "p";
     args[1] = "--order";
@@ -254,7 +254,10 @@ class CombTest {
     for(int i = 0; i < 21; i++) {
       args[i + 4] = Integer.toString(i);
     }
-    assertEquals("51090942171709440000\n", run(args).out());
+    Result count = run(args);
+    assertEquals(2, count.exitCode());
+    assertTrue(count.err().contains("51090942171709440000"), count.err());
+    assertTrue(count.err().contains("lexicographic"), count.err());
 
     String[] list = new String[24];
     list[0] = "p";
@@ -265,7 +268,7 @@ class CombTest {
     }
     Result result = run(list);
     assertEquals(2, result.exitCode());
-    assertTrue(result.err().contains("such as lexicographic"), result.err());
+    assertTrue(result.err().contains("lexicographic"), result.err());
   }
 
   /** Accepts a set number of bytes, then fails as a closed pipe does. */
