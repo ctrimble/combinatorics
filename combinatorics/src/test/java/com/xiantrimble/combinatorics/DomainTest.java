@@ -159,6 +159,33 @@ public class DomainTest {
   }
 
   @Test
+  public void emptyDomainHasOnlyTheEmptyResult() {
+    Domain<String> empty = Domain.of();
+    assertEquals(0, empty.distinctSize());
+    assertEquals(0, empty.totalSize());
+    assertEquals(Collections.emptyList(), empty.distinct());
+    assertArrayEquals(new int[0], empty.multiplicities());
+    assertEquals(Collections.emptyList(), empty.entries());
+    assertEquals(Collections.emptyList(), empty.asList());
+    assertEquals("[]", empty.toString());
+    assertEquals(Domain.<String>of(), empty);
+    assertEquals(Domain.<String>of().hashCode(), empty.hashCode());
+    assertEquals(empty, empty.multiplicity(3));
+    assertEquals(empty, empty.maxMultiplicity(0));
+    assertEquals(empty, empty.sorted());
+    // one empty combination and one empty permutation, and nothing longer.
+    assertEquals(1, empty.choose(0).longSize());
+    assertEquals(0, empty.choose(0).iterator().next().length);
+    assertEquals(0, empty.choose(1).longSize());
+    assertFalse(empty.choose(1).iterator().hasNext());
+    assertEquals(1, empty.arrangeAll().longSize());
+    assertEquals(0, empty.arrangeAll().iterator().next().length);
+    assertEquals(0, empty.arrange(1).longSize());
+    assertEquals(BigInteger.ONE, empty.arrange(0).bigSize());
+    assertEquals(BigInteger.ZERO, empty.choose(2).bigSize());
+  }
+
+  @Test
   public void maxMultiplicityKeepsLowerLimits() {
     assertArrayEquals(new int[] {2, 1, 2}, Domain.of(1, 1, 1, 2, 3, 3).maxMultiplicity(2).multiplicities());
   }
