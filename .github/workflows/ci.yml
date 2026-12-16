@@ -1,8 +1,12 @@
 name: CI
 
+# Builds and tests every pull request, every push to develop and every
+# release tag, on each Java LTS the library supports. Pushes to other
+# branches are left to their pull request, so a change builds once.
 on:
   push:
-    branches-ignore: [gh-pages]
+    branches: [develop]
+    tags: ['v*']
   pull_request:
     branches-ignore: [gh-pages]
   workflow_dispatch:
@@ -10,20 +14,31 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run it replaces. Runs for develop
+# and tags each get their own group, so every commit there is built.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
+    name: Build (JDK ${{ matrix.java }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21', '25']
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version-file: .java-version
+          java-version: ${{ matrix.java }}
           cache: maven
 
       - name: Build
-        run: mvn -B -ntp clean install -Pci
+        run: ./mvnw -B -ntp clean install -Pci
 
       - name: Smoke test the CLI jar
         run: combinatorics-cli/smoke-test.sh java -jar combinatorics-cli/target/comb.jar

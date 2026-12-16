@@ -2,27 +2,37 @@ name: CLI native executables
 
 # Builds the comb native executable on each supported platform. Native image
 # can't cross-compile, so each one is built on its own runner. This runs only
-# when the CLI (or the build around it) changes, and on release tags, so
-# library-only changes stay fast; the CI workflow still builds and tests the
-# CLI on the JVM for every change.
+# when the CLI, the library it bundles or the build around them changes, so
+# site-only changes stay fast; the CI workflow still builds and tests the CLI
+# on the JVM for every change, and release tags build every platform.
 on:
   push:
-    branches: [develop, master]
+    branches: [develop]
     tags: ['v*']
     paths:
+      - 'combinatorics/**'
       - 'combinatorics-cli/**'
       - 'pom.xml'
+      - '.mvn/**'
       - '.github/workflows/cli-native.yml'
   pull_request:
     branches-ignore: [gh-pages]
     paths:
+      - 'combinatorics/**'
       - 'combinatorics-cli/**'
       - 'pom.xml'
+      - '.mvn/**'
       - '.github/workflows/cli-native.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A new push to a pull request cancels the run it replaces; other runs each
+# get their own group.
+concurrency:
+  group: cli-native-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   native:
@@ -50,8 +60,8 @@ jobs:
 
       - name: Build the native executable
         run: |
-          mvn -v
-          mvn -B -ntp -Pnative -pl combinatorics-cli -am package
+          ./mvnw -v
+          ./mvnw -B -ntp -Pnative -pl combinatorics-cli -am package
 
       - name: Smoke test the native executable
         run: combinatorics-cli/smoke-test.sh combinatorics-cli/target/comb
