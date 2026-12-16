@@ -124,13 +124,18 @@ public final class Domain<E> {
    * <p>
    * To make a domain from the values in a collection, use {@link #copyOf(Collection)}.
    * Passing a single collection here is rejected, because it would make a domain with one
-   * value, the collection itself.
+   * value, the collection itself.  So is a single array of a primitive type, such as
+   * {@code Domain.of(new int[] {1, 2, 3})}: Java does not spread an {@code int[]} into
+   * {@code Integer} arguments, so it would be the domain's only value.  Pass the values
+   * themselves, {@code Domain.of(1, 2, 3)}, or box them,
+   * {@code IntStream.of(values).boxed().collect(Domain.toDomain(Integer.class))}.
    *
    * @param <E> the type of the values.
    * @param values the values that make up this domain.
    * @return a new domain.
    * @throws NullPointerException if a value is null.
-   * @throws IllegalArgumentException if the only value is a collection.
+   * @throws IllegalArgumentException if the only value is a collection or an array of a
+   *     primitive type.
    */
   @SuppressWarnings("unchecked")
   public static <E> Domain<E> of(final E... values) {
@@ -139,6 +144,12 @@ public final class Domain<E> {
     if(values.length == 1 && values[0] instanceof Collection) {
       throw new IllegalArgumentException("Domain.of was given one collection, which would make a domain"
           + " with the collection as its only value; use Domain.copyOf(collection) for its elements");
+    }
+    if(values.length == 1 && values[0] != null && values[0].getClass().isArray()
+        && values[0].getClass().getComponentType().isPrimitive()) {
+      throw new IllegalArgumentException("Domain.of was given one " + values[0].getClass().getComponentType()
+          + "[], which would make a domain with the array as its only value; pass the values themselves, as in"
+          + " Domain.of(1, 2, 3), or box them, as in IntStream.of(values).boxed().collect(Domain.toDomain(Integer.class))");
     }
     return new Domain<E>(group(Arrays.asList(values)), Utils.getComponentType(values));
   }
