@@ -1,18 +1,39 @@
 ---
 title: Getting started
-description: Add Java Combinatorics to a build and list your first combinations and permutations.
+description: Build Java Combinatorics from source, add it to a build, and list your first combinations and permutations.
 ---
 
-import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Java Combinatorics needs **Java 17 or later** and has no runtime dependencies.
 
+## Build and install it
+
+No release of this version is on Maven Central yet. Central only has versions 0.1.0 and 0.2.0, from 2013, which
+predate this API. Until a release is published, build the library from source and install it into your local Maven
+repository.
+
+<Steps>
+
+1. Clone the repository. Building it needs Maven 3.9.12 or later.
+
+   ```sh
+   git clone https://github.com/ctrimble/combinatorics.git
+   cd combinatorics
+   ```
+
+2. Build and install the library and the `comb` command line tool into your local Maven repository.
+
+   ```sh
+   mvn clean install
+   ```
+
+</Steps>
+
 ## Add the dependency
 
-<Aside type="note">
-  The current version is `0.3.0-SNAPSHOT`. Until a release is published, build it from source with `mvn install` and
-  depend on the snapshot from your local Maven repository.
-</Aside>
+Depend on the version you installed, which is the `<version>` in the repository's `pom.xml`, `0.3.0-SNAPSHOT` at the
+time of writing. Maven finds it in your local repository; Gradle needs `mavenLocal()`.
 
 <Tabs syncKey="build">
   <TabItem label="Maven">
@@ -37,25 +58,6 @@ Java Combinatorics needs **Java 17 or later** and has no runtime dependencies.
     ```
   </TabItem>
 </Tabs>
-
-## Build from source
-
-<Steps>
-
-1. Clone the repository. Building it needs Maven 3.9.12 or later.
-
-   ```sh
-   git clone https://github.com/ctrimble/combinatorics.git
-   cd combinatorics
-   ```
-
-2. Build and install the library and the `comb` command line tool into your local Maven repository.
-
-   ```sh
-   mvn clean install
-   ```
-
-</Steps>
 
 ## Your first combinations
 
