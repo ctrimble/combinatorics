@@ -16,6 +16,7 @@
 package com.xiantrimble.combinatorics;
 
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -112,9 +113,10 @@ public enum PermutationOrder {
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
    * @return true if this order supports the length and domain.
+   * @throws NullPointerException if the domain is null.
    */
   public boolean supports(int k, Domain<?> domain) {
-    return requirement.supports(k, domain);
+    return requirement.supports(k, Objects.requireNonNull(domain, "domain"));
   }
 
   /**
@@ -123,6 +125,7 @@ public enum PermutationOrder {
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
    * @return the supported orders.
+   * @throws NullPointerException if the domain is null.
    */
   public static Set<PermutationOrder> supportedOrders(int k, Domain<?> domain) {
     Set<PermutationOrder> supported = EnumSet.noneOf(PermutationOrder.class);
@@ -144,8 +147,10 @@ public enum PermutationOrder {
    * @return the permutations, in this order.
    * @throws IllegalArgumentException if {@code k} is negative, or this order does not
    *     support the length and domain; the message says why and names the orders that do.
+   * @throws NullPointerException if the domain is null.
    */
   public <T> Combinatoric<T> create(int k, Domain<T> domain) {
+    Objects.requireNonNull(domain, "domain");
     Requirement.checkLength(k);
     if(!supports(k, domain)) {
       throw new IllegalArgumentException(

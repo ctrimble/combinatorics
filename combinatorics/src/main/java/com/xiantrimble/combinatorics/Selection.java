@@ -16,6 +16,7 @@
 package com.xiantrimble.combinatorics;
 
 import java.math.BigInteger;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -58,9 +59,10 @@ public final class Selection<T> extends FluentCombinatoric<T, Selection<T>> {
    * @return the combinations, in the specified order.
    * @throws IllegalArgumentException if the order does not support this length and domain;
    *     the message says why and names the orders that do.
+   * @throws NullPointerException if the order is null.
    */
   public Combinatoric<T> order(CombinationOrder order) {
-    return order.create(k, domain);
+    return Objects.requireNonNull(order, "order").create(k, domain);
   }
 
   /**

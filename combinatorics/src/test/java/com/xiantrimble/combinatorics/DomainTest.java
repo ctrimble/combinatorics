@@ -120,6 +120,18 @@ public class DomainTest {
   }
 
   @Test
+  public void nullArgumentsAreNamed() {
+    assertEquals("values", assertThrows(NullPointerException.class, () -> Domain.of((Object[])null)).getMessage());
+    assertEquals("values", assertThrows(NullPointerException.class, () -> Domain.copyOf(null)).getMessage());
+    assertEquals("componentType",
+        assertThrows(NullPointerException.class, () -> Domain.copyOf(null, List.of(1))).getMessage());
+    assertEquals("values",
+        assertThrows(NullPointerException.class, () -> Domain.copyOf(Integer.class, null)).getMessage());
+    assertEquals("componentType", assertThrows(NullPointerException.class, () -> Domain.toDomain(null)).getMessage());
+    assertEquals("comparator", assertThrows(NullPointerException.class, () -> Domain.of(1, 2).sorted(null)).getMessage());
+  }
+
+  @Test
   public void copyOfInfersOnlyASharedPublicClass() {
     assertEquals(Integer.class, Domain.copyOf(Arrays.asList(1, 2, 3)).componentType());
     // values of different classes do not say what type they were declared as.

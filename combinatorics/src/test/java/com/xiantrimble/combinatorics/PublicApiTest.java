@@ -137,6 +137,33 @@ public class PublicApiTest {
   }
 
   @Test
+  public void creationNamesANullArgument() {
+    for(CombinationOrder order : CombinationOrder.values()) {
+      assertEquals("domain", nullMessage(() -> order.create(2, null)), order.name());
+      assertEquals("domain", nullMessage(() -> order.supports(2, null)), order.name());
+    }
+    for(PermutationOrder order : PermutationOrder.values()) {
+      assertEquals("domain", nullMessage(() -> order.create(2, null)), order.name());
+      assertEquals("domain", nullMessage(() -> order.supports(2, null)), order.name());
+    }
+    assertEquals("domain", nullMessage(() -> CombinationOrder.supportedOrders(2, null)));
+    assertEquals("domain", nullMessage(() -> PermutationOrder.supportedOrders(2, null)));
+    assertEquals("order", nullMessage(() -> Domain.of(1, 2).choose(1).order(null)));
+    assertEquals("order", nullMessage(() -> Domain.of(1, 2).arrange(1).order(null)));
+  }
+
+  private static String nullMessage(Supplier<?> action) {
+    try {
+      action.get();
+      fail("expected a NullPointerException");
+      return null;
+    }
+    catch(NullPointerException expected) {
+      return expected.getMessage();
+    }
+  }
+
+  @Test
   public void fullLengthOrdersAgreeOnTheTrivialCases() {
     Domain<Integer> abc = Domain.of(1, 2, 3);
     for(int k = 0; k <= 4; k++) {
