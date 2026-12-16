@@ -666,13 +666,13 @@
         "id": "set-short",
         "label": "Distinct values, shorter",
         "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.MULTISET_SWAP)",
-        "error": "MULTISET_SWAP needs every element of the domain, so k must be 4, but k is 2. These orders support this setup: LEXICOGRAPHIC, REFLECTED, MYRVOLD_RUSKEY, STEINHAUS_JOHNSON_TROTTER, HEAP, TWO_CHANGE."
+        "error": "MULTISET_SWAP needs every element of the domain, so k must be 4 (or 0, or more than 4, for one empty permutation or none), but k is 2. These orders support this setup: LEXICOGRAPHIC, REFLECTED, MYRVOLD_RUSKEY, STEINHAUS_JOHNSON_TROTTER, HEAP, TWO_CHANGE."
       },
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
         "code": "Domain.of(1, 2, 3).arrange(3).unlimited().order(PermutationOrder.MULTISET_SWAP)",
-        "error": "MULTISET_SWAP needs every element of the domain, so k must be 9, but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+        "error": "MULTISET_SWAP needs every element of the domain, so k must be 9 (or 0, or more than 9, for one empty permutation or none), but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
         "id": "multiset",
@@ -716,7 +716,7 @@
         "id": "multiset-short",
         "label": "Repeated values, shorter",
         "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.MULTISET_SWAP)",
-        "error": "MULTISET_SWAP needs every element of the domain, so k must be 5, but k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+        "error": "MULTISET_SWAP needs every element of the domain, so k must be 5 (or 0, or more than 5, for one empty permutation or none), but k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
       }
     ]
   },
@@ -906,13 +906,13 @@
         "id": "set-short",
         "label": "Distinct values, shorter",
         "code": "Domain.of(1, 2, 3, 4).arrange(2).order(PermutationOrder.COOL_LEX)",
-        "error": "COOL_LEX needs every element of the domain, so k must be 4, but k is 2. These orders support this setup: LEXICOGRAPHIC, REFLECTED, MYRVOLD_RUSKEY, STEINHAUS_JOHNSON_TROTTER, HEAP, TWO_CHANGE."
+        "error": "COOL_LEX needs every element of the domain, so k must be 4 (or 0, or more than 4, for one empty permutation or none), but k is 2. These orders support this setup: LEXICOGRAPHIC, REFLECTED, MYRVOLD_RUSKEY, STEINHAUS_JOHNSON_TROTTER, HEAP, TWO_CHANGE."
       },
       {
         "id": "unrestricted",
         "label": "Unrestricted repetition",
         "code": "Domain.of(1, 2, 3).arrange(3).unlimited().order(PermutationOrder.COOL_LEX)",
-        "error": "COOL_LEX needs every element of the domain, so k must be 9, but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
+        "error": "COOL_LEX needs every element of the domain, so k must be 9 (or 0, or more than 9, for one empty permutation or none), but k is 3. These orders support this setup: LEXICOGRAPHIC, REFLECTED, TWO_CHANGE."
       },
       {
         "id": "multiset",
@@ -956,7 +956,7 @@
         "id": "multiset-short",
         "label": "Repeated values, shorter",
         "code": "Domain.of(1, 1, 2, 2, 3).arrange(3).order(PermutationOrder.COOL_LEX)",
-        "error": "COOL_LEX needs every element of the domain, so k must be 5, but k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
+        "error": "COOL_LEX needs every element of the domain, so k must be 5 (or 0, or more than 5, for one empty permutation or none), but k is 3. These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE."
       }
     ]
   },
