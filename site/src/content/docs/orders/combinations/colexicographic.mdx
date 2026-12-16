@@ -13,6 +13,8 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 - **Each step:** no change limit: the next combination ordered from the last value back
 - **Domains:** any, including restricted repetition
 - **Prefix property:** combinations of the first values of a domain come first
+- **Cost:** ranking takes `O(k)` and unranking `O(k + d)` for `d` unique values, after a counting table of
+  `O(k · d · m)` is built when the list is created, for up to `m` copies of a value
 
 ## What it supports
 

@@ -66,6 +66,20 @@ List<Integer[]> firstFive = twentyOne.arrangeAll().stream().limit(5).collect(Col
 
 ## Cost
 
-How long a rank or unrank takes depends on the order. Most orders take time linear or close to linear in the number of
-values; [Myrvold–Ruskey](/combinatorics/orders/permutations/myrvold-ruskey/) order is built for it and takes `O(n)`
-with no counting tables. Each order's page lists its cost.
+How long a rank or unrank takes depends on the order, and each order's page lists its cost.
+
+- The combination orders take time close to linear in the number of unique values and the length, at most `O(n + k)`
+  for `n` unique values, times the largest number of copies of a value for lexicographic order.
+- [Myrvold–Ruskey](/combinatorics/orders/permutations/myrvold-ruskey/) order is built for ranking: it takes `O(n)` for
+  `n` values, with no counting tables. [Heap's](/combinatorics/orders/permutations/heap/),
+  [plain changes](/combinatorics/orders/permutations/steinhaus-johnson-trotter/),
+  [multiset swap](/combinatorics/orders/permutations/multiset-swap/) and
+  [two-change](/combinatorics/orders/permutations/two-change/) orders take at most `O(n · k)` for `n` elements.
+- [Lexicographic](/combinatorics/orders/permutations/lexicographic/) and
+  [reflected](/combinatorics/orders/permutations/reflected/) permutations count the arrangements left for every
+  candidate value, which takes `O(k² · d² · m)` for `d` unique values with up to `m` copies each. On the permutations
+  of 20 distinct values, an unrank takes about 800 times as long as in Myrvold–Ruskey order (110 µs against 140 ns
+  in `PermutationRankBenchmark`). [Cool-lex](/combinatorics/orders/permutations/cool-lex/) permutations take up to
+  `O(n² · d)`.
+
+If your algorithm jumps around by rank a lot and the domain has no repeated values, use Myrvold–Ruskey order.

@@ -13,6 +13,9 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 - **Each step:** no change limit: the next permutation in dictionary order
 - **Domains:** any domain and any length
 - **Default:** yes: an `Arrangement` without `order()` is in this order
+- **Cost:** ranking and unranking take `O(k² · d² · m)` for `d` unique values with up to `m` copies each, because they
+  count the arrangements left for every candidate value; on 20 distinct values that is about 110 µs per call, see
+  [Myrvold–Ruskey](/combinatorics/orders/permutations/myrvold-ruskey/) for a linear-time order
 
 ## What it supports
 

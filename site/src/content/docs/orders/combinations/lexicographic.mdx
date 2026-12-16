@@ -13,6 +13,8 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 - **Each step:** no change limit: the next combination in dictionary order
 - **Domains:** any, including restricted repetition
 - **Default:** yes: a `Selection` without `order()` is in this order
+- **Cost:** ranking and unranking take `O((d + k) · m)` for `d` unique values with up to `m` copies each, after a
+  counting table of `O(k · d · m)` is built when the list is created
 
 ## What it supports
 

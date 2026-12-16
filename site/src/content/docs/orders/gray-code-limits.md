@@ -38,6 +38,7 @@ like multiset swap order, one value at a time, gives one for the 4-permutations 
 though a search finds a Gray code for them.
 
 A rankable order where a few steps make two changes does exist, and is
-[two-change order](/combinatorics/orders/permutations/two-change/). In the tests, about 0.2% of its steps make two
-changes, and the smallest domain where it uses one is the 2-permutations of `{1, 1, 2, 3}`, where `[1, 2]` is followed
-by `[2, 3]`. No domain tested, up to 11 elements, needed more than two changes.
+[two-change order](/combinatorics/orders/permutations/two-change/). Over the same small domains as above, which
+`GrayCodeTest` checks in full (801 cases and 403,794 steps), 543 of its steps make two changes, about 0.2% of the
+steps of shorter permutations, and the smallest domain where it uses one is the 2-permutations of `{1, 1, 2, 3}`, where
+`[1, 2]` is followed by `[2, 3]`. No domain tested, up to 9 elements, needed more than two changes.

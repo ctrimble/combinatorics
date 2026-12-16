@@ -12,7 +12,8 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 
 - **Each step:** changes one position, or swaps two
 - **Domains:** no repeated values, or unrestricted repetition; any length
-- **Cost:** ranking and unranking cost the same as lexicographic order
+- **Cost:** ranking and unranking take `O(k² · d² · m)` for `d` unique values with up to `m` copies each, the same as
+  [lexicographic order](/combinatorics/orders/permutations/lexicographic/)
 
 ## What it supports
 
