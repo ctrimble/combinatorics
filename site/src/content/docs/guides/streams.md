@@ -11,18 +11,28 @@ reports the exact `long` size, and splits by rank range. So:
 - parallel streams start each split at its rank by unranking, without buffering.
 
 ```java
+import com.xiantrimble.combinatorics.Combinatoric;
+import com.xiantrimble.combinatorics.Domain;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-Combinatoric<Integer> combinations = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4).choose(6);
+Integer[] values = new Integer[40];
+for (int i = 0; i < values.length; i++) {
+  values[i] = i + 1;
+}
 
-long total = combinations.stream().count();
+Combinatoric<Integer> combinations = Domain.of(values).choose(6);
 
-List<List<Integer>> matches = combinations.parallelStream()
-    .filter(c -> c[0] + c[1] > 4)
+long total = combinations.stream().count(); // 3,838,380
+
+// the runs of six consecutive values, from [1, 2, 3, 4, 5, 6] to [35, 36, 37, 38, 39, 40]
+List<List<Integer>> runs = combinations.parallelStream()
+    .filter(c -> c[5] - c[0] == 5)
     .map(Arrays::asList)
     .collect(Collectors.toList());
+
+System.out.println(runs.size()); // 35
 ```
 
 ## Stream a range
@@ -30,6 +40,7 @@ List<List<Integer>> matches = combinations.parallelStream()
 Slice by rank first, and stream the slice:
 
 ```java
+// the 1,000 combinations at ranks 1,000 to 1,999
 combinations.subList(1_000L, 2_000L).stream().forEach(c -> System.out.println(Arrays.toString(c)));
 ```
 

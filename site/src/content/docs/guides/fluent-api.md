@@ -6,10 +6,10 @@ description: Build a list of combinations or permutations from a Domain, a lengt
 Every list starts from a `Domain` and reads left to right:
 
 ```java
-Domain.of(values)             // the values to choose from
-    .choose(k)                // or .arrange(k) for permutations
-    .unlimited() // optional: let every value repeat up to k times
-    .order(order);            // optional: the order to list them in
+Domain.of(1, 2, 3, 4)                      // the values to choose from
+    .choose(2)                             // or .arrange(2) for permutations
+    .unlimited()                           // optional: let every value repeat up to k times
+    .order(CombinationOrder.REVOLVING_DOOR); // optional: the order to list them in
 ```
 
 The result is a `Combinatoric<T>`, an `Iterable<T[]>` that is indexed and sliced by `long` rank. Its `asList()` gives a
@@ -58,7 +58,8 @@ letters.asList();          // [b, b, a]
 | `arrange(k)` | the permutations of length `k`, as an `Arrangement` | a `T[]` of length `k` |
 | `arrangeAll()` | the permutations of every element | a `T[]` with every element |
 
-`Selection` and `Arrangement` are already lists in lexicographic order, so you can iterate them directly.
+`Selection` and `Arrangement` are `Combinatoric`s in lexicographic order, so you can iterate, stream, rank and slice
+them directly, without calling `order()`.
 
 ## Repetition
 
@@ -95,7 +96,7 @@ Domain.of(1, 1, 2, 2).arrange(3).supportedOrders(); // [LEXICOGRAPHIC, TWO_CHANG
 
 Past `Long.MAX_VALUE` results, ranks no longer fit in a `long`: `longSize()`, `unrank()`, `rank()`,
 `listIterator(long)` and `subList()` throw `ArithmeticException`, while `iterator()`, `stream()` and `forEachChange()`
-still list the results from the first one. `TWO_CHANGE` ranks every step, so its `order()` throws instead.
+still list the results from the first one. `TWO_CHANGE` ranks every step, so `order()` rejects it for these lists.
 
 ## Counting
 
@@ -118,7 +119,7 @@ a `long` and throw `ArithmeticException` past `Long.MAX_VALUE`; `bigC` and `bigP
 ```java
 import com.xiantrimble.combinatorics.Counts;
 
-int[] multiplicities = domain.multiplicities();          // [4, 3, 2, 1]
-long combinationCount = Counts.c(6, multiplicities);      // 20
-BigInteger bigCount = Counts.bigP(6, multiplicities); // 1490
+int[] multiplicities = domain.multiplicities();               // [4, 3, 2, 1]
+long combinations = Counts.c(6, multiplicities);              // 20
+BigInteger permutations = Counts.bigP(6, multiplicities);     // 1490
 ```

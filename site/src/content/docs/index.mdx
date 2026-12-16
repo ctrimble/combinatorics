@@ -31,13 +31,13 @@ for (String[] pair : pairs) {
 }
 
 pairs.longSize();        // 6
-pairs.unrank(3L);           // the combination with rank 3, without iterating
+pairs.unrank(3L);        // [b, c]: found by rank, without iterating
 pairs.parallelStream();  // splits by rank range
 ```
 
 <div class="stat-row">
   <div><strong>14</strong><span>orders: 6 for combinations and 8 for permutations</span></div>
-  <div><strong>10</strong><span>of them change each result only a little from the one before</span></div>
+  <div><strong>7</strong><span>of them are Gray codes, where each result makes one change from the one before</span></div>
   <div><strong>2<sup>63</sup></strong><span>results per list, indexed by <code>long</code> ranks</span></div>
   <div><strong>0</strong><span>runtime dependencies</span></div>
 </div>
@@ -52,8 +52,8 @@ pairs.parallelStream();  // splits by rank range
     `subList(long, long)` slices a range, in whatever order you chose.
   </Card>
   <Card title="Gray codes" icon="puzzle">
-    Revolving door, Chase, Eades–McKay, Steinhaus–Johnson–Trotter, Heap, swap and more: each step makes the smallest
-    change, so a [visitor](/combinatorics/guides/visitors/) can update its state incrementally.
+    Revolving door, Chase, Eades–McKay, reflected, multiset swap, Steinhaus–Johnson–Trotter and Heap: each step makes
+    the smallest change, so a [visitor](/combinatorics/guides/visitors/) can update its state incrementally.
   </Card>
   <Card title="Streams" icon="rocket">
     Spliterators are sized and split by rank range, so `parallelStream()` starts each split at its rank without
@@ -68,7 +68,7 @@ The 3-combinations of five values in the revolving door order. Each step swaps o
 <OrderExample order="combination.REVOLVING_DOOR" example="set" />
 
 <CardGrid>
-  <LinkCard title="Getting started" description="Add the dependency and list your first combinations." href="/combinatorics/getting-started/" />
+  <LinkCard title="Getting started" description="Build it from source and list your first combinations." href="/combinatorics/getting-started/" />
   <LinkCard title="The comb command" description="Print combinations and permutations from the shell." href="/combinatorics/cli/" />
   <LinkCard title="Choosing an order" description="Which order fits your domain, and what each one costs." href="/combinatorics/orders/" />
   <LinkCard title="Javadoc" description="The full API reference." href="/combinatorics/apidocs/" />
