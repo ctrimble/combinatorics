@@ -37,6 +37,22 @@ out of date. `ReadmeOrdersTest` in the library fails the build until it is
 regenerated, and checks that the README's order tables match the tables in
 `src/content/docs/orders/index.mdx` and the support that `orders.json` shows.
 
+## Order tables and claims
+
+What every order supports and claims is written down once, in `SupportModel` in the library's test sources, from
+the enum Javadoc and the order pages. The library's tests check the library against it, and it generates the order
+tables in the repository's README and in `src/content/docs/orders/index.mdx` (between the `Generated from
+SupportModel` markers), and `src/data/order-claims.json`. After changing an order or its documented claims, update
+`SupportModel` and regenerate them from the repository root:
+
+```sh
+./mvnw -q -pl combinatorics -am test-compile
+java -cp combinatorics/target/test-classes:combinatorics/target/classes com.xiantrimble.combinatorics.SupportModelDocs
+```
+
+`ReadmeOrdersTest` fails the build until they are regenerated, and checks that the examples in `orders.json` are
+supported exactly where the model says.
+
 ## Code samples
 
 Every `java` code block in the pages and in the repository's README runs in the library's build, in

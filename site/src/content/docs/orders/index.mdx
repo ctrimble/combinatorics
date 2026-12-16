@@ -13,6 +13,8 @@ Pick by what your algorithm does between steps:
   [visitor](/combinatorics/guides/visitors/) hears only what changed.
 - If you jump around by rank a lot, **Myrvold–Ruskey** ranks and unranks in linear time.
 
+{/* Generated from SupportModel by SupportModelDocs; see site/README.md to regenerate. */}
+
 ## Combination orders
 
 | Order | Domains | Each step |
@@ -22,20 +24,22 @@ Pick by what your algorithm does between steps:
 | [`REVOLVING_DOOR`](/combinatorics/orders/combinations/revolving-door/) | any | exchanges one value for another |
 | [`CHASE`](/combinatorics/orders/combinations/chase/) | no repeated values, or unrestricted repetition | moves one value to a neighbour, or two along over a value not in the combination |
 | [`EADES_MCKAY`](/combinatorics/orders/combinations/eades-mckay/) | no repeated values, or unrestricted repetition | exchanges one value for another, with no value of the combination between them |
-| [`COOL_LEX`](/combinatorics/orders/combinations/cool-lex/) | no repeated values, or unrestricted repetition | rotates a prefix, exchanging one or two values |
+| [`COOL_LEX`](/combinatorics/orders/combinations/cool-lex/) | no repeated values, or unrestricted repetition | rotates a prefix of its bit string, exchanging one or two values when no value repeats |
 
 ## Permutation orders
 
 | Order | Domains and lengths | Each step |
 |-------|---------------------|-----------|
 | [`LEXICOGRAPHIC`](/combinatorics/orders/permutations/lexicographic/) (default) | any | ordered by first value, then second, and so on |
-| [`TWO_CHANGE`](/combinatorics/orders/permutations/two-change/) | any | one change, and rarely two (a change replaces a value or swaps two positions) |
+| [`TWO_CHANGE`](/combinatorics/orders/permutations/two-change/) | any, up to `Long.MAX_VALUE` results | one change, and rarely two (a change replaces a value or swaps two positions) |
 | [`REFLECTED`](/combinatorics/orders/permutations/reflected/) | no repeated values, or unrestricted repetition | changes one position, or swaps two |
 | [`MULTISET_SWAP`](/combinatorics/orders/permutations/multiset-swap/) | any repeated values, permutations of the whole domain | swaps two positions |
 | [`COOL_LEX`](/combinatorics/orders/permutations/cool-lex/) | any repeated values, permutations of the whole domain | moves one value to the front |
 | [`STEINHAUS_JOHNSON_TROTTER`](/combinatorics/orders/permutations/steinhaus-johnson-trotter/) | no repeated values | swaps two neighbouring positions |
 | [`HEAP`](/combinatorics/orders/permutations/heap/) | no repeated values | swaps two positions |
 | [`MYRVOLD_RUSKEY`](/combinatorics/orders/permutations/myrvold-ruskey/) | no repeated values | not a minimal change order; ranks and unranks in linear time |
+
+{/* End of the generated order tables. */}
 
 "Unrestricted repetition" means every value can repeat up to `k` times, as with `unlimited()`. "Restricted
 repetition" is anything in between, such as `{1, 1, 2, 2, 3}` choose 3, where 1 can appear twice but not three

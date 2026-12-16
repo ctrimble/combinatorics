@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -39,9 +38,11 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Checks that the order tables in the README match the order enums, the order tables on the
- * site, and the examples that the site generates from the library in
- * {@code site/src/data/orders.json}, so a new or changed order cannot be left undocumented.
+ * Checks the documentation of the orders against {@link SupportModel}: the order tables in
+ * the README and on the site, and the claims in {@code site/src/data/order-claims.json}, are
+ * what {@link SupportModelDocs} writes from the model, and the examples that the site
+ * generates from the library in {@code site/src/data/orders.json} are supported where the
+ * model says, so a new or changed order cannot be left undocumented.
  */
 public class ReadmeOrdersTest {
 
@@ -49,6 +50,7 @@ public class ReadmeOrdersTest {
   private static final String EXAMPLES = "site/src/data/orders.json";
   private static final String REGENERATE =
       "; after changing an order, run 'npm run examples' in site/ (see site/README.md)";
+  private static final String REGENERATE_TABLES = "; " + SupportModelDocs.REGENERATE;
 
   private static final Pattern TABLE_ROW =
       Pattern.compile("(?m)^\\| \\[`([A-Z_]+)`\\]\\(([^)]*)\\)[^|]* \\| ([^|]*) \\| ([^|]*) \\|$");
@@ -59,18 +61,12 @@ public class ReadmeOrdersTest {
       "Domain\\.of\\(([\\d, ]+)\\)\\.(choose|arrange)\\((\\d+)\\)(\\.unlimited\\(\\))?"
           + "\\.order\\((?:Combination|Permutation)Order\\.([A-Z_]+)\\)");
 
-  /** The Domains column for each set of example cases an order supports. */
-  private static final Map<String, String> DOMAINS = Map.of(
-      "combination [restricted, set, unrestricted]", "any",
-      "combination [set, unrestricted]", "no repeated values, or unrestricted repetition",
-      "permutation [multiset, multiset-short, set, set-short, unrestricted]", "any",
-      "permutation [set, set-short, unrestricted]", "no repeated values, or unrestricted repetition",
-      "permutation [multiset, set]", "any repeated values, permutations of the whole domain",
-      "permutation [set, set-short]", "no repeated values");
-
   @Test
   public void everyOrderHasARowInTheOrderTable() throws IOException {
-    assertEquals(orderKeys(), new TreeSet<>(rows(orders(readme()), "README.md").keySet()));
+    Map<String, List<String>> rows = rows(orders(readme()), "README.md");
+    assertEquals(orderKeys(), new TreeSet<>(rows.keySet()));
+    List<String> model = SupportModel.ENTRIES.stream().map(SupportModel.Entry::name).toList();
+    assertEquals(model, new ArrayList<>(rows.keySet()), "the README lists the orders of the model" + REGENERATE_TABLES);
   }
 
   @Test
@@ -86,17 +82,25 @@ public class ReadmeOrdersTest {
     // Repeated values, unevenly, and a length that is neither one nor the whole domain.
     Domain<Integer> domain = Domain.of(1, 1, 2, 3, 3, 3);
     Set<String> unrestricted = new TreeSet<>();
-    for(CombinationOrder order : domain.choose(2).supportedOrders()) {
-      unrestricted.add(order.name());
-    }
-    for(PermutationOrder order : domain.arrange(2).supportedOrders()) {
-      unrestricted.add(order.name());
+    for(SupportModel.Entry entry : SupportModel.ENTRIES) {
+      if(entry.accepts(2, domain)) {
+        unrestricted.add(entry.key().name());
+      }
+      assertEquals(entry.domains() == SupportModel.Domains.ANY, entry.accepts(2, domain), entry.name());
     }
     assertEquals(unrestricted, named);
   }
 
   @Test
   public void theReadmeOrderTablesAreTheSiteOrderTables() throws IOException {
+    Map<String, String> expected = SupportModelDocs.expected(root());
+    assertEquals(SupportModelDocs.README_TABLES.of(expected.get(SupportModelDocs.README)),
+        SupportModelDocs.README_TABLES.of(readme()), "the README's order tables" + REGENERATE_TABLES);
+    String index = read(SupportModelDocs.ORDER_INDEX);
+    assertEquals(SupportModelDocs.INDEX_TABLES.of(expected.get(SupportModelDocs.ORDER_INDEX)),
+        SupportModelDocs.INDEX_TABLES.of(index), "the site's order tables" + REGENERATE_TABLES);
+    assertEquals(expected.get(SupportModelDocs.README), readme(), "README.md" + REGENERATE_TABLES);
+    assertEquals(expected.get(SupportModelDocs.ORDER_INDEX), index, SupportModelDocs.ORDER_INDEX + REGENERATE_TABLES);
     Map<String, List<String>> readme = rows(orders(readme()), "README.md");
     Map<String, List<String>> site = rows(read("site/src/content/docs/orders/index.mdx"), "the site's order index");
     assertEquals(new ArrayList<>(site.keySet()), new ArrayList<>(readme.keySet()), "the same orders, in the same order");
@@ -112,17 +116,34 @@ public class ReadmeOrdersTest {
     Map<String, Object> examples = examples();
     for(Map.Entry<String, List<String>> row : rows(orders(readme()), "README.md").entrySet()) {
       String key = row.getKey();
-      Set<String> supported = new TreeSet<>();
+      SupportModel.Entry entry = model(key);
+      assertEquals(SupportModelDocs.domainsText(entry), row.getValue().get(1), key + REGENERATE_TABLES);
+      // every example the site shows is supported exactly where the model's rule says.
       for(Map<String, Object> c : cases(examples, key)) {
-        if(c.containsKey("rows") && !c.get("id").equals("two-change-step")) {
-          supported.add((String)c.get("id"));
-        }
+        String code = (String)c.get("code");
+        Matcher setup = CODE.matcher(code);
+        assertTrue(setup.matches(), code);
+        int k = Integer.parseInt(setup.group(3));
+        Domain<Integer> domain = domain(key.startsWith("combination."), setup);
+        assertEquals(entry.accepts(k, domain), c.containsKey("rows"), key + " " + c.get("id") + ": " + code
+            + " against the model's rule: " + entry.domains().rule);
       }
-      String kind = key.substring(0, key.indexOf('.'));
-      String domains = DOMAINS.get(kind + " " + supported);
-      assertNotNull(domains, key + " supports the example cases " + supported + ", which have no Domains text here");
-      assertEquals(domains, row.getValue().get(1), key + " supports the example cases " + supported);
     }
+  }
+
+  /** The model's entry for an order key, such as {@code combination.CHASE}. */
+  private static SupportModel.Entry model(String key) {
+    for(SupportModel.Entry entry : SupportModel.ENTRIES) {
+      if(entry.name().equals(key)) {
+        return entry;
+      }
+    }
+    throw new AssertionError("SupportModel has no entry " + key);
+  }
+
+  @Test
+  public void theClaimsFileIsWrittenFromTheModel() throws IOException {
+    assertEquals(SupportModelDocs.claims(), read(SupportModelDocs.CLAIMS), SupportModelDocs.CLAIMS + REGENERATE_TABLES);
   }
 
   @Test
@@ -152,6 +173,17 @@ public class ReadmeOrdersTest {
         assertEquals(rows, c.get("rows"), label);
       }
     }
+  }
+
+  /** The domain of the list that an example's code describes, with unlimited() applied. */
+  private static Domain<Integer> domain(boolean combination, Matcher setup) {
+    Integer[] values = Arrays.stream(setup.group(1).split(",\\s*")).map(Integer::valueOf).toArray(Integer[]::new);
+    int k = Integer.parseInt(setup.group(3));
+    Domain<Integer> domain = Domain.of(values);
+    if(setup.group(4) == null) {
+      return domain;
+    }
+    return combination ? domain.choose(k).unlimited().domain() : domain.arrange(k).unlimited().domain();
   }
 
   /** Builds the list that an example's code describes. */
@@ -243,12 +275,7 @@ public class ReadmeOrdersTest {
 
   /** The root of the repository, the directory with README.md and the library's POM. */
   static Path root() {
-    for(Path dir = Paths.get("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
-      if(Files.isRegularFile(dir.resolve("README.md")) && Files.isRegularFile(dir.resolve("combinatorics/pom.xml"))) {
-        return dir;
-      }
-    }
-    throw new AssertionError("README.md not found above " + Paths.get("").toAbsolutePath());
+    return SupportModelDocs.root();
   }
 
   /** Just enough JSON to read the site's examples: objects, arrays, strings and integers. */

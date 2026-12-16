@@ -78,6 +78,8 @@ throws `IllegalArgumentException` for a domain or length that the order does not
 why and names the orders that do, and `supportedOrders()` lists them before you pick one. Past `Long.MAX_VALUE`
 results `TWO_CHANGE` is rejected too, because it ranks every step.
 
+<!-- Generated from SupportModel by SupportModelDocs; see site/README.md to regenerate. -->
+
 ### Combination orders
 
 | Order | Domains | Each step |
@@ -87,20 +89,22 @@ results `TWO_CHANGE` is rejected too, because it ranks every step.
 | [`REVOLVING_DOOR`](https://ctrimble.github.io/combinatorics/orders/combinations/revolving-door/) | any | exchanges one value for another |
 | [`CHASE`](https://ctrimble.github.io/combinatorics/orders/combinations/chase/) | no repeated values, or unrestricted repetition | moves one value to a neighbour, or two along over a value not in the combination |
 | [`EADES_MCKAY`](https://ctrimble.github.io/combinatorics/orders/combinations/eades-mckay/) | no repeated values, or unrestricted repetition | exchanges one value for another, with no value of the combination between them |
-| [`COOL_LEX`](https://ctrimble.github.io/combinatorics/orders/combinations/cool-lex/) | no repeated values, or unrestricted repetition | rotates a prefix, exchanging one or two values |
+| [`COOL_LEX`](https://ctrimble.github.io/combinatorics/orders/combinations/cool-lex/) | no repeated values, or unrestricted repetition | rotates a prefix of its bit string, exchanging one or two values when no value repeats |
 
 ### Permutation orders
 
 | Order | Domains and lengths | Each step |
 |-------|---------------------|-----------|
 | [`LEXICOGRAPHIC`](https://ctrimble.github.io/combinatorics/orders/permutations/lexicographic/) (default) | any | ordered by first value, then second, and so on |
-| [`TWO_CHANGE`](https://ctrimble.github.io/combinatorics/orders/permutations/two-change/) | any | one change, and rarely two (a change replaces a value or swaps two positions) |
+| [`TWO_CHANGE`](https://ctrimble.github.io/combinatorics/orders/permutations/two-change/) | any, up to `Long.MAX_VALUE` results | one change, and rarely two (a change replaces a value or swaps two positions) |
 | [`REFLECTED`](https://ctrimble.github.io/combinatorics/orders/permutations/reflected/) | no repeated values, or unrestricted repetition | changes one position, or swaps two |
 | [`MULTISET_SWAP`](https://ctrimble.github.io/combinatorics/orders/permutations/multiset-swap/) | any repeated values, permutations of the whole domain | swaps two positions |
 | [`COOL_LEX`](https://ctrimble.github.io/combinatorics/orders/permutations/cool-lex/) | any repeated values, permutations of the whole domain | moves one value to the front |
 | [`STEINHAUS_JOHNSON_TROTTER`](https://ctrimble.github.io/combinatorics/orders/permutations/steinhaus-johnson-trotter/) | no repeated values | swaps two neighbouring positions |
 | [`HEAP`](https://ctrimble.github.io/combinatorics/orders/permutations/heap/) | no repeated values | swaps two positions |
 | [`MYRVOLD_RUSKEY`](https://ctrimble.github.io/combinatorics/orders/permutations/myrvold-ruskey/) | no repeated values | not a minimal change order; ranks and unranks in linear time |
+
+<!-- End of the generated order tables. -->
 
 "Unrestricted repetition" means every value can repeat up to `k` times, as with `unlimited()`, and "restricted
 repetition" is anything between that and no repeated values. Each order's page shows its steps, what it supports and
