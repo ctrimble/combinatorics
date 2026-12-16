@@ -82,10 +82,10 @@ final class SteinhausJohnsonTrotterOracle {
    * of values in Eades–McKay order, with the relative order of the values in plain changes
    * order, reversed in every second group.
    */
-  static List<List<Integer>> order(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.distinct();
+  static <T> List<List<T>> order(Domain<T> domain, int k) {
+    List<T> values = domain.distinct();
     int n = values.size();
-    List<List<Integer>> result = new ArrayList<List<Integer>>();
+    List<List<T>> result = new ArrayList<List<T>>();
     if(k > n) {
       return result;
     }
@@ -95,14 +95,14 @@ final class SteinhausJohnsonTrotterOracle {
     List<String> sets = eadesMcKay(n - k, k);
     for(int r = 0; r < sets.size(); r++) {
       String bits = sets.get(r);
-      List<Integer> set = new ArrayList<Integer>();
+      List<T> set = new ArrayList<T>();
       for(int i = bits.length() - 1; i >= 0; i--) {
         if(bits.charAt(i) == '1') {
           set.add(values.get(n - 1 - i));
         }
       }
       for(List<Integer> pattern : r % 2 == 0 ? patterns : reversed) {
-        List<Integer> permutation = new ArrayList<Integer>();
+        List<T> permutation = new ArrayList<T>();
         for(int index : pattern) {
           permutation.add(set.get(index));
         }

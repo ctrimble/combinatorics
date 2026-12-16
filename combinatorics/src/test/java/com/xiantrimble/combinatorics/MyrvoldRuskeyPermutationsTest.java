@@ -42,10 +42,10 @@ public class MyrvoldRuskeyPermutationsTest {
    * The permutations of length k of the domain in Myrvold and Ruskey order, from the
    * paper's recursive unrank1: the last k positions of the full permutation of the rank.
    */
-  static List<List<Integer>> oracle(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.distinct();
+  static <T> List<List<T>> oracle(Domain<T> domain, int k) {
+    List<T> values = domain.distinct();
     int n = values.size();
-    List<List<Integer>> result = new ArrayList<List<Integer>>();
+    List<List<T>> result = new ArrayList<List<T>>();
     if(k > n) {
       return result;
     }
@@ -56,7 +56,7 @@ public class MyrvoldRuskeyPermutationsTest {
     for(long r = 0; r < size; r++) {
       int[] pi = identity(n);
       unrank1(n, r, pi);
-      List<Integer> permutation = new ArrayList<Integer>();
+      List<T> permutation = new ArrayList<T>();
       for(int p = n - k; p < n; p++) {
         permutation.add(values.get(pi[p]));
       }
