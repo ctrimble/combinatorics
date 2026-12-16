@@ -87,7 +87,7 @@ final class CombinatoricContract {
 
   /** unrank, rank, indexOf and contains agree with the iteration order. */
   static <T> void checkRanks(String label, List<List<T>> actual, Combinatoric<T> combinatoric) {
-    for(int i = 0;i < actual.size();i++) {
+    for(int i = 0; i < actual.size(); i++) {
       T[] element = combinatoric.unrank((long)i);
       assertEquals(actual.get(i), Arrays.asList(element), label);
       assertEquals(i, combinatoric.rank(element), label);
@@ -100,7 +100,7 @@ final class CombinatoricContract {
   /** Every short range from every start lists the same elements as iteration. */
   static <T> void checkRanges(String label, List<List<T>> actual, Combinatoric<T> combinatoric) {
     int size = actual.size();
-    for(int from = 0;from <= size;from++) {
+    for(int from = 0; from <= size; from++) {
       int to = Math.min(size, from + 3 + from % 5);
       assertEquals(actual.subList(from, to), list(combinatoric.subList((long)from, (long)to)), label);
     }
@@ -113,7 +113,7 @@ final class CombinatoricContract {
   static <T> void checkIterators(String label, List<List<T>> actual, Combinatoric<T> combinatoric) {
     int size = actual.size();
     CombinatoricIterator<T> forward = combinatoric.iterator();
-    for(int i = 0;i < size;i++) {
+    for(int i = 0; i < size; i++) {
       assertEquals(i, forward.nextLongIndex(), label);
       assertEquals(i - 1, forward.previousLongIndex(), label);
       assertEquals(actual.get(i), Arrays.asList(forward.next()), label);
@@ -124,7 +124,7 @@ final class CombinatoricContract {
 
     List<List<T>> backward = new ArrayList<List<T>>();
     CombinatoricIterator<T> iterator = combinatoric.listIterator((long)size);
-    for(int i = size;iterator.hasPrevious();i--) {
+    for(int i = size; iterator.hasPrevious(); i--) {
       assertEquals(i, iterator.nextLongIndex(), label);
       assertEquals(i - 1, iterator.previousLongIndex(), label);
       backward.add(0, Arrays.asList(iterator.previous()));
@@ -229,7 +229,7 @@ final class CombinatoricContract {
         result.add(new ArrayList<T>(current));
         return null;
       }
-      for(int v = permutation ? 0 : minimum;v < values.size();v++) {
+      for(int v = permutation ? 0 : minimum; v < values.size(); v++) {
         if(available[v] == 0) {
           continue;
         }

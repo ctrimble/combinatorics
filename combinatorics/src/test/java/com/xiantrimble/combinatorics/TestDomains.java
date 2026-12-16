@@ -75,7 +75,7 @@ final class TestDomains {
     Domain<Integer> abc = Domain.of(1, 2, 3);
     // restricted repetition, and unrestricted repetition at exactly k copies.
     addLengths(setups, "multiplicity(2)", abc.multiplicity(2), 99);
-    for(int k = 1;k <= 4;k++) {
+    for(int k = 1; k <= 4; k++) {
       add(setups, "multiplicity(k)", abc.multiplicity(k), 99, k);
     }
     addLengths(setups, "unsorted strings", Domain.of("c", "a", "b"), "zz");
@@ -93,7 +93,7 @@ final class TestDomains {
   }
 
   private static void addLengths(List<Setup> setups, String name, Domain<?> domain, Object outsider) {
-    for(int k = 0;k <= domain.totalSize() + 1;k++) {
+    for(int k = 0; k <= domain.totalSize() + 1; k++) {
       add(setups, name, domain, outsider, k);
     }
   }

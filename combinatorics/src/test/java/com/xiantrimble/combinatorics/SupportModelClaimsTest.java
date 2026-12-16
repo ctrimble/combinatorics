@@ -82,7 +82,7 @@ public class SupportModelClaimsTest {
   @Test
   public void everyStepChangesWhatTheModelAllows() {
     int[] multiplicities = domain.multiplicities();
-    for(int i = 1;i < results.size();i++) {
+    for(int i = 1; i < results.size(); i++) {
       List<Integer> before = results.get(i - 1);
       List<Integer> after = results.get(i);
       int at = i;
