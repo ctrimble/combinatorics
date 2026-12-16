@@ -109,7 +109,7 @@ final class SupportModelDocs {
   static String claims() {
     StringBuilder out = new StringBuilder("{\n");
     List<SupportModel.Entry> entries = SupportModel.ENTRIES;
-    for(int i = 0;i < entries.size();i++) {
+    for(int i = 0; i < entries.size(); i++) {
       SupportModel.Entry entry = entries.get(i);
       out.append("  ").append(string(entry.name())).append(": {\n");
       field(out, "kind", string(entry.kind().key));
@@ -163,7 +163,7 @@ final class SupportModelDocs {
 
   /** The root of the repository, the directory with README.md and the library's POM. */
   static Path root() {
-    for(Path dir = Paths.get("").toAbsolutePath();dir != null;dir = dir.getParent()) {
+    for(Path dir = Paths.get("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
       if(Files.isRegularFile(dir.resolve("README.md")) && Files.isRegularFile(dir.resolve("combinatorics/pom.xml"))) {
         return dir;
       }

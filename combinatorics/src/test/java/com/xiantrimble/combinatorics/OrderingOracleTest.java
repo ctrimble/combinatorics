@@ -115,7 +115,7 @@ public class OrderingOracleTest {
   static <T> Comparator<List<T>> colex(Domain<T> domain) {
     List<T> values = domain.distinct();
     return (a, b) -> {
-      for(int i = a.size() - 1;i >= 0;i--) {
+      for(int i = a.size() - 1; i >= 0; i--) {
         int c = Integer.compare(values.indexOf(a.get(i)), values.indexOf(b.get(i)));
         if(c != 0) {
           return c;

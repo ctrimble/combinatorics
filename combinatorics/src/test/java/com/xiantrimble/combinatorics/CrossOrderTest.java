@@ -157,7 +157,7 @@ public class CrossOrderTest {
   }
 
   private static final Comparator<List<Integer>> LEXICOGRAPHIC = (a, b) -> {
-    for(int i = 0;i < Math.min(a.size(), b.size());i++) {
+    for(int i = 0; i < Math.min(a.size(), b.size()); i++) {
       int c = Integer.compare(a.get(i), b.get(i));
       if(c != 0) {
         return c;
@@ -181,12 +181,12 @@ public class CrossOrderTest {
     if(k > n) {
       return new ArrayList<List<Integer>>(result);
     }
-    for(long mask = 0;mask < 1L << n;mask++) {
+    for(long mask = 0; mask < 1L << n; mask++) {
       if(Long.bitCount(mask) != k) {
         continue;
       }
       List<Integer> combination = new ArrayList<Integer>();
-      for(int i = 0;i < n;i++) {
+      for(int i = 0; i < n; i++) {
         if((mask & 1L << i) != 0) {
           combination.add(positions.get(flat.get(i)));
         }
@@ -228,7 +228,7 @@ public class CrossOrderTest {
       j--;
     }
     swap(p, i, j);
-    for(int a = i + 1, b = p.length - 1;a < b;a++, b--) {
+    for(int a = i + 1, b = p.length - 1; a < b; a++, b--) {
       swap(p, a, b);
     }
     return true;

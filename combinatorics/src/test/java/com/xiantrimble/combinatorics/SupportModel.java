@@ -206,7 +206,7 @@ final class SupportModel {
           List<Integer> x = bits(a, multiplicities, set);
           List<Integer> y = bits(b, multiplicities, set);
           boolean rotated = false;
-          for(int length = 2;length <= x.size() && !rotated;length++) {
+          for(int length = 2; length <= x.size() && !rotated; length++) {
             List<Integer> shifted = new ArrayList<Integer>();
             shifted.add(x.get(length - 1));
             shifted.addAll(x.subList(0, length - 1));
@@ -252,7 +252,7 @@ final class SupportModel {
           return a.stream().noneMatch(value -> value > low && value < high);
         }
         case PREFIX_SHIFT:
-          for(int i = 1;i < a.size();i++) {
+          for(int i = 1; i < a.size(); i++) {
             List<Integer> shifted = new ArrayList<Integer>();
             shifted.add(a.get(i));
             shifted.addAll(a.subList(0, i));
@@ -477,11 +477,11 @@ final class SupportModel {
     for(int m : multiplicities) {
       BigInteger[] next = new BigInteger[k + 1];
       Arrays.fill(next, BigInteger.ZERO);
-      for(int j = 0;j <= k;j++) {
+      for(int j = 0; j <= k; j++) {
         if(ways[j].signum() == 0) {
           continue;
         }
-        for(int copies = 0;copies <= m && j + copies <= k;copies++) {
+        for(int copies = 0; copies <= m && j + copies <= k; copies++) {
           BigInteger placed = kind == Kind.COMBINATION ? BigInteger.ONE : binomial(j + copies, copies);
           next[j + copies] = next[j + copies].add(ways[j].multiply(placed));
         }
@@ -493,7 +493,7 @@ final class SupportModel {
 
   private static BigInteger binomial(int n, int r) {
     BigInteger result = BigInteger.ONE;
-    for(int i = 0;i < r;i++) {
+    for(int i = 0; i < r; i++) {
       result = result.multiply(BigInteger.valueOf(n - i)).divide(BigInteger.valueOf(i + 1));
     }
     return result;
@@ -514,7 +514,7 @@ final class SupportModel {
   /** The positions where a and b differ. */
   static List<Integer> differences(List<Integer> a, List<Integer> b) {
     List<Integer> differ = new ArrayList<Integer>();
-    for(int i = 0;i < a.size();i++) {
+    for(int i = 0; i < a.size(); i++) {
       if(!a.get(i).equals(b.get(i))) {
         differ.add(i);
       }
@@ -536,7 +536,7 @@ final class SupportModel {
     List<Integer> sorted = new ArrayList<Integer>(combination);
     Collections.sort(sorted);
     if(!set) {
-      for(int i = 0;i < sorted.size();i++) {
+      for(int i = 0; i < sorted.size(); i++) {
         sorted.set(i, sorted.get(i) + i);
       }
     }
@@ -554,7 +554,7 @@ final class SupportModel {
       copies[value]++;
     }
     List<Integer> bits = new ArrayList<Integer>();
-    for(int v = 0;v < copies.length;v++) {
+    for(int v = 0; v < copies.length; v++) {
       if(set) {
         bits.add(copies[v]);
         continue;
