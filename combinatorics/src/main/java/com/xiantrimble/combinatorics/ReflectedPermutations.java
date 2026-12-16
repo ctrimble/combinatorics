@@ -16,14 +16,15 @@
 package com.xiantrimble.combinatorics;
 
 /**
- * The permutations of length {@code k} of a domain in reflected order, the Gray code order
- * that reflects lexicographic order.  Permutations are grouped by their first element, in
+ * The permutations of length {@code k} of a domain in reflected order: lexicographic order
+ * with every second group reversed.  Permutations are grouped by their first element, in
  * domain order, and the groups alternate direction: the permutations in the second,
  * fourth and later groups are listed in reverse, and the same rule applies to the rest of
  * each permutation within its group.
  *
  * <p>
- * Two kinds of domain are supported, and both give a minimal change order:
+ * The order exists for every domain, but it is a Gray code, a minimal change order, only for
+ * two kinds of domain, and {@link PermutationOrder#REFLECTED} accepts only those:
  * <ul>
  * <li>When every value can repeat {@code k} times, for example with
  * {@link Domain#multiplicity(int)}, this is the reflected {@code n}-ary Gray code of
@@ -33,8 +34,9 @@ package com.xiantrimble.combinatorics;
  * it in one position or by swapping the elements of two positions.</li>
  * </ul>
  * For other domains, where some value can repeat more than once but fewer than
- * {@code k} times, reflected order is not a Gray code and {@link PermutationOrder#create(int, Domain)} throws
- * {@link IllegalArgumentException}.
+ * {@code k} times, this class still lists, ranks and unranks every permutation, but some
+ * steps change several positions, so {@link PermutationOrder#create(int, Domain)} throws
+ * {@link IllegalArgumentException} for them.
  *
  * <p>
  * Ranking and unranking cost the same as {@link LexicographicPermutations}.
