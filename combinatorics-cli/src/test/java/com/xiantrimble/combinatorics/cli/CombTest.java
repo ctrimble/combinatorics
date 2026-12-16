@@ -158,6 +158,22 @@ class CombTest {
   }
 
   @Test
+  void countWithJsonPrintsAJsonObject() {
+    Result result = run("c", "-k", "3", "--count", "--json", "1", "2", "3", "4", "5");
+    assertEquals(0, result.exitCode());
+    assertEquals("{\"count\":10}\n", result.out());
+    assertEquals("{\"count\":0}\n", run("c", "-k", "4", "-n", "-j", "a", "b", "c").out());
+    String[] args = new String[24];
+    args[0] = "p";
+    args[1] = "-n";
+    args[2] = "-j";
+    for(int i = 0; i < 21; i++) {
+      args[i + 3] = Integer.toString(i);
+    }
+    assertEquals("{\"count\":51090942171709440000}\n", run(args).out());
+  }
+
+  @Test
   void countIsExactBeyondTheRangeOfALong() {
     String[] args = new String[23];
     args[0] = "p";
