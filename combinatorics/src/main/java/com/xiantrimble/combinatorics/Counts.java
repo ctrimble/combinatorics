@@ -72,6 +72,15 @@ public final class Counts {
    * @throws IllegalArgumentException if {@code k} or a multiplicity is negative.
    */
   public static long c(int k, int[] multiplicity, int from, int to) {
+    try {
+      return cExact(k, multiplicity, from, to);
+    }
+    catch(ArithmeticException overflow) {
+      throw tooMany("combinations of length " + k, multiplicity, from, to, "bigC", overflow);
+    }
+  }
+
+  private static long cExact(int k, int[] multiplicity, int from, int to) {
     int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return 0;
@@ -218,6 +227,15 @@ public final class Counts {
    * @throws IllegalArgumentException if {@code k} or a multiplicity is negative.
    */
   public static long p(int k, int[] multiplicity, int from, int to) {
+    try {
+      return pExact(k, multiplicity, from, to);
+    }
+    catch(ArithmeticException overflow) {
+      throw tooMany("permutations of length " + k, multiplicity, from, to, "bigP", overflow);
+    }
+  }
+
+  private static long pExact(int k, int[] multiplicity, int from, int to) {
     int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return 0;
@@ -371,9 +389,18 @@ public final class Counts {
    */
   public static long pAll(int... multiplicity) {
     checkMultiplicities(multiplicity, 0, multiplicity.length);
+    try {
+      return pAllExact(multiplicity);
+    }
+    catch(ArithmeticException overflow) {
+      throw tooMany("permutations of every element", multiplicity, 0, multiplicity.length, "bigP", overflow);
+    }
+  }
+
+  private static long pAllExact(int[] multiplicity) {
     long total = total(multiplicity);
     if(total <= Integer.MAX_VALUE) {
-      return p((int)total, multiplicity);
+      return pExact((int)total, multiplicity, 0, multiplicity.length);
     }
     // more elements than a length can be: the multinomial coefficient, as the binomial
     // coefficient that places the other values among all the positions, times the
@@ -387,12 +414,28 @@ public final class Counts {
     long others = total - multiplicity[d];
     long places = binomial(total, others);
     if(others > Integer.MAX_VALUE) {
-      throw new ArithmeticException("the permutations of " + total + " elements, none with more than "
-          + multiplicity[d] + " copies, are more than " + Long.MAX_VALUE);
+      throw new ArithmeticException("more than Long.MAX_VALUE");
     }
     int[] rest = multiplicity.clone();
     rest[d] = 0;
-    return Math.multiplyExact(places, p((int)others, rest));
+    return Math.multiplyExact(places, pExact((int)others, rest, 0, rest.length));
+  }
+
+  /**
+   * The exception for a count that is more than {@link Long#MAX_VALUE}, which names the
+   * count, the domain's size and the method that gives the exact count.
+   */
+  private static ArithmeticException tooMany(String what, int[] multiplicity, int from, int to, String exact,
+      ArithmeticException cause) {
+    long total = 0;
+    for(int i = from; i < to; i++) {
+      total += multiplicity[i];
+    }
+    ArithmeticException tooMany = new ArithmeticException("the number of " + what + " of " + (to - from)
+        + " distinct values with " + total + " elements in all is more than " + Long.MAX_VALUE + "; use " + exact
+        + " for the exact count");
+    tooMany.initCause(cause);
+    return tooMany;
   }
 
   /**
