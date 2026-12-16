@@ -518,7 +518,7 @@ public class GrayCodeTest {
         for(Integer[] element : elements) {
           actual.add(Arrays.asList(element));
         }
-        assertEquals(new java.util.HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), actual, label);
+        assertEquals(new java.util.HashSet<List<Integer>>(CombinatoricContract.enumerate(domain, k, true)), actual, label);
         assertEquals(elements.size(), actual.size(), label);
         for(int i = 0; i < elements.size(); i++) {
           assertEquals(i, permutations.rank(elements.get(i)), label);
