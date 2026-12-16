@@ -33,7 +33,22 @@ cd site && npm run examples
 ```
 
 The workflow regenerates them on every build, and warns if the committed file is
-out of date.
+out of date. `ReadmeOrdersTest` in the library fails the build until it is
+regenerated, and checks that the README's order tables match the tables in
+`src/content/docs/orders/index.mdx` and the support that `orders.json` shows.
+
+## Code samples
+
+Every `java` code block in the pages and in the repository's README runs in the library's build, in
+`DocSamplesTest`, through `scripts/DocSamples.java`. The blocks of a page run in order in one JShell, with the
+library, `java.util`, `java.util.stream` and `java.math` imported. A comment after a statement that gives a number or
+a list of arrays, such as `// 6` or `// [1, 2], [1, 3]`, is checked against its value, as is a list of arrays on the
+line above a statement and an exception on the line below it; the script's Javadoc has the details. To run them by
+hand, from the repository root after building the library:
+
+```sh
+java --class-path combinatorics/target/classes site/scripts/DocSamples.java      # add -v to see what they print
+```
 
 ## Javadoc locally
 

@@ -118,5 +118,6 @@ where a kind of Gray code cannot exist.
 - [The `comb` command](https://ctrimble.github.io/combinatorics/cli/): combinations and permutations from the shell.
 - [Javadoc](https://ctrimble.github.io/combinatorics/apidocs/).
 
-The site's sources are in [`site/`](site/). `ReadmeOrdersTest` checks the tables above against the order enums, the
-site's order tables and the examples the site generates from the library.
+The site's sources are in [`site/`](site/). Every Java sample in this README and on the site runs in the build, in
+`DocSamplesTest`, and `ReadmeOrdersTest` checks the tables above against the order enums, the site's order tables and
+the examples the site generates from the library.
