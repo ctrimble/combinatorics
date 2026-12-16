@@ -83,7 +83,7 @@ final class ChaseCombinations<T> extends TopDownGrayCombinations<T> {
    * @param domain the elements that make up the combinations.
    */
   ChaseCombinations(int k, Domain<T> domain) {
-    super(k, domain, C, PRESENT_FIRST, CHILD);
+    super(k, domain, CombinationOrder.CHASE, C, PRESENT_FIRST, CHILD);
   }
 
 }

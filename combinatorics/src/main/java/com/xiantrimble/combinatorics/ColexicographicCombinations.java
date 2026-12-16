@@ -49,7 +49,7 @@ final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T
    * @param domain the elements that make up the combinations.
    */
   ColexicographicCombinations(int k, Domain<T> domain) {
-    super(k, domain, Kind.COMBINATIONS);
+    super(k, domain, CombinationOrder.COLEXICOGRAPHIC);
     this.m = multiplicities;
     this.below = new long[k + 1][distinct + 1];
     for(int v = 0; v <= distinct; v++) {

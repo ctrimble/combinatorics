@@ -80,7 +80,7 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
    * @param domain the elements that make up the permutations.
    */
   SteinhausJohnsonTrotterPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
     long factorial = 1;
     for(int i = 2; i <= k; i++) {
       factorial = Utils.saturatedMultiply(factorial, i);

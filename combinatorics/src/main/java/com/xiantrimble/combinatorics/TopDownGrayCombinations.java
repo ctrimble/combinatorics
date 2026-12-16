@@ -61,12 +61,13 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
   /**
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
+   * @param order the order that the subclass lists.
    * @param top the kind of the whole list.
    * @param presentFirst which part comes first, by kind and parity.
    * @param child the kind of each part, by kind, parity and part.
    */
-  protected TopDownGrayCombinations(int k, Domain<T> domain, int top, byte[] presentFirst, byte[] child) {
-    super(k, domain, Kind.COMBINATIONS);
+  protected TopDownGrayCombinations(int k, Domain<T> domain, CombinationOrder order, int top, byte[] presentFirst, byte[] child) {
+    super(k, domain, order);
     this.top = top;
     this.presentFirst = presentFirst;
     this.child = child;

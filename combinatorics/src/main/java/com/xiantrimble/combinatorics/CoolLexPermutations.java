@@ -75,7 +75,7 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    */
   CoolLexPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.COOL_LEX);
     this.m = multiplicities;
     this.total = Arrays.stream(m).sum();
   }

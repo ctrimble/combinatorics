@@ -47,10 +47,10 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
   /**
    * @param k the length of the results.
    * @param domain the domain being operated on.
-   * @param kind whether the results are combinations or permutations.
+   * @param order the order, a {@link CombinationOrder} or a {@link PermutationOrder}.
    */
-  protected AbstractIndexedCombinatoric(int k, Domain<T> domain, Kind kind) {
-    super(k, domain, kind);
+  protected AbstractIndexedCombinatoric(int k, Domain<T> domain, Enum<?> order) {
+    super(k, domain, order);
     this.distinct = this.domain.distinctSize();
     this.values = newComponentArray(distinct);
     this.valueIndex = new HashMap<Object, Integer>(distinct * 2);

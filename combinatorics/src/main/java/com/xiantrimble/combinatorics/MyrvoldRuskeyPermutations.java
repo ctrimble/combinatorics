@@ -63,7 +63,7 @@ final class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T> 
    * @param domain the elements that make up the permutations.
    */
   MyrvoldRuskeyPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.MYRVOLD_RUSKEY);
   }
 
   @Override

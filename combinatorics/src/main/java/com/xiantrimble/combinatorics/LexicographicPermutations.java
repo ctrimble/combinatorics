@@ -38,7 +38,7 @@ final class LexicographicPermutations<T> extends AbstractIndexedCombinatoric<T> 
    * @param domain the elements that make up the permutations.
    */
   LexicographicPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.LEXICOGRAPHIC);
     this.m = multiplicities;
     this.binomial = new long[k + 1][];
     for(int n = 0; n <= k; n++) {

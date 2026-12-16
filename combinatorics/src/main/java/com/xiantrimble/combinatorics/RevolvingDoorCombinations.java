@@ -69,7 +69,7 @@ final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> 
    * @param domain the elements that make up the combinations.
    */
   RevolvingDoorCombinations(int k, Domain<T> domain) {
-    super(k, domain, Kind.COMBINATIONS);
+    super(k, domain, CombinationOrder.REVOLVING_DOOR);
     this.m = multiplicities;
     this.count = new long[distinct + 1][k + 1];
     this.cumulative = new long[distinct + 1][k + 1];

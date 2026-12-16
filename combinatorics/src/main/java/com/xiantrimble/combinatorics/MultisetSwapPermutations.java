@@ -83,7 +83,7 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    */
   MultisetSwapPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.MULTISET_SWAP);
     int[] m = multiplicities;
     // past the size of the domain there are no permutations, so size the tables to the domain.
     this.n = (int)Math.min(k, this.domain.totalSize());

@@ -75,7 +75,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the combinations.
    */
   CoolLexCombinations(int k, Domain<T> domain) {
-    super(k, domain, Kind.COMBINATIONS);
+    super(k, domain, CombinationOrder.COOL_LEX);
     boolean set = true;
     for(int count : multiplicities) {
       set &= count == 1;

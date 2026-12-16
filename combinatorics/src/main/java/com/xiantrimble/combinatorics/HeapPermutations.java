@@ -102,7 +102,7 @@ final class HeapPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    */
   HeapPermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.HEAP);
     this.n = distinct;
     this.p = Math.max(n - k, 0);
     this.weight = new long[n + 1];

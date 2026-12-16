@@ -97,7 +97,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param domain the elements that make up the permutations.
    */
   TwoChangePermutations(int k, Domain<T> domain) {
-    super(k, domain, Kind.PERMUTATIONS);
+    super(k, domain, PermutationOrder.TWO_CHANGE);
     this.levelCount = levelCounts(multiplicities);
     this.below = new int[distinct];
     for(int l = 1; l < distinct; l++) {
