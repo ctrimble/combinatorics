@@ -16,6 +16,7 @@
 package com.xiantrimble.combinatorics.cli;
 
 import java.io.BufferedReader;
+import java.io.Console;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -73,7 +74,8 @@ import picocli.CommandLine.Spec;
             + "--repeat to let every element repeat. Results keep the order the elements were "
             + "given in.",
         "",
-        "With no ELEMENT arguments, elements are read from standard input, one per line."
+        "With no ELEMENT arguments, elements are read from standard input, one per line. At a "
+            + "terminal, comb says so; end the list with Ctrl-D."
     },
     parameterListHeading = "%nArguments:%n",
     optionListHeading = "%nOptions:%n",
@@ -160,6 +162,7 @@ public final class Comb implements Callable<Integer> {
   boolean count;
 
   private final InputStream in;
+  private final boolean interactive;
   private final OutputStream out;
 
   /**
@@ -169,7 +172,20 @@ public final class Comb implements Callable<Integer> {
    * @param out where results are written.
    */
   public Comb(InputStream in, OutputStream out) {
+    this(in, false, out);
+  }
+
+  /**
+   * Creates the command.
+   *
+   * @param in standard input, read when no elements are given.
+   * @param interactive whether {@code in} is a terminal, where a person types
+   *     the elements, so the command says it is waiting for them.
+   * @param out where results are written.
+   */
+  Comb(InputStream in, boolean interactive, OutputStream out) {
     this.in = in;
+    this.interactive = interactive;
     this.out = out;
   }
 
@@ -179,8 +195,28 @@ public final class Comb implements Callable<Integer> {
    * @param args the command line arguments.
    */
   public static void main(String[] args) {
-    int exitCode = run(args, System.in, new FileOutputStream(FileDescriptor.out), System.err);
+    int exitCode = run(args, System.in, isTerminal(), new FileOutputStream(FileDescriptor.out), System.err);
     System.exit(exitCode);
+  }
+
+  /**
+   * Whether the command runs at a terminal, so a person would type elements
+   * read from standard input. Java 22 to 24 return a console even when input
+   * or output is redirected, so ask that console where it can say.
+   *
+   * @return true if standard input and output are a terminal.
+   */
+  static boolean isTerminal() {
+    Console console = System.console();
+    if(console == null) {
+      return false;
+    }
+    try {
+      return (Boolean) Console.class.getMethod("isTerminal").invoke(console);
+    } catch (ReflectiveOperationException | LinkageError e) {
+      // Before Java 22 there is a console only at a terminal.
+      return true;
+    }
   }
 
   /**
@@ -193,7 +229,21 @@ public final class Comb implements Callable<Integer> {
    * @return the exit code.
    */
   public static int run(String[] args, InputStream in, OutputStream out, PrintStream err) {
-    CommandLine commandLine = new CommandLine(new Comb(in, out));
+    return run(args, in, false, out, err);
+  }
+
+  /**
+   * Runs the command with the given streams and returns its exit code.
+   *
+   * @param args the command line arguments.
+   * @param in standard input.
+   * @param interactive whether standard input is a terminal.
+   * @param out standard output.
+   * @param err standard error.
+   * @return the exit code.
+   */
+  static int run(String[] args, InputStream in, boolean interactive, OutputStream out, PrintStream err) {
+    CommandLine commandLine = new CommandLine(new Comb(in, interactive, out));
     PrintWriter errWriter = new PrintWriter(new OutputStreamWriter(err, StandardCharsets.UTF_8), true);
     commandLine.setOut(new PrintWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8), true));
     commandLine.setErr(errWriter);
@@ -214,6 +264,10 @@ public final class Comb implements Callable<Integer> {
     // JSON output has its own separators, so a delimiter would be ignored.
     if(json && delimiter != null) {
       throw new ParameterException(spec.commandLine(), "use --delimiter or --json, not both");
+    }
+    if(elements.isEmpty() && interactive) {
+      spec.commandLine().getErr().println("comb: reading elements from standard input, one per line; "
+          + "end with Ctrl-D (Ctrl-Z then Enter on Windows)");
     }
     List<String> values = elements.isEmpty() ? readLines(in) : elements;
     if(values.isEmpty()) {

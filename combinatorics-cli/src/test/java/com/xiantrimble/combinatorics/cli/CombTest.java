@@ -152,6 +152,40 @@ class CombTest {
   }
 
   @Test
+  void aTerminalGetsAHintBeforeElementsAreRead() {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    int code = Comb.run(new String[] {"c", "-k", "2"},
+        new ByteArrayInputStream("x\ny\n".getBytes(StandardCharsets.UTF_8)), true, out,
+        new PrintStream(err, true, StandardCharsets.UTF_8));
+    assertEquals(0, code);
+    assertEquals("x\ty\n", out.toString(StandardCharsets.UTF_8));
+    String hint = err.toString(StandardCharsets.UTF_8);
+    assertTrue(hint.startsWith("comb: reading elements from standard input"), hint);
+    assertEquals(1, hint.lines().count(), hint);
+  }
+
+  @Test
+  void pipedInputAndGivenElementsGetNoHint() {
+    Result piped = runWithInput("x\ny\n", "c", "-k", "2");
+    assertEquals("x\ty\n", piped.out());
+    assertEquals("", piped.err());
+
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    Comb.run(new String[] {"c", "x", "y"}, new ByteArrayInputStream(new byte[0]), true, out,
+        new PrintStream(err, true, StandardCharsets.UTF_8));
+    assertEquals("x\ty\n", out.toString(StandardCharsets.UTF_8));
+    assertEquals("", err.toString(StandardCharsets.UTF_8));
+  }
+
+  @Test
+  void testsDoNotRunAtATerminal() {
+    // Maven and IDEs give the test JVM piped standard input and output.
+    assertFalse(Comb.isTerminal());
+  }
+
+  @Test
   void countPrintsTheNumberOfResults() {
     assertEquals("10\n", run("c", "-k", "3", "--count", "1", "2", "3", "4", "5").out());
     assertEquals("60\n", run("p", "-k", "3", "-n", "1", "2", "3", "4", "5").out());
