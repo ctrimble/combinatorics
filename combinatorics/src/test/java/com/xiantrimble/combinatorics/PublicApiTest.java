@@ -15,17 +15,17 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks what the library exposes, and that every order refuses a configuration in the same
@@ -48,12 +48,12 @@ public class PublicApiTest {
   @Test
   public void onlyTheFluentApiIsPublic() {
     for(Class<?> type : PUBLIC) {
-      assertTrue(type.getName(), Modifier.isPublic(type.getModifiers()));
+      assertTrue(Modifier.isPublic(type.getModifiers()), type.getName());
     }
     for(Class<?> type : INTERNAL) {
-      assertFalse(type.getName(), Modifier.isPublic(type.getModifiers()));
+      assertFalse(Modifier.isPublic(type.getModifiers()), type.getName());
       for(java.lang.reflect.Constructor<?> constructor : type.getDeclaredConstructors()) {
-        assertFalse(constructor.toString(), Modifier.isPublic(constructor.getModifiers()));
+        assertFalse(Modifier.isPublic(constructor.getModifiers()), constructor.toString());
       }
     }
   }
@@ -86,9 +86,9 @@ public class PublicApiTest {
   private static void checkRefusal(String order, Supplier<?> direct, Supplier<?> fluent) {
     String directMessage = refusal(direct);
     String fluentMessage = refusal(fluent);
-    assertTrue(directMessage, directMessage.startsWith(order + " needs "));
+    assertTrue(directMessage.startsWith(order + " needs "), directMessage);
     // the fluent API adds the orders that do fit.
-    assertTrue(fluentMessage, fluentMessage.startsWith(directMessage));
+    assertTrue(fluentMessage.startsWith(directMessage), fluentMessage);
   }
 
   private static String refusal(Supplier<?> action) {
@@ -106,8 +106,8 @@ public class PublicApiTest {
   public void fullLengthOrdersDifferOnlyInTheTrivialCases() {
     Domain<Integer> abc = Domain.of(1, 2, 3);
     for(int k = 0; k <= 4; k++) {
-      assertEquals("MULTISET_SWAP k=" + k, k == 3, PermutationOrder.MULTISET_SWAP.supports(k, abc));
-      assertEquals("COOL_LEX k=" + k, k != 1 && k != 2, PermutationOrder.COOL_LEX.supports(k, abc));
+      assertEquals(k == 3, PermutationOrder.MULTISET_SWAP.supports(k, abc), "MULTISET_SWAP k=" + k);
+      assertEquals(k != 1 && k != 2, PermutationOrder.COOL_LEX.supports(k, abc), "COOL_LEX k=" + k);
     }
     assertFalse(PermutationOrder.MULTISET_SWAP.supports(-1, abc));
     assertFalse(CombinationOrder.LEXICOGRAPHIC.supports(-1, abc));

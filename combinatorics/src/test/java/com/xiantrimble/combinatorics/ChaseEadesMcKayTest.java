@@ -15,10 +15,10 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,7 +30,7 @@ import java.util.Random;
 import java.util.Spliterator;
 import java.util.stream.Collectors;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks Chase's sequence and the Eades–McKay order against brute force lists built
@@ -141,21 +141,21 @@ public class ChaseEadesMcKayTest {
 
   /** Checks a combinatoric against the list of its elements in order. */
   static void checkAgainst(String label, List<List<Integer>> expected, Combinatoric<Integer> combinatoric) {
-    assertEquals(label, expected.size(), combinatoric.longSize());
+    assertEquals(expected.size(), combinatoric.longSize(), label);
     List<List<Integer>> actual = list(combinatoric);
-    assertEquals(label, expected, actual);
+    assertEquals(expected, actual, label);
     // rank and unrank are inverse.
     for(int i = 0; i < expected.size(); i++) {
       Integer[] element = combinatoric.unrank((long)i);
-      assertEquals(label, expected.get(i), Arrays.asList(element));
-      assertEquals(label, i, combinatoric.rank(element));
-      assertTrue(label, combinatoric.contains(element));
+      assertEquals(expected.get(i), Arrays.asList(element), label);
+      assertEquals(i, combinatoric.rank(element), label);
+      assertTrue(combinatoric.contains(element), label);
     }
     // ranges.
     int size = expected.size();
     for(int from = 0; from <= size; from += 1 + from % 3) {
       int to = Math.min(size, from + 3 + from % 5);
-      assertEquals(label, expected.subList(from, to), list(combinatoric.subList((long)from, (long)to)));
+      assertEquals(expected.subList(from, to), list(combinatoric.subList((long)from, (long)to)), label);
     }
     // backward, and turning around in the middle.
     List<List<Integer>> backward = new ArrayList<List<Integer>>();
@@ -163,26 +163,26 @@ public class ChaseEadesMcKayTest {
     while(iterator.hasPrevious()) {
       backward.add(0, Arrays.asList(iterator.previous()));
     }
-    assertEquals(label, expected, backward);
+    assertEquals(expected, backward, label);
     if(size > 2) {
       ListIterator<Integer[]> middle = combinatoric.listIterator(size / 2);
-      assertEquals(label, expected.get(size / 2), Arrays.asList(middle.next()));
-      assertEquals(label, expected.get(size / 2), Arrays.asList(middle.previous()));
-      assertEquals(label, expected.get(size / 2 - 1), Arrays.asList(middle.previous()));
+      assertEquals(expected.get(size / 2), Arrays.asList(middle.next()), label);
+      assertEquals(expected.get(size / 2), Arrays.asList(middle.previous()), label);
+      assertEquals(expected.get(size / 2 - 1), Arrays.asList(middle.previous()), label);
     }
     // streams and splits.
-    assertEquals(label, expected, combinatoric.stream().map(Arrays::asList).collect(Collectors.toList()));
-    assertEquals(label, expected, combinatoric.parallelStream().map(Arrays::asList).collect(Collectors.toList()));
+    assertEquals(expected, combinatoric.stream().map(Arrays::asList).collect(Collectors.toList()), label);
+    assertEquals(expected, combinatoric.parallelStream().map(Arrays::asList).collect(Collectors.toList()), label);
     List<List<Integer>> leaves = new ArrayList<List<Integer>>();
     collectLeaves(combinatoric.spliterator(), leaves);
-    assertEquals(label, expected, leaves);
+    assertEquals(expected, leaves, label);
     // every sequence over the values that is not an element, when there are few.
     int k = combinatoric.k();
     if(Math.pow(combinatoric.domain().distinctSize(), k) <= 50000) {
       HashSet<List<Integer>> members = new HashSet<List<Integer>>(expected);
       for(List<Integer> candidate : OrderingOracleTest.enumerate(combinatoric.domain().multiplicity(Math.max(k, 1)), k, true)) {
         if(!members.contains(candidate)) {
-          assertEquals(label + " " + candidate, -1, combinatoric.rank(candidate.toArray(new Integer[k])));
+          assertEquals(-1, combinatoric.rank(candidate.toArray(new Integer[k])), label + " " + candidate);
         }
       }
     }
@@ -312,12 +312,12 @@ public class ChaseEadesMcKayTest {
           HashSet<Integer> added = new HashSet<Integer>(elements.get(i));
           added.removeAll(elements.get(i - 1));
           String label = "n=" + n + " k=" + k + " at " + i;
-          assertEquals(label, 1, removed.size());
-          assertEquals(label, 1, added.size());
+          assertEquals(1, removed.size(), label);
+          assertEquals(1, added.size(), label);
           int low = Math.min(removed.iterator().next(), added.iterator().next());
           int high = Math.max(removed.iterator().next(), added.iterator().next());
           for(int v : elements.get(i)) {
-            assertFalse(label, low < v && v < high);
+            assertFalse(low < v && v < high, label);
           }
         }
       }
@@ -335,13 +335,13 @@ public class ChaseEadesMcKayTest {
           List<Integer> a = elements.get(i - 1);
           List<Integer> b = elements.get(i);
           List<Integer> changed = changedSlots(a, b);
-          assertEquals(label, 1, changed.size());
+          assertEquals(1, changed.size(), label);
           int from = a.get(changed.get(0));
           int to = b.get(changed.get(0));
           int distance = Math.abs(from - to);
-          assertTrue(label, distance == 1 || distance == 2);
+          assertTrue(distance == 1 || distance == 2, label);
           if(distance == 2) {
-            assertFalse(label, a.contains((from + to) / 2));
+            assertFalse(a.contains((from + to) / 2), label);
           }
         }
       }
@@ -358,10 +358,10 @@ public class ChaseEadesMcKayTest {
         for(int i = 1; i < chase.size(); i++) {
           String label = "n=" + n + " k=" + k + " at " + i;
           List<Integer> changed = changedSlots(chase.get(i - 1), chase.get(i));
-          assertEquals(label, 1, changed.size());
+          assertEquals(1, changed.size(), label);
           int distance = Math.abs(chase.get(i - 1).get(changed.get(0)) - chase.get(i).get(changed.get(0)));
-          assertTrue(label, distance == 1 || distance == 2);
-          assertEquals(label, 1, changedSlots(eadesMcKay.get(i - 1), eadesMcKay.get(i)).size());
+          assertTrue(distance == 1 || distance == 2, label);
+          assertEquals(1, changedSlots(eadesMcKay.get(i - 1), eadesMcKay.get(i)).size(), label);
         }
       }
     }

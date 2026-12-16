@@ -15,15 +15,15 @@
   */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the long and exact counts in {@link Counts}.
@@ -50,10 +50,10 @@ public class CountsTest {
         long combinations = Domain.of(values).choose(k).stream().count();
         long permutations = Domain.of(values).arrange(k).stream().count();
         String label = Arrays.toString(repetition) + " k=" + k;
-        assertEquals("c " + label, combinations, Counts.c(k, repetition));
-        assertEquals("p " + label, permutations, Counts.p(k, repetition));
-        assertEquals("exactC " + label, BigInteger.valueOf(combinations), Counts.exactC(k, repetition));
-        assertEquals("exactP " + label, BigInteger.valueOf(permutations), Counts.exactP(k, repetition));
+        assertEquals(combinations, Counts.c(k, repetition), "c " + label);
+        assertEquals(permutations, Counts.p(k, repetition), "p " + label);
+        assertEquals(BigInteger.valueOf(combinations), Counts.exactC(k, repetition), "exactC " + label);
+        assertEquals(BigInteger.valueOf(permutations), Counts.exactP(k, repetition), "exactP " + label);
       }
     }
   }
@@ -120,7 +120,7 @@ public class CountsTest {
       assertThrows(label, ArithmeticException.class, () -> count.getAsLong());
     }
     else {
-      assertEquals(label, exact.longValueExact(), count.getAsLong());
+      assertEquals(exact.longValueExact(), count.getAsLong(), label);
     }
   }
 

@@ -15,12 +15,12 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * The contract of {@link Domain}: its views, its validation, and equality.
@@ -98,7 +98,7 @@ public class DomainTest {
       fail("expected IllegalArgumentException");
     }
     catch(IllegalArgumentException expected) {
-      assertTrue(expected.getMessage(), expected.getMessage().contains("Domain.copyOf"));
+      assertTrue(expected.getMessage().contains("Domain.copyOf"), expected.getMessage());
     }
   }
 
@@ -196,12 +196,12 @@ public class DomainTest {
     Domain<Integer> domain = Domain.of(1, 1, 2, 3, 3, 3);
     for(CombinationOrder order : domain.choose(3).supportedOrders()) {
       Combinatoric<Integer> combinations = domain.choose(3).order(order);
-      assertEquals(order.name(), BigInteger.valueOf(combinations.longSize()), combinations.exactSize());
+      assertEquals(BigInteger.valueOf(combinations.longSize()), combinations.exactSize(), order.name());
       assertEquals(BigInteger.valueOf(2), combinations.subList(1, 3).exactSize());
     }
     for(PermutationOrder order : domain.arrange(3).supportedOrders()) {
       Combinatoric<Integer> permutations = domain.arrange(3).order(order);
-      assertEquals(order.name(), BigInteger.valueOf(permutations.longSize()), permutations.exactSize());
+      assertEquals(BigInteger.valueOf(permutations.longSize()), permutations.exactSize(), order.name());
     }
     assertEquals(BigInteger.valueOf(domain.choose(3).longSize()), domain.choose(3).exactSize());
     assertEquals(BigInteger.valueOf(domain.arrange(3).longSize()), domain.arrange(3).exactSize());

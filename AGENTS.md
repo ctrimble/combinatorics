@@ -11,6 +11,12 @@
 - Run tests: `mvn test`
 - Generate site documentation: `mvn site`
 - Format POM and Java sources: `mvn format`
+- Run one test: `mvn -pl combinatorics test -Dtest=DomainTest#equalDomainsHaveEqualHashCodes`
+- Run benchmarks (JMH options and a name pattern go after `Main`):
+  ```
+  mvn -q -pl combinatorics test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/test-classpath.txt
+  java -cp "combinatorics/target/test-classes:combinatorics/target/classes:$(cat combinatorics/target/test-classpath.txt)" org.openjdk.jmh.Main PermutationRankBenchmark
+  ```
 
 ## Formatting
 - After editing `pom.xml` files or Java sources, run `mvn format` to apply the
@@ -31,7 +37,7 @@ goal to the `verify` phase and fails the build if a POM is not formatted. Run
 - This is a multi-module Maven project with core library and CLI modules
 - The CLI tool is built as an executable jar using maven-shade-plugin
 - The core library has no runtime dependencies
-- Library tests use JUnit 4; the performance tests use JUnit-Benchmarks and are ignored by default
-- CLI tests use JUnit 5
+- Tests use JUnit 5; parameterized test classes use `@ParameterizedClass`
+- Benchmarks are JMH classes named `*Benchmark` in the library's test sources
 - CI runs on GitHub Actions (`.github/workflows`)
 - The project uses GitFlow branching strategy (as indicated in pom.xml)

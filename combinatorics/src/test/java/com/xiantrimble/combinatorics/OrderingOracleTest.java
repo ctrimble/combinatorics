@@ -15,9 +15,9 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,17 +29,17 @@ import java.util.ListIterator;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Checks every combinatoric implementation against a brute force enumeration of its
  * elements: the order, the bijection between ranks and elements, ranged and reverse
  * iteration, membership and streams.
  */
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("parameters")
 public class OrderingOracleTest {
 
   /** How a combinatoric orders its elements, relative to the brute force enumeration. */
@@ -69,7 +69,6 @@ public class OrderingOracleTest {
       {1, 1, 1, 1, 2, 2, 2, 3, 3, 4}
   };
 
-  @Parameters(name = "{0}")
   public static Collection<Object[]> parameters() {
     List<Object[]> parameters = new ArrayList<Object[]>();
     for(Integer[] values : DOMAINS) {
@@ -258,7 +257,7 @@ public class OrderingOracleTest {
     HashSet<List<Integer>> members = new HashSet<List<Integer>>(actual);
     for(List<Integer> candidate : enumerate(combinatoric.domain().multiplicity(Math.max(k, 1)), k, true)) {
       if(!members.contains(candidate)) {
-        assertFalse(candidate.toString(), combinatoric.contains(candidate.toArray(new Integer[k])));
+        assertFalse(combinatoric.contains(candidate.toArray(new Integer[k])), candidate.toString());
       }
     }
   }

@@ -15,10 +15,11 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the fluent entry point: {@link Domain#choose(int)}, {@link Domain#arrange(int)} and the order checks.
@@ -111,14 +112,14 @@ public class FluentBuilderTest {
         Domain.of(1, 1, 2, 3).arrange(3).distinctOnly().supportedOrders());
   }
 
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void repetitionMustBePositive() {
-    Domain.of(1, 2).choose(2).multiplicity(0);
+    assertThrows(IllegalArgumentException.class, () -> Domain.of(1, 2).choose(2).multiplicity(0));
   }
 
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void maxRepetitionMustNotBeNegative() {
-    Domain.of(1, 2).arrange(2).maxMultiplicity(-1);
+    assertThrows(IllegalArgumentException.class, () -> Domain.of(1, 2).arrange(2).maxMultiplicity(-1));
   }
 
   @Test
@@ -164,9 +165,8 @@ public class FluentBuilderTest {
       Domain.of(1, 1, 2, 2, 2).choose(3).order(CombinationOrder.COOL_LEX);
       fail("COOL_LEX should reject a value that can repeat fewer than k times.");
     } catch(IllegalArgumentException e) {
-      assertTrue(e.getMessage(),
-          e.getMessage().startsWith("COOL_LEX needs every value to appear once, or every value to be able to "
-              + "repeat k times, but value 1 can only repeat 2 times and k is 3."));
+      assertTrue(e.getMessage().startsWith("COOL_LEX needs every value to appear once, or every value to be able to "
+              + "repeat k times, but value 1 can only repeat 2 times and k is 3."), e.getMessage());
     }
   }
 
@@ -187,19 +187,18 @@ public class FluentBuilderTest {
       Domain.of(1, 2, 3).arrange(2).order(PermutationOrder.MULTISET_SWAP);
       fail("MULTISET_SWAP should reject a shorter length.");
     } catch(IllegalArgumentException e) {
-      assertTrue(e.getMessage(),
-          e.getMessage().startsWith("MULTISET_SWAP needs every element of the domain, so k must be 3, but k is 2."));
+      assertTrue(e.getMessage().startsWith("MULTISET_SWAP needs every element of the domain, so k must be 3, but k is 2."), e.getMessage());
     }
   }
 
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void negativeLengthIsRejectedByChoose() {
-    Domain.of(1, 2).choose(-1);
+    assertThrows(IllegalArgumentException.class, () -> Domain.of(1, 2).choose(-1));
   }
 
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void negativeLengthIsRejectedByArrange() {
-    Domain.of(1, 2).arrange(-1);
+    assertThrows(IllegalArgumentException.class, () -> Domain.of(1, 2).arrange(-1));
   }
 
   @Test
@@ -213,14 +212,14 @@ public class FluentBuilderTest {
     assertEquals(BigInteger.valueOf(6), Domain.of(1, 2, 3, 4).choose(2).exactSize());
   }
 
-  @Test(expected = ArithmeticException.class)
+  @Test
   public void ordersRejectLongSizePastLongMaxValue() {
-    distinct(30).arrangeAll().order(PermutationOrder.HEAP).longSize();
+    assertThrows(ArithmeticException.class, () -> distinct(30).arrangeAll().order(PermutationOrder.HEAP).longSize());
   }
 
-  @Test(expected = ArithmeticException.class)
+  @Test
   public void defaultOrderRejectsCountsPastLongMaxValue() {
-    distinct(30).arrangeAll().longSize();
+    assertThrows(ArithmeticException.class, () -> distinct(30).arrangeAll().longSize());
   }
 
   private static void checkCreate(Domain<Integer> domain, int k, Enum<?> order, boolean supported) {
@@ -228,14 +227,11 @@ public class FluentBuilderTest {
       Combinatoric<Integer> combinatoric = order instanceof CombinationOrder
           ? domain.choose(k).order((CombinationOrder) order)
           : domain.arrange(k).order((PermutationOrder) order);
-      assertTrue(order + " was created for k = " + k + " over " + domain + " but is not listed as supported.",
-          supported);
-      assertEquals(order + " for k = " + k + " over " + domain,
-          order instanceof CombinationOrder ? domain.choose(k).exactSize() : domain.arrange(k).exactSize(),
-          BigInteger.valueOf(combinatoric.longSize()));
+      assertTrue(supported, order + " was created for k = " + k + " over " + domain + " but is not listed as supported.");
+      assertEquals(order instanceof CombinationOrder ? domain.choose(k).exactSize() : domain.arrange(k).exactSize(),
+          BigInteger.valueOf(combinatoric.longSize()), order + " for k = " + k + " over " + domain);
     } catch(IllegalArgumentException e) {
-      assertTrue(order + " is listed as supported for k = " + k + " over " + domain + ": " + e.getMessage(),
-          !supported);
+      assertTrue(!supported, order + " is listed as supported for k = " + k + " over " + domain + ": " + e.getMessage());
     }
   }
 

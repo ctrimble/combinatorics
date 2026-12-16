@@ -23,11 +23,11 @@ import static com.xiantrimble.combinatorics.AbstractIndexOfTest.Element.TWO;
 import java.util.Arrays;
 import java.util.Collection;
 
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass
+@MethodSource("parameters")
 public class CombinationIndexOfTest
     extends AbstractIndexOfTest
 {
@@ -35,7 +35,6 @@ public class CombinationIndexOfTest
     super(combinatoric);
   }
 
-  @Parameters
   public static Collection<Object[]> parameters() {
     return Arrays.asList(new Object[][]{
         {combinations(1, ONE)},

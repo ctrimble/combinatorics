@@ -18,10 +18,15 @@ package com.xiantrimble.combinatorics;
 import java.util.Arrays;
 import java.util.NoSuchElementException;
 
-public class LexicographicCombinationsBenchmark<T>
+/**
+ * Another lexicographic combination iterator that tracks its place in the domain with
+ * pointers, used to compare against {@link LexicographicCombinations} in
+ * {@link CombinationIterationBenchmark}.
+ */
+public class DomainPointerCombinations<T>
     extends AbstractCombinatoric<T>
 {
-  public LexicographicCombinationsBenchmark(int k, T[] domain) {
+  public DomainPointerCombinations(int k, T[] domain) {
     super(k, domain);
   }
 

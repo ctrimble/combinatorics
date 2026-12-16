@@ -15,11 +15,11 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,7 +29,7 @@ import java.util.ListIterator;
 import java.util.Random;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the Steinhaus–Johnson–Trotter order: Knuth's table, the minimal change property,
@@ -89,7 +89,7 @@ public class SteinhausJohnsonTrotterTest {
             changed++;
           }
         }
-        assertEquals("n=" + n + " at " + i, 2, changed);
+        assertEquals(2, changed, "n=" + n + " at " + i);
         assertEquals(a.get(first), b.get(first + 1));
         assertEquals(a.get(first + 1), b.get(first));
       }
@@ -137,8 +137,7 @@ public class SteinhausJohnsonTrotterTest {
         assertEquals(permutations.longSize(), elements.size());
         assertEquals(elements.size(), new HashSet<List<Integer>>(elements).size());
         for(int i = 1; i < elements.size(); i++) {
-          assertTrue("n=" + n + " k=" + k + " at " + i + ": " + elements.get(i - 1) + " -> " + elements.get(i),
-              minimalChange(elements.get(i - 1), elements.get(i)));
+          assertTrue(minimalChange(elements.get(i - 1), elements.get(i)), "n=" + n + " k=" + k + " at " + i + ": " + elements.get(i - 1) + " -> " + elements.get(i));
         }
       }
     }
@@ -151,13 +150,13 @@ public class SteinhausJohnsonTrotterTest {
       for(int k = 0; k <= n + 1; k++) {
         List<List<Integer>> expected = SteinhausJohnsonTrotterOracle.order(domain, k);
         Combinatoric<Integer> permutations = new SteinhausJohnsonTrotterPermutations<Integer>(k, domain);
-        assertEquals("n=" + n + " k=" + k, expected, list(permutations));
+        assertEquals(expected, list(permutations), "n=" + n + " k=" + k);
         List<List<Integer>> backward = new ArrayList<List<Integer>>();
         ListIterator<Integer[]> iterator = permutations.listIterator(expected.size());
         while(iterator.hasPrevious()) {
           backward.add(0, Arrays.asList(iterator.previous()));
         }
-        assertEquals("n=" + n + " k=" + k, expected, backward);
+        assertEquals(expected, backward, "n=" + n + " k=" + k);
       }
     }
   }

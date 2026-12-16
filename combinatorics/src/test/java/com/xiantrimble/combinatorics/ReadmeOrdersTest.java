@@ -15,8 +15,8 @@
   */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks that the README's description of the orders matches the order enums, so a new
@@ -59,7 +59,7 @@ public class ReadmeOrdersTest {
   @Test
   public void theOrdersForAnyRepetitionAreTheOrdersWithoutRequirements() throws IOException {
     Matcher sentence = ANY_REPETITION.matcher(choosingAnOrder().replaceAll("\\s+", " "));
-    assertTrue("the README names the orders that support any repetition", sentence.find());
+    assertTrue(sentence.find(), "the README names the orders that support any repetition");
     Set<String> named = new TreeSet<>();
     Matcher name = NAME.matcher(sentence.group(1));
     while (name.find()) {
@@ -81,7 +81,7 @@ public class ReadmeOrdersTest {
   private static String choosingAnOrder() throws IOException {
     String readme = Files.readString(readme());
     int start = readme.indexOf("### Choosing an Order");
-    assertTrue("the README has a Choosing an Order section", start >= 0);
+    assertTrue(start >= 0, "the README has a Choosing an Order section");
     int end = readme.indexOf("\n### ", start + 1);
     return end < 0 ? readme.substring(start) : readme.substring(start, end);
   }

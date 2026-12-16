@@ -15,10 +15,10 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,7 +29,7 @@ import java.util.Random;
 import java.util.Spliterator;
 import java.util.stream.Collectors;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks {@link HeapPermutations} against Heap's algorithm run recursively, and checks
@@ -105,7 +105,7 @@ public class HeapPermutationsTest {
   public void matchesHeapsAlgorithm() {
     for(int n = 1; n <= 7; n++) {
       for(int k = 0; k <= n; k++) {
-        assertEquals("n=" + n + " k=" + k, oracle(n, k), list(new HeapPermutations<Integer>(k, values(n))));
+        assertEquals(oracle(n, k), list(new HeapPermutations<Integer>(k, values(n))), "n=" + n + " k=" + k);
       }
     }
     // the first permutations of 4 values.
@@ -132,7 +132,7 @@ public class HeapPermutationsTest {
     for(int n = 2; n <= 8; n++) {
       List<List<Integer>> elements = list(new HeapPermutations<Integer>(n, values(n)));
       for(int i = 1; i < elements.size(); i++) {
-        assertTrue("n=" + n + " at " + i, swapped(elements.get(i - 1), elements.get(i)));
+        assertTrue(swapped(elements.get(i - 1), elements.get(i)), "n=" + n + " at " + i);
       }
     }
   }
@@ -151,7 +151,7 @@ public class HeapPermutationsTest {
               changed++;
             }
           }
-          assertTrue("n=" + n + " k=" + k + " at " + i, changed == 1 || swapped(a, b));
+          assertTrue(changed == 1 || swapped(a, b), "n=" + n + " k=" + k + " at " + i);
         }
       }
     }
@@ -194,7 +194,7 @@ public class HeapPermutationsTest {
         // every sequence of the values, with repeats.
         for(List<Integer> candidate : OrderingOracleTest.enumerate(Domain.of(values).multiplicity(k), k, true)) {
           Integer[] element = candidate.toArray(new Integer[k]);
-          assertEquals(candidate.toString(), members.contains(candidate), permutations.contains(element));
+          assertEquals(members.contains(candidate), permutations.contains(element), candidate.toString());
           if(!members.contains(candidate)) {
             assertEquals(-1, permutations.rank(element));
           }

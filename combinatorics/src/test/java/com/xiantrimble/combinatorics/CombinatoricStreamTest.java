@@ -15,12 +15,12 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
 import java.util.List;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the stream support and the {@link java.util.List} contract of combinatoric
@@ -244,9 +244,9 @@ public class CombinatoricStreamTest {
   public void toStringDescribesTheCollection() {
     Combinatoric<Integer> combinations = Domain.of(1, 2, 3).choose(2).order(CombinationOrder.COLEXICOGRAPHIC);
     String description = combinations.toString();
-    assertTrue(description, description.contains("k=2"));
-    assertTrue(description, description.contains("size=3"));
-    assertTrue(description, combinations.subList(1L, 3L).toString().endsWith(".subList(1, 3)"));
+    assertTrue(description.contains("k=2"), description);
+    assertTrue(description.contains("size=3"), description);
+    assertTrue(combinations.subList(1L, 3L).toString().endsWith(".subList(1, 3)"), description);
     // a selection with no order chosen describes its lexicographic combinations.
     assertTrue(Domain.of(1, 2, 3).choose(2).toString().contains("size=3"));
   }

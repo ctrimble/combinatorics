@@ -16,15 +16,14 @@
 package com.xiantrimble.combinatorics;
 
 import static com.xiantrimble.combinatorics.LeadingElementProportionTest.Element.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.Collection;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * This test verifies that for permutations of length k, containing two unique elements and k
@@ -45,7 +44,8 @@ import org.junit.runners.Parameterized.Parameters;
  * @author Christian Trimble
  *
  */
-@RunWith(Parameterized.class)
+@ParameterizedClass
+@MethodSource("parameters")
 public class LeadingElementProportionTest {
   public static enum Element {
     ONE,
@@ -86,8 +86,8 @@ public class LeadingElementProportionTest {
     totalTwos /= totalGcd;
 
     for(int i = 0; i < permutations.k(); i++) {
-      assertEquals("The wrong proportion of ones were found at index " + i, totalOnes, leadingOnes[i]);
-      assertEquals("The wrong proportion of twos were found at index " + i, totalTwos, leadingTwos[i]);
+      assertEquals(totalOnes, leadingOnes[i], "The wrong proportion of ones were found at index " + i);
+      assertEquals(totalTwos, leadingTwos[i], "The wrong proportion of twos were found at index " + i);
     }
   }
 
@@ -104,7 +104,7 @@ public class LeadingElementProportionTest {
     for(int m : permutations.domain().multiplicities()) {
       long gcd = MathUtils.gcd(kTotalM, m);
       long den = kTotalM / gcd;
-      assertEquals("Greatest common divisor is not denominator", den, MathUtils.gcd(size, den));
+      assertEquals(den, MathUtils.gcd(size, den), "Greatest common divisor is not denominator");
     }
   }
 
@@ -129,7 +129,6 @@ public class LeadingElementProportionTest {
     }
   }
 
-  @Parameters
   public static Collection<Object[]> parameters() {
     return Arrays.asList(new Object[][]{
         {permutations(3, ONE, TWO, TWO)},

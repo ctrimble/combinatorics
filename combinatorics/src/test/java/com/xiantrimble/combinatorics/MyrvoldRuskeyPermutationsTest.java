@@ -15,11 +15,11 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,7 +30,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks {@link MyrvoldRuskeyPermutations} against the recursive rank1 and unrank1
@@ -118,7 +118,7 @@ public class MyrvoldRuskeyPermutationsTest {
         for(Integer[] element : permutations) {
           actual.add(Arrays.asList(element));
         }
-        assertEquals("n=" + n + " k=" + k, expected, actual);
+        assertEquals(expected, actual, "n=" + n + " k=" + k);
         // a bijection onto the k-permutations of a set.
         assertEquals(expected.size(), new HashSet<List<Integer>>(actual).size());
         assertEquals(new HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), new HashSet<List<Integer>>(actual));
