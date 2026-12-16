@@ -104,8 +104,8 @@ public class CountsTest {
 
   @Test
   public void edgeCases() {
-    assertEquals(0, Counts.c(-1, 1, 2));
-    assertEquals(BigInteger.ZERO, Counts.bigP(-1, 1, 2));
+    assertThrows(IllegalArgumentException.class, () -> Counts.c(-1, 1, 2));
+    assertThrows(IllegalArgumentException.class, () -> Counts.bigP(-1, 1, 2));
     assertEquals(1, Counts.c(0));
     assertEquals(0, Counts.p(1));
     assertEquals(0, Counts.c(4, 1, 2));
@@ -113,6 +113,100 @@ public class CountsTest {
     assertEquals(60, Counts.pAll(3, 2, 1));
     assertThrows(IllegalArgumentException.class, () -> Counts.c(1, 1, -1));
     assertThrows(IllegalArgumentException.class, () -> Counts.bigP(1, -1));
+  }
+
+  /** Every count rejects a negative length, as the rest of the API does. */
+  @Test
+  public void negativeLengthsAreRejected() {
+    int[] m = {1, 2};
+    assertThrows(IllegalArgumentException.class, () -> Counts.c(-1, m));
+    assertThrows(IllegalArgumentException.class, () -> Counts.p(-1, m));
+    assertThrows(IllegalArgumentException.class, () -> Counts.bigC(-1, m));
+    assertThrows(IllegalArgumentException.class, () -> Counts.bigP(-1, m));
+    assertThrows(IllegalArgumentException.class, () -> Counts.c(-1, m, 0, 1));
+    assertThrows(IllegalArgumentException.class, () -> Counts.compareC(-1, m, 0));
+    assertThrows(IllegalArgumentException.class, () -> Counts.compareP(-1, m, 0));
+    assertThrows(IllegalArgumentException.class, () -> Counts.c(Integer.MIN_VALUE));
+  }
+
+  /** A length as large as an int does not allocate a table as long as the length. */
+  @Test
+  public void hugeLengthsWithOneValueThatFillsThem() {
+    int max = Integer.MAX_VALUE;
+    assertEquals(1, Counts.c(max, max));
+    assertEquals(1, Counts.p(max, max));
+    assertEquals(BigInteger.ONE, Counts.bigC(max, max));
+    assertEquals(BigInteger.ONE, Counts.bigP(max, max));
+    // the other values: 0 or 1 copy of the second value, 0 to 5 of the third.
+    assertEquals(12, Counts.c(max, max, 1, 5));
+    assertEquals(BigInteger.valueOf(12), Counts.bigC(max, max, 1, 5));
+    // all copies of the first value, or one copy of the second in any of max positions.
+    assertEquals(max + 1L, Counts.p(max, max, 1));
+    assertEquals(BigInteger.valueOf(max + 1L), Counts.bigP(max, max, 1));
+    // one value fills the length minus one, the other the last position.
+    assertEquals(max, Counts.p(max, max - 1, 1));
+    // 1 + max + C(max, 2) still fits in a long; one more copy does not.
+    long two = 1L + max + (long)max * (max - 1) / 2;
+    assertEquals(two, Counts.p(max, max, 2));
+    assertThrows(ArithmeticException.class, () -> Counts.p(max, max, 3));
+    BigInteger n = BigInteger.valueOf(max);
+    BigInteger three = BigInteger.valueOf(two).add(n.multiply(n.subtract(BigInteger.ONE)).multiply(n.subtract(BigInteger.TWO))
+        .divide(BigInteger.valueOf(6)));
+    assertEquals(three, Counts.bigP(max, max, 3));
+    assertEquals(1, Integer.signum(Counts.compareP(max, new int[]{max, 3}, Long.MAX_VALUE)));
+  }
+
+  /** Domains where one value can fill the length, counted against a brute-force count. */
+  @Test
+  public void countsWithAValueThatFillsTheLengthMatchABruteForceCount() {
+    int[][] repetitions = {{3, 1}, {6, 1}, {1, 6}, {5, 1, 1}, {7, 2, 1}, {1, 2, 9}, {4, 1, 2}, {8}, {2, 0, 5}};
+    for(int[] repetition : repetitions) {
+      int total = Arrays.stream(repetition).sum();
+      for(int k = 0; k <= total + 1; k++) {
+        String label = Arrays.toString(repetition) + " k=" + k;
+        long combinations = bruteForce(k, repetition.clone(), 0, false);
+        long permutations = bruteForce(k, repetition.clone(), 0, true);
+        assertEquals(combinations, Counts.c(k, repetition), "c " + label);
+        assertEquals(permutations, Counts.p(k, repetition), "p " + label);
+        assertEquals(BigInteger.valueOf(combinations), Counts.bigC(k, repetition), "bigC " + label);
+        assertEquals(BigInteger.valueOf(permutations), Counts.bigP(k, repetition), "bigP " + label);
+      }
+      assertEquals(bruteForce(total, repetition.clone(), 0, true), Counts.pAll(repetition), "pAll " + Arrays.toString(repetition));
+    }
+  }
+
+  /**
+   * Counts the sequences (or, for combinations, the non-decreasing sequences) of length k
+   * by trying every value at every position.
+   */
+  private static long bruteForce(int k, int[] left, int lowest, boolean permutations) {
+    if(k == 0) {
+      return 1;
+    }
+    long count = 0;
+    for(int v = permutations ? 0 : lowest; v < left.length; v++) {
+      if(left[v] > 0) {
+        left[v]--;
+        count += bruteForce(k - 1, left, v, permutations);
+        left[v]++;
+      }
+    }
+    return count;
+  }
+
+  /** The counts of every element do not overflow on the way to the total. */
+  @Test
+  public void fullLengthCountsPastAnIntOfElements() {
+    int max = Integer.MAX_VALUE;
+    assertEquals(1, Counts.cAll(max, max));
+    assertEquals(1, Counts.cAll());
+    assertThrows(IllegalArgumentException.class, () -> Counts.cAll(1, -1));
+    assertThrows(IllegalArgumentException.class, () -> Counts.pAll(1, -1));
+    // max + 1 elements: one copy of the second value in any of max + 1 positions.
+    assertEquals(max + 1L, Counts.pAll(max, 1));
+    assertEquals(max + 1L, Counts.pAll(1, max));
+    assertEquals((max + 2L) * (max + 1L) / 2, Counts.pAll(max, 2));
+    assertThrows(ArithmeticException.class, () -> Counts.pAll(max, max));
   }
 
   private static void check(String label, BigInteger exact, java.util.function.LongSupplier count) {
