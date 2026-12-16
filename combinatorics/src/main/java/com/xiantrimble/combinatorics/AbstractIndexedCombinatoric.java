@@ -181,15 +181,16 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
   /**
    * Finds the element by rank, or, when this collection has more than
    * {@link Long#MAX_VALUE} elements, checks that each value is in the domain, appears no
-   * more often than its multiplicity allows and, for combinations, is in domain order.
+   * more often than its multiplicity allows and, for combinations, is in domain order.  Both
+   * ways compare only the values, so the class of the array does not matter: an
+   * {@code Object[]} with the values of an element is found either way.
    */
   @Override
   public boolean contains(T[] element) {
     if(!oversized) {
       return super.contains(element);
     }
-    if(element == null || element.length != k
-        || !componentType.isAssignableFrom(element.getClass().getComponentType())) {
+    if(element == null || element.length != k) {
       return false;
     }
     int[] used = new int[distinct];
@@ -334,20 +335,30 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
       return toElement(state);
     }
 
+    /**
+     * Visits the remaining elements, moving the state with the successor function.  Each
+     * element counts as returned once the action has it, as with {@link #next()}, so when
+     * the action throws, the iterator is positioned after the element it threw on.
+     */
     @Override
     public void forEachRemaining(Consumer<? super T[]> action) {
-      long target = startIndex + nextIndex;
-      if(target >= endIndex) {
+      long current = startIndex + nextIndex;
+      if(current >= endIndex) {
         return;
       }
-      moveTo(target);
-      action.accept(toElement(state));
-      for(target++; target < endIndex; target++) {
-        successor(state, scratch);
+      moveTo(current);
+      try {
         action.accept(toElement(state));
+        while(current + 1 < endIndex) {
+          successor(state, scratch);
+          current++;
+          action.accept(toElement(state));
+        }
       }
-      stateIndex = endIndex - 1;
-      nextIndex = endIndex - startIndex;
+      finally {
+        stateIndex = current;
+        nextIndex = current + 1 - startIndex;
+      }
     }
   }
 }

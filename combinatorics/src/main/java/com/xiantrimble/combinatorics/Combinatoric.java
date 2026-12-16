@@ -185,9 +185,13 @@ public interface Combinatoric<T> extends Iterable<T[]> {
 
   /**
    * Returns an unmodifiable {@link List} view of this collection, for APIs that need one.
-   * The view finds elements by rank, as {@link #contains(Object[])} does, but its
-   * {@code equals} and {@code hashCode} follow the {@code List} contract, so they compare
-   * the arrays by identity and {@code hashCode} visits every element.
+   * The view finds elements by rank, as {@link #contains(Object[])} does.  Its
+   * {@code equals} and {@code hashCode} visit every element and compare the arrays by their
+   * values, with {@link java.util.Arrays#equals(Object[], Object[])} and
+   * {@link java.util.Arrays#hashCode(Object[])}, so the hash code is the same at every call
+   * and two views of the same elements are equal.  Lists that compare their arrays by
+   * identity, such as an {@code ArrayList}, do not return the favour: the view equals an
+   * {@code ArrayList} of arrays with the same values, but that list does not equal the view.
    *
    * @return a {@code List} view of this collection.
    * @throws ArithmeticException if this collection has more than
