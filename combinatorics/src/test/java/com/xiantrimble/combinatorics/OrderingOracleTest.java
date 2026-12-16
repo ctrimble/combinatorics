@@ -30,11 +30,11 @@ import org.junit.jupiter.params.provider.MethodSource;
  * iteration, membership and streams.
  *
  * <p>
- * The cases come from the library itself: for every domain and length in
- * {@link TestDomains#setups()}, every order that {@link Selection#supportedOrders()} or
- * {@link Arrangement#supportedOrders()} lists is checked.  {@link CrossOrderTest} checks
- * that those lists agree with {@code supports} and that the other orders are rejected.
- * Orders with a sequence oracle are checked in that sequence; the others as a set.
+ * The cases come from {@link SupportModel}: for every domain and length in
+ * {@link TestDomains#setups()}, every order that the model accepts is checked.
+ * {@link SupportModelAgreementTest} checks that the library supports exactly those orders.
+ * Orders whose model entry names a sequence oracle are checked in that sequence; the others
+ * as a set.
  */
 @ParameterizedClass(name = "{0}")
 @MethodSource("parameters")
@@ -43,23 +43,15 @@ public class OrderingOracleTest {
   public static Collection<Object[]> parameters() {
     List<Object[]> parameters = new ArrayList<Object[]>();
     for(TestDomains.Setup setup : TestDomains.setups()) {
-      Selection<Object> selection = setup.domain().choose(setup.k());
-      for(CombinationOrder order : selection.supportedOrders()) {
-        add(parameters, setup, order, selection.order(order));
-      }
-      Arrangement<Object> arrangement = setup.domain().arrange(setup.k());
-      for(PermutationOrder order : arrangement.supportedOrders()) {
-        add(parameters, setup, order, arrangement.order(order));
+      for(SupportModel.Entry entry : SupportModel.ENTRIES) {
+        if(entry.accepts(setup.k(), setup.domain())) {
+          String kind = entry.kind() == SupportModel.Kind.COMBINATION ? "choose" : "arrange";
+          String label = String.format("%s %s %s", kind, entry.key().name(), setup);
+          parameters.add(new Object[]{label, entry.create(setup.k(), setup.domain()), entry, setup.outsider()});
+        }
       }
     }
     return parameters;
-  }
-
-  private static void add(List<Object[]> parameters, TestDomains.Setup setup, Enum<?> order,
-      Combinatoric<Object> combinatoric) {
-    String kind = order instanceof CombinationOrder ? "choose" : "arrange";
-    String label = String.format("%s %s %s", kind, order.name(), setup);
-    parameters.add(new Object[]{label, combinatoric, order, setup.outsider()});
   }
 
   private final String label;
@@ -70,53 +62,50 @@ public class OrderingOracleTest {
   private final List<List<Object>> expected;
   private final List<List<Object>> actual;
 
-  public OrderingOracleTest(String label, Combinatoric<Object> combinatoric, Enum<?> order, Object outsider) {
+  public OrderingOracleTest(String label, Combinatoric<Object> combinatoric, SupportModel.Entry entry,
+      Object outsider) {
     this.label = label;
     this.combinatoric = combinatoric;
     this.outsider = outsider;
     Domain<Object> domain = combinatoric.domain();
     int k = combinatoric.k();
-    List<List<Object>> sequence = sequenceOracle(order, domain, k);
+    boolean permutation = entry.kind() == SupportModel.Kind.PERMUTATION;
+    List<List<Object>> sequence = sequenceOracle(entry.sequence(), permutation, domain, k);
     this.ordered = sequence != null;
-    this.expected = ordered ? sequence : CombinatoricContract.enumerate(domain, k, order instanceof PermutationOrder);
+    this.expected = ordered ? sequence : CombinatoricContract.enumerate(domain, k, permutation);
     this.actual = CombinatoricContract.list(combinatoric);
   }
 
   /**
-   * The elements of the order in its own sequence, from an oracle independent of the
+   * The elements in the sequence the model names, from an oracle independent of the
    * implementation, or null when only the set of elements is checked.
    */
-  static <T> List<List<T>> sequenceOracle(Enum<?> order, Domain<T> domain, int k) {
-    if(order == CombinationOrder.LEXICOGRAPHIC) {
-      return CombinatoricContract.enumerate(domain, k, false);
+  static <T> List<List<T>> sequenceOracle(SupportModel.Sequence sequence, boolean permutation, Domain<T> domain,
+      int k) {
+    switch (sequence) {
+      case LEXICOGRAPHIC:
+        return CombinatoricContract.enumerate(domain, k, permutation);
+      case COLEXICOGRAPHIC: {
+        List<List<T>> colex = CombinatoricContract.enumerate(domain, k, false);
+        colex.sort(colex(domain));
+        return colex;
+      }
+      case REVOLVING_DOOR:
+        return GrayCodeOracle.revolvingDoor(domain, k);
+      case REFLECTED:
+        return GrayCodeOracle.reflected(domain, k);
+      case MYRVOLD_RUSKEY:
+        return MyrvoldRuskeyPermutationsTest.oracle(domain, k);
+      case SWAP:
+        // the swap order is defined for the full length; k = 0 and k > n have one and no results.
+        return k == domain.totalSize() ? GrayCodeOracle.swap(domain) : CombinatoricContract.enumerate(domain, k, true);
+      case PLAIN_CHANGES:
+        return SteinhausJohnsonTrotterOracle.order(domain, k);
+      default:
+        // CoolLexTest, ChaseEadesMcKayTest, HeapPermutationsTest and GrayCodeTest check the
+        // sequences of the other orders.
+        return null;
     }
-    if(order == CombinationOrder.COLEXICOGRAPHIC) {
-      List<List<T>> colex = CombinatoricContract.enumerate(domain, k, false);
-      colex.sort(colex(domain));
-      return colex;
-    }
-    if(order == CombinationOrder.REVOLVING_DOOR) {
-      return GrayCodeOracle.revolvingDoor(domain, k);
-    }
-    if(order == PermutationOrder.LEXICOGRAPHIC) {
-      return CombinatoricContract.enumerate(domain, k, true);
-    }
-    if(order == PermutationOrder.REFLECTED) {
-      return GrayCodeOracle.reflected(domain, k);
-    }
-    if(order == PermutationOrder.MYRVOLD_RUSKEY) {
-      return MyrvoldRuskeyPermutationsTest.oracle(domain, k);
-    }
-    if(order == PermutationOrder.MULTISET_SWAP) {
-      // the swap order is defined for the full length; k = 0 and k > n have one and no results.
-      return k == domain.totalSize() ? GrayCodeOracle.swap(domain) : CombinatoricContract.enumerate(domain, k, true);
-    }
-    if(order == PermutationOrder.STEINHAUS_JOHNSON_TROTTER) {
-      return SteinhausJohnsonTrotterOracle.order(domain, k);
-    }
-    // CoolLexTest, ChaseEadesMcKayTest, HeapPermutationsTest and GrayCodeTest check the
-    // sequences of the other orders.
-    return null;
   }
 
   /**
