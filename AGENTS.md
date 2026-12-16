@@ -62,4 +62,10 @@ and `MAVEN_GPG_PASSPHRASE`).
 - The core library has no runtime dependencies
 - Tests use JUnit 5; parameterized test classes use `@ParameterizedClass`
 - Benchmarks are JMH classes named `*Benchmark` in the library's test sources
+- `SupportModel` in the library's test sources states what every order supports and claims; the
+order tests are driven by it, so a new order needs an entry there. It generates the README and site
+order tables and `site/src/data/order-claims.json`; regenerate them with
+`./mvnw -q -pl combinatorics -am test-compile` and then
+`java -cp combinatorics/target/test-classes:combinatorics/target/classes com.xiantrimble.combinatorics.SupportModelDocs`
+(see `site/README.md`)
 - CI runs on GitHub Actions (`.github/workflows`)

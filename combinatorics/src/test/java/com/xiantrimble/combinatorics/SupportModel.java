@@ -136,7 +136,7 @@ final class SupportModel {
      * and bars string {@code 1^c[0] 0 1^c[1] 0 ...} with unrestricted repetition, where one
      * step can exchange every value.
      */
-    PREFIX_ROTATION(2, "a prefix of the bit string rotates one place, so one or two values out and as many in without"
+    PREFIX_ROTATION(null, "a prefix of the bit string rotates one place, so one or two values out and as many in without"
         + " repeated values; with unrestricted repetition the stars and bars string rotates, which can exchange every"
         + " value"),
     /**
@@ -172,7 +172,7 @@ final class SupportModel {
     /** One change, or two. */
     AT_MOST_TWO_CHANGES(2, "one or two changes, each a value replaced or two positions swapped");
 
-    /** The most changes in one step, or null for no limit. */
+    /** The most changes in one step over every domain the order accepts, or null for no limit. */
     final Integer most;
     /** The rule, in words. */
     final String rule;
