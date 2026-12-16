@@ -35,8 +35,8 @@ comb [-hjnrV] [-d=DELIM] [-k=K] [-m=N] [-o=ORDER] TYPE [ELEMENT...]
 | `-r`, `--repeat` | Let every element appear any number of times in a result, up to K. |
 | `-m`, `--max-repeat=N` | Let every element appear up to N times in a result, however often it was given. |
 | `-o`, `--order=ORDER` | The order of the results. Default: `lexicographic`. See [Orders](#orders). |
-| `-d`, `--delimiter=DELIM` | Text between elements in plain output. Default: a tab. Accepts `\t`, `\n`, `\0` and `\\`. |
-| `-j`, `--json` | Print each result as a JSON array of strings, one per line. |
+| `-d`, `--delimiter=DELIM` | Text between elements in plain output. Default: a tab. Accepts `\t`, `\n`, `\0` and `\\`. Not used with `--json`. |
+| `-j`, `--json` | Print each result as a JSON array of strings, one per line. With `--count`, print `{"count":N}`. |
 | `-n`, `--count` | Print only the number of results. |
 | `-h`, `--help` | Show help. |
 | `-V`, `--version` | Show the version. |
@@ -73,6 +73,8 @@ a+c
 b+c
 ```
 
+JSON output has its own separators, so `--delimiter` with `--json` is an argument error.
+
 ## Repeated elements
 
 Repeat an element to let it appear more than once in a result. The input is treated as a multiset, so no result is
@@ -106,11 +108,12 @@ $ comb p -k 3 --max-repeat 2 --count a b c
 ## Orders
 
 Results come in lexicographic order unless `--order` names another. The
-combination orders are `lexicographic`, `colexicographic`, `revolving_door`,
-`cool_lex`, `chase` and `eades_mckay`. The permutation orders are
-`lexicographic`, `reflected`, `myrvold_ruskey`, `multiset_swap`,
-`steinhaus_johnson_trotter`, `heap`, `cool_lex` and `two_change`. Names ignore
-case, and a hyphen may stand for an underscore:
+combination orders are `lexicographic`, `colexicographic`, `revolving-door`,
+`cool-lex`, `chase` and `eades-mckay`. The permutation orders are
+`lexicographic`, `reflected`, `myrvold-ruskey`, `multiset-swap`,
+`steinhaus-johnson-trotter`, `heap`, `cool-lex` and `two-change`. Names ignore
+case, and an underscore may stand for a hyphen, as in the library's constant
+names (`MULTISET_SWAP`):
 
 ```console
 $ comb p --order heap a b c
@@ -123,11 +126,12 @@ c	b	a
 ```
 
 Not every order fits every input. When one does not, `comb` says why and which
-orders do, and exits with code 2:
+orders do, and exits with code 2. It checks the order even with `--count` and
+when there are no results to print:
 
 ```console
 $ comb p --order heap a a b
-comb: heap needs values that do not repeat, but 'a' appears 2 times. These orders support this setup: lexicographic, multiset_swap, cool_lex, two_change.
+comb: heap needs values that do not repeat, but 'a' appears 2 times. These orders support this setup: lexicographic, multiset-swap, cool-lex, two-change.
 Try 'comb --help' for more information.
 ```
 
@@ -138,7 +142,9 @@ ls *.csv | comb c -k 2         # every pair of CSV files
 comb c -k 3 < names.txt
 ```
 
-Empty lines are skipped, and Windows line endings are accepted.
+Empty lines are skipped, and Windows line endings are accepted. When you run `comb` at a terminal with no
+elements, it prints a one-line reminder to standard error that it is reading them; type one per line and end with
+Ctrl-D (Ctrl-Z then Enter on Windows).
 
 ## Counting
 
@@ -148,6 +154,13 @@ Empty lines are skipped, and Windows line endings are accepted.
 ```console
 $ comb p --count $(seq 1 21)
 51090942171709440000
+```
+
+With `--json`, the count is a JSON object. The number is exact too, so use a JSON reader that keeps large integers:
+
+```console
+$ comb c -k 3 --count --json 1 2 3 4 5
+{"count":10}
 ```
 
 Sets larger than that are still generated in order, so you can take the first few with `head`:
@@ -203,4 +216,13 @@ mvn -Pnative -pl combinatorics-cli -am package
 combinatorics-cli/target/comb p a b c
 ```
 
-Native image can't cross-compile, so build on each operating system and CPU you need.
+Native image can't cross-compile, so build on each operating system and CPU you need, as the workflow does.
+
+`combinatorics-cli/smoke-test.sh` runs a built executable end to end:
+
+```sh
+combinatorics-cli/smoke-test.sh combinatorics-cli/target/comb
+combinatorics-cli/smoke-test.sh java -jar combinatorics-cli/target/comb.jar
+```
+
+The CLI module is not deployed to Maven repositories.
