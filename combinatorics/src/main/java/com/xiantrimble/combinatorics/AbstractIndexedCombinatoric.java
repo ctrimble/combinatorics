@@ -116,6 +116,19 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
   }
 
   /**
+   * Tells a scratch array that the state it steps was written by {@link #seek(long, int[])}
+   * rather than moved by {@link #successor(int[], int[])} or
+   * {@link #predecessor(int[], int[])}.  An order whose scratch array caches what it knows
+   * of the state can then trust that cache between steps, without comparing the state
+   * against it.  A new scratch array describes no state yet.  This implementation does
+   * nothing.
+   *
+   * @param scratch a scratch array from {@link #newScratch()}.
+   */
+  protected void reset(int[] scratch) {
+  }
+
+  /**
    * Advances a state to the state of the next rank.
    *
    * @param state the state to advance.
@@ -310,6 +323,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
       }
       else {
         seek(target, state);
+        reset(scratch);
       }
       stateIndex = target;
     }

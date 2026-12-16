@@ -44,10 +44,10 @@ What the order guarantees comes from exhaustive checks, not a proof. `GrayCodeTe
 
 | Benchmark | Two-change | Lexicographic |
 |-----------|------------|---------------|
-| iterate the 10-permutations of `{1, 1, 2, 2, ..., 6, 6}` (4,082,400 permutations) | about 54 ns per permutation | about 38 ns |
+| iterate the 10-permutations of `{1, 1, 2, 2, ..., 6, 6}` (4,082,400 permutations) | about 51 ns per permutation | about 38 ns |
 | rank and unrank a random 12-permutation of `{1, 1, 2, 2, ..., 10, 10}` (1.9 · 10¹¹ permutations) | about 1.3 µs per pair | about 46 µs |
 
-Iterating takes about 1.4 times as long as lexicographic order, and ranking is about 35 times as fast, because the path through each group is a fixed pattern.
+Iterating takes about 1.3 times as long as lexicographic order and, like it, allocates nothing but each result array; ranking is about 35 times as fast, because the path through each group is a fixed pattern.
 
 ## Further reading
 
