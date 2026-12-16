@@ -99,7 +99,7 @@ still list the results from the first one. `TWO_CHANGE` ranks every step, so its
 
 ## Counting
 
-`exactSize()` on a `Selection` or `Arrangement` counts the results as a `BigInteger` without listing them, so it works
+`bigSize()` on a `Selection` or `Arrangement` counts the results as a `BigInteger` without listing them, so it works
 past `Long.MAX_VALUE`. `longSize()` gives the same count as a `long`.
 
 ```java
@@ -107,12 +107,12 @@ import java.math.BigInteger;
 
 Domain<Integer> domain = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4);
 
-BigInteger combinationCount = domain.choose(6).exactSize();  // 20
-BigInteger permutationCount = domain.arrange(6).exactSize(); // 1490
+BigInteger combinationCount = domain.choose(6).bigSize();  // 20
+BigInteger permutationCount = domain.arrange(6).bigSize(); // 1490
 ```
 
 The `Counts` class counts straight from a domain's `multiplicities()`. `c(k, multiplicities)` and `p(k, multiplicities)` return
-a `long` and throw `ArithmeticException` past `Long.MAX_VALUE`; `exactC` and `exactP` return the exact count as a
+a `long` and throw `ArithmeticException` past `Long.MAX_VALUE`; `bigC` and `bigP` return the exact count as a
 `BigInteger`:
 
 ```java
@@ -120,5 +120,5 @@ import com.xiantrimble.combinatorics.Counts;
 
 int[] multiplicities = domain.multiplicities();          // [4, 3, 2, 1]
 long combinationCount = Counts.c(6, multiplicities);      // 20
-BigInteger exactCount = Counts.exactP(6, multiplicities); // 1490
+BigInteger bigCount = Counts.bigP(6, multiplicities); // 1490
 ```

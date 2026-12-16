@@ -26,7 +26,7 @@ import java.util.Arrays;
  * times that value can appear in a result, as returned by {@link Domain#multiplicities()}.
  * The {@code c} methods count combinations and the {@code p} methods count permutations.
  * They return a {@code long} and throw {@link ArithmeticException} when the count does not
- * fit; {@link #exactC(int, int...)} and {@link #exactP(int, int...)} return the exact count
+ * fit; {@link #bigC(int, int...)} and {@link #bigP(int, int...)} return the exact count
  * as a {@link BigInteger}.
  *
  * @author Christian Trimble
@@ -44,7 +44,7 @@ public final class Counts {
    * @param multiplicity how many times each distinct value can appear.
    * @return the number of combinations of length {@code k}.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
-   *     {@link #exactC(int, int...)} for the exact count.
+   *     {@link #bigC(int, int...)} for the exact count.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
   public static long c(int k, int... multiplicity) {
@@ -61,7 +61,7 @@ public final class Counts {
    * @param to the end index (exclusive) of the range to use.
    * @return the number of combinations of length {@code k} from the range.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
-   *     {@link #exactC(int, int[], int, int)} for the exact count.
+   *     {@link #bigC(int, int[], int, int)} for the exact count.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
   public static long c(int k, int[] multiplicity, int from, int to) {
@@ -101,8 +101,8 @@ public final class Counts {
    * @return the number of combinations of length {@code k}.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactC(int k, int... multiplicity) {
-    return exactC(k, multiplicity, 0, multiplicity.length);
+  public static BigInteger bigC(int k, int... multiplicity) {
+    return bigC(k, multiplicity, 0, multiplicity.length);
   }
 
   /**
@@ -116,7 +116,7 @@ public final class Counts {
    * @return the number of combinations of length {@code k} from the range.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactC(int k, int[] multiplicity, int from, int to) {
+  public static BigInteger bigC(int k, int[] multiplicity, int from, int to) {
     int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return BigInteger.ZERO;
@@ -180,7 +180,7 @@ public final class Counts {
    * @param multiplicity how many times each distinct value can appear.
    * @return the number of permutations of length {@code k}.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
-   *     {@link #exactP(int, int...)} for the exact count.
+   *     {@link #bigP(int, int...)} for the exact count.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
   public static long p(int k, int... multiplicity) {
@@ -197,7 +197,7 @@ public final class Counts {
    * @param to the end index (exclusive) of the range to use.
    * @return the number of permutations of length {@code k} from the range.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
-   *     {@link #exactP(int, int[], int, int)} for the exact count.
+   *     {@link #bigP(int, int[], int, int)} for the exact count.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
   public static long p(int k, int[] multiplicity, int from, int to) {
@@ -243,8 +243,8 @@ public final class Counts {
    * @return the number of permutations of length {@code k}.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactP(int k, int... multiplicity) {
-    return exactP(k, multiplicity, 0, multiplicity.length);
+  public static BigInteger bigP(int k, int... multiplicity) {
+    return bigP(k, multiplicity, 0, multiplicity.length);
   }
 
   /**
@@ -258,7 +258,7 @@ public final class Counts {
    * @return the number of permutations of length {@code k} from the range.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
-  public static BigInteger exactP(int k, int[] multiplicity, int from, int to) {
+  public static BigInteger bigP(int k, int[] multiplicity, int from, int to) {
     int[] r = clamp(k, multiplicity, from, to);
     if(r == null) {
       return BigInteger.ZERO;
@@ -338,7 +338,7 @@ public final class Counts {
    * @param multiplicity how many times each distinct value can appear.
    * @return the number of permutations of every element.
    * @throws ArithmeticException if the count is more than {@link Long#MAX_VALUE}; use
-   *     {@link #exactP(int, int...)} for the exact count.
+   *     {@link #bigP(int, int...)} for the exact count.
    * @throws IllegalArgumentException if a multiplicity is negative.
    */
   public static long pAll(int... multiplicity) {

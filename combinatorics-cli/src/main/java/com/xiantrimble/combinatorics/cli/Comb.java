@@ -254,8 +254,8 @@ public final class Comb implements Callable<Integer> {
     }
     int[] repetitions = given.multiplicities();
     BigInteger total = type == Type.COMBINATION
-        ? Counts.exactC(k, repetitions)
-        : Counts.exactP(k, repetitions);
+        ? Counts.bigC(k, repetitions)
+        : Counts.bigP(k, repetitions);
 
     try {
       if(count) {

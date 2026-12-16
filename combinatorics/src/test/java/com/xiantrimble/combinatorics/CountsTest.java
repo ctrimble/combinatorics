@@ -31,14 +31,14 @@ import org.junit.jupiter.api.Test;
 public class CountsTest {
 
   @Test
-  public void exactCountsMatchKnownValues() {
-    assertEquals(BigInteger.valueOf(10), Counts.exactC(3, 1, 1, 1, 1, 1));
-    assertEquals(BigInteger.valueOf(60), Counts.exactP(3, 1, 1, 1, 1, 1));
-    assertEquals(BigInteger.valueOf(3), Counts.exactP(3, 2, 1));
-    assertEquals(BigInteger.valueOf(2), Counts.exactC(2, 2, 1));
-    assertEquals(BigInteger.ONE, Counts.exactC(0, 3));
-    assertEquals(new BigInteger("51090942171709440000"), Counts.exactP(21, ones(21)));
-    assertEquals(new BigInteger("14226520737620288370"), Counts.exactC(33, ones(67)));
+  public void bigCountsMatchKnownValues() {
+    assertEquals(BigInteger.valueOf(10), Counts.bigC(3, 1, 1, 1, 1, 1));
+    assertEquals(BigInteger.valueOf(60), Counts.bigP(3, 1, 1, 1, 1, 1));
+    assertEquals(BigInteger.valueOf(3), Counts.bigP(3, 2, 1));
+    assertEquals(BigInteger.valueOf(2), Counts.bigC(2, 2, 1));
+    assertEquals(BigInteger.ONE, Counts.bigC(0, 3));
+    assertEquals(new BigInteger("51090942171709440000"), Counts.bigP(21, ones(21)));
+    assertEquals(new BigInteger("14226520737620288370"), Counts.bigC(33, ones(67)));
   }
 
   @Test
@@ -52,14 +52,14 @@ public class CountsTest {
         String label = Arrays.toString(repetition) + " k=" + k;
         assertEquals(combinations, Counts.c(k, repetition), "c " + label);
         assertEquals(permutations, Counts.p(k, repetition), "p " + label);
-        assertEquals(BigInteger.valueOf(combinations), Counts.exactC(k, repetition), "exactC " + label);
-        assertEquals(BigInteger.valueOf(permutations), Counts.exactP(k, repetition), "exactP " + label);
+        assertEquals(BigInteger.valueOf(combinations), Counts.bigC(k, repetition), "bigC " + label);
+        assertEquals(BigInteger.valueOf(permutations), Counts.bigP(k, repetition), "bigP " + label);
       }
     }
   }
 
   @Test
-  public void longCountsMatchExactCountsOrThrow() {
+  public void longCountsMatchBigCountsOrThrow() {
     List<int[]> repetitions = new ArrayList<>();
     for(int n = 55; n <= 70; n++) {
       repetitions.add(ones(n));
@@ -74,8 +74,8 @@ public class CountsTest {
       for(int k = 0; k <= total; k++) {
         String label = repetition.length + " values " + Arrays.toString(repetition) + " k=" + k;
         int length = k;
-        check("c " + label, Counts.exactC(k, repetition), () -> Counts.c(length, repetition));
-        check("p " + label, Counts.exactP(k, repetition), () -> Counts.p(length, repetition));
+        check("c " + label, Counts.bigC(k, repetition), () -> Counts.c(length, repetition));
+        check("p " + label, Counts.bigP(k, repetition), () -> Counts.p(length, repetition));
       }
     }
   }
@@ -105,14 +105,14 @@ public class CountsTest {
   @Test
   public void edgeCases() {
     assertEquals(0, Counts.c(-1, 1, 2));
-    assertEquals(BigInteger.ZERO, Counts.exactP(-1, 1, 2));
+    assertEquals(BigInteger.ZERO, Counts.bigP(-1, 1, 2));
     assertEquals(1, Counts.c(0));
     assertEquals(0, Counts.p(1));
     assertEquals(0, Counts.c(4, 1, 2));
     assertEquals(1, Counts.cAll(3, 2, 1));
     assertEquals(60, Counts.pAll(3, 2, 1));
     assertThrows(IllegalArgumentException.class, () -> Counts.c(1, 1, -1));
-    assertThrows(IllegalArgumentException.class, () -> Counts.exactP(1, -1));
+    assertThrows(IllegalArgumentException.class, () -> Counts.bigP(1, -1));
   }
 
   private static void check(String label, BigInteger exact, java.util.function.LongSupplier count) {

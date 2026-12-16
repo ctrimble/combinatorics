@@ -25,7 +25,7 @@ which compare by identity. Where an API needs a `List`, `asList()` returns an un
 `Integer.MAX_VALUE` results.
 
 Past `Long.MAX_VALUE` results, ranks no longer fit in a `long`, so `longSize()`, `unrank(long)`, `rank(T[])`,
-`listIterator(long)` and `subList(long, long)` throw `ArithmeticException`. `exactSize()` still counts the results, and
+`listIterator(long)` and `subList(long, long)` throw `ArithmeticException`. `bigSize()` still counts the results, and
 `iterator()`, `stream()` and `forEachChange()` still list them from the first one.
 
 ```java

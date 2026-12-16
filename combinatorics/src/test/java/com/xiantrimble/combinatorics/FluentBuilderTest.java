@@ -202,14 +202,14 @@ public class FluentBuilderTest {
   }
 
   @Test
-  public void exactSizeCountsPastLongMaxValue() {
+  public void bigSizeCountsPastLongMaxValue() {
     Domain<Integer> domain = distinct(30);
     BigInteger factorial = BigInteger.ONE;
     for(int i = 2; i <= 30; i++) {
       factorial = factorial.multiply(BigInteger.valueOf(i));
     }
-    assertEquals(factorial, domain.arrangeAll().exactSize());
-    assertEquals(BigInteger.valueOf(6), Domain.of(1, 2, 3, 4).choose(2).exactSize());
+    assertEquals(factorial, domain.arrangeAll().bigSize());
+    assertEquals(BigInteger.valueOf(6), Domain.of(1, 2, 3, 4).choose(2).bigSize());
   }
 
   @Test
@@ -228,7 +228,7 @@ public class FluentBuilderTest {
           ? domain.choose(k).order((CombinationOrder) order)
           : domain.arrange(k).order((PermutationOrder) order);
       assertTrue(supported, order + " was created for k = " + k + " over " + domain + " but is not listed as supported.");
-      assertEquals(order instanceof CombinationOrder ? domain.choose(k).exactSize() : domain.arrange(k).exactSize(),
+      assertEquals(order instanceof CombinationOrder ? domain.choose(k).bigSize() : domain.arrange(k).bigSize(),
           BigInteger.valueOf(combinatoric.longSize()), order + " for k = " + k + " over " + domain);
     } catch(IllegalArgumentException e) {
       assertTrue(!supported, order + " is listed as supported for k = " + k + " over " + domain + ": " + e.getMessage());

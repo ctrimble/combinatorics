@@ -35,7 +35,7 @@ import java.util.Set;
  * <p>
  * {@link #unlimited()}, {@link #multiplicity(int)}, {@link #maxMultiplicity(int)} and
  * {@link #distinctOnly()} change how many times each value can repeat, and go before the order.
- * {@link #domain()} returns the domain as configured, and {@link #exactSize()} counts the
+ * {@link #domain()} returns the domain as configured, and {@link #bigSize()} counts the
  * results even when there are more than {@link Long#MAX_VALUE}.
  *
  * @param <T> the element type.
@@ -81,8 +81,8 @@ public final class Arrangement<T> extends FluentCombinatoric<T, Arrangement<T>> 
    * @return the exact number of permutations.
    */
   @Override
-  public BigInteger exactSize() {
-    return Counts.exactP(k, domain.multiplicities());
+  public BigInteger bigSize() {
+    return Counts.bigP(k, domain.multiplicities());
   }
 
   @Override
