@@ -84,7 +84,7 @@ fit. The message says why, and names the orders that do:
 
 ```java
 Domain.of(1, 1, 2, 2).arrange(3).order(PermutationOrder.MULTISET_SWAP);
-// IllegalArgumentException: MULTISET_SWAP needs every element of the domain, so k must be 4, but k is 3.
+// IllegalArgumentException: MULTISET_SWAP needs every element of the domain, so k must be 4 (or 0, or more than 4, for one empty permutation or none), but k is 3.
 // These orders support this setup: LEXICOGRAPHIC, TWO_CHANGE.
 ```
 
