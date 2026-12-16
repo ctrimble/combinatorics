@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -26,7 +27,10 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -46,7 +50,7 @@ public class DomainTest {
     assertEquals(3, domain.entries().size());
     assertEquals("b", domain.entries().get(0).value());
     assertEquals(3, domain.entries().get(0).multiplicity());
-    assertEquals("[b, b, b, a, c]", domain.toString());
+    assertEquals("[b*3, a, c]", domain.toString());
   }
 
   @Test
@@ -240,6 +244,79 @@ public class DomainTest {
     Arrangement<Integer> arrangement = Domain.of(1, 2, 3).arrange(2).unlimited().maxMultiplicity(1).multiplicity(2).distinctOnly();
     assertEquals(3, selection.longSize());
     assertEquals(6, arrangement.longSize());
+  }
+
+  @Test
+  public void hugeMultiplicitiesHoldNoCopies() {
+    Domain<String> domain = Domain.of("a", "b").multiplicity(Integer.MAX_VALUE);
+    assertEquals(2L * Integer.MAX_VALUE, domain.totalSize());
+    assertEquals("[a*2147483647, b*2147483647]", domain.toString());
+    assertThrows(ArithmeticException.class, () -> domain.asList());
+    assertThrows(ArithmeticException.class, () -> domain.arrangeAll());
+    Combinatoric<String> combinations = Domain.of("a", "b").choose(3).multiplicity(Integer.MAX_VALUE);
+    assertEquals(4, combinations.longSize());
+    assertEquals("[[a, a, a], [a, a, b], [a, b, b], [b, b, b]]", combinations.asList().toString());
+    assertTrue(combinations.toString().contains("[a*2147483647, b*2147483647]"), combinations.toString());
+    assertEquals(BigInteger.valueOf(8), domain.arrange(3).bigSize());
+
+    Domain<String> one = Domain.of("a").multiplicity(Integer.MAX_VALUE);
+    List<String> copies = one.asList();
+    assertEquals(Integer.MAX_VALUE, copies.size());
+    assertEquals("a", copies.get(Integer.MAX_VALUE - 1));
+    assertEquals(0, copies.indexOf("a"));
+    assertEquals(Integer.MAX_VALUE - 1, copies.lastIndexOf("a"));
+    assertTrue(copies.contains("a"));
+    assertEquals(1, one.arrange(5).longSize());
+
+    Domain<Integer> large = Domain.of(1, 2, 3).multiplicity(10_000_000);
+    assertEquals(30_000_000L, large.totalSize());
+    assertEquals("[1*10000000, 2*10000000, 3*10000000]", large.toString());
+    assertEquals(Domain.of(1, 2, 3).multiplicity(10_000_000), large);
+  }
+
+  @Test
+  public void asListIsAViewOfTheExpandedValues() {
+    List<Domain<String>> domains = Arrays.asList(Domain.of("b", "a", "b", "c", "b"), Domain.<String>of(), Domain.of("x"),
+        Domain.of("a", "b", "c").multiplicity(3), Domain.of("p", "q", "q", "r", "r", "r").maxMultiplicity(2));
+    for(Domain<String> domain : domains) {
+      List<String> expected = new ArrayList<String>();
+      for(Domain.Entry<String> entry : domain.entries()) {
+        for(int i = 0; i < entry.multiplicity(); i++) {
+          expected.add(entry.value());
+        }
+      }
+      List<String> view = domain.asList();
+      String label = domain.toString();
+      assertEquals(expected, view, label);
+      assertEquals(view, expected, label);
+      assertEquals(expected.hashCode(), view.hashCode(), label);
+      assertEquals(expected.size(), view.size(), label);
+      assertEquals(expected.toString(), view.toString(), label);
+      for(int i = 0; i < expected.size(); i++) {
+        assertEquals(expected.get(i), view.get(i), label + " " + i);
+      }
+      List<String> iterated = new ArrayList<String>();
+      for(Iterator<String> values = view.iterator(); values.hasNext();) {
+        iterated.add(values.next());
+      }
+      assertEquals(expected, iterated, label);
+      for(String value : Arrays.asList("a", "b", "c", "x", "p", "q", "r", "z")) {
+        assertEquals(expected.indexOf(value), view.indexOf(value), label + " " + value);
+        assertEquals(expected.lastIndexOf(value), view.lastIndexOf(value), label + " " + value);
+        assertEquals(expected.contains(value), view.contains(value), label + " " + value);
+      }
+      assertEquals(-1, view.indexOf(1));
+      assertThrows(IndexOutOfBoundsException.class, () -> view.get(-1));
+      assertThrows(IndexOutOfBoundsException.class, () -> view.get(expected.size()));
+      assertEquals(expected, view.stream().collect(Collectors.toList()), label);
+      assertEquals(new HashSet<String>(expected), new HashSet<String>(view), label);
+    }
+    assertEquals(Arrays.asList("b", "b"), Domain.of("b", "a", "b", "c", "b").asList().subList(1, 3));
+  }
+
+  @Test
+  public void totalSizeIsALong() throws NoSuchMethodException {
+    assertEquals(long.class, Domain.class.getMethod("totalSize").getReturnType());
   }
 
   @SuppressWarnings("unchecked")
