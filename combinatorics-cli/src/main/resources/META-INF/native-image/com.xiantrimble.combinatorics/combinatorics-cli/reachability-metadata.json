@@ -5,6 +5,15 @@
     },
     {
       "type": "java.lang.Integer[][]"
+    },
+    {
+      "type": "java.io.Console",
+      "methods": [
+        {
+          "name": "isTerminal",
+          "parameterTypes": []
+        }
+      ]
     }
   ],
   "resources": [
