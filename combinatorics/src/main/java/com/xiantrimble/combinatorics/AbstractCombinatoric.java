@@ -463,7 +463,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
       return -1;
     }
     Object[] candidate = (Object[])o;
-    if(candidate.length != k || !componentType.isAssignableFrom(candidate.getClass().getComponentType())) {
+    if(candidate.length != k) {
       return -1;
     }
     long index;
