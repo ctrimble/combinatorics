@@ -32,12 +32,12 @@ final class GrayCodeOracle {
    * v unique values with sum s are grouped by the number of copies t of value v - 1, in
    * increasing order, and a group is reversed when t is odd.
    */
-  static List<List<Integer>> revolvingDoor(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.distinct();
+  static <T> List<List<T>> revolvingDoor(Domain<T> domain, int k) {
+    List<T> values = domain.distinct();
     int[] m = domain.multiplicities();
-    List<List<Integer>> result = new ArrayList<List<Integer>>();
+    List<List<T>> result = new ArrayList<List<T>>();
     for(int[] copies : revolvingDoor(m, m.length, k)) {
-      List<Integer> combination = new ArrayList<Integer>();
+      List<T> combination = new ArrayList<T>();
       for(int v = 0; v < m.length; v++) {
         for(int c = 0; c < copies[v]; c++) {
           combination.add(values.get(v));
@@ -74,11 +74,11 @@ final class GrayCodeOracle {
    * first element in domain order, and the rest of the permutations in every odd group
    * are listed in reverse.
    */
-  static List<List<Integer>> reflected(Domain<Integer> domain, int k) {
-    List<Integer> values = domain.distinct();
-    List<List<Integer>> result = new ArrayList<List<Integer>>();
+  static <T> List<List<T>> reflected(Domain<T> domain, int k) {
+    List<T> values = domain.distinct();
+    List<List<T>> result = new ArrayList<List<T>>();
     for(List<Integer> indices : reflected(domain.multiplicities(), k)) {
-      List<Integer> permutation = new ArrayList<Integer>();
+      List<T> permutation = new ArrayList<T>();
       for(int index : indices) {
         permutation.add(values.get(index));
       }
@@ -118,12 +118,17 @@ final class GrayCodeOracle {
    * list the Eades-McKay bit strings that place the peeled value, in reverse for every
    * second permutation of the other elements.
    */
-  static List<List<Integer>> swap(Domain<Integer> domain) {
-    List<Integer> values = domain.distinct();
+  static <T> List<List<T>> swap(Domain<T> domain) {
+    List<T> values = domain.distinct();
     int[] m = domain.multiplicities();
-    List<List<Integer>> result = new ArrayList<List<Integer>>();
+    List<List<T>> result = new ArrayList<List<T>>();
+    if(m.length == 0) {
+      // the empty domain has one permutation, the empty one.
+      result.add(new ArrayList<T>());
+      return result;
+    }
     for(List<Integer> indices : swap(m, 0)) {
-      List<Integer> permutation = new ArrayList<Integer>();
+      List<T> permutation = new ArrayList<T>();
       for(int index : indices) {
         permutation.add(values.get(index));
       }
