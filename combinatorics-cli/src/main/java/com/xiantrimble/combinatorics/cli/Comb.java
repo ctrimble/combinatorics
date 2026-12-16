@@ -143,9 +143,8 @@ public final class Comb implements Callable<Integer> {
   @Option(
       names = {"-d", "--delimiter"},
       paramLabel = "DELIM",
-      defaultValue = "\\t",
       description = "Text between elements in plain output. Accepts the escapes \\t, \\n, "
-          + "\\0 and \\\\. Default: \\t (tab).")
+          + "\\0 and \\\\. Default: \\t (tab). Not used with --json.")
   String delimiter;
 
   @Option(
@@ -210,6 +209,10 @@ public final class Comb implements Callable<Integer> {
 
   @Override
   public Integer call() throws IOException {
+    // JSON output has its own separators, so a delimiter would be ignored.
+    if(json && delimiter != null) {
+      throw new ParameterException(spec.commandLine(), "use --delimiter or --json, not both");
+    }
     List<String> values = elements.isEmpty() ? readLines(in) : elements;
     if(values.isEmpty()) {
       throw new ParameterException(spec.commandLine(),
@@ -271,7 +274,7 @@ public final class Comb implements Callable<Integer> {
         String[] tokens = distinct.toArray(new String[0]);
         ResultFormat format = json
             ? ResultFormat.json(tokens)
-            : ResultFormat.plain(tokens, unescape(delimiter));
+            : ResultFormat.plain(tokens, delimiter != null ? unescape(delimiter) : "\t");
         for(Integer[] result : results) {
           format.write(out, result);
         }

@@ -133,6 +133,17 @@ class CombTest {
   }
 
   @Test
+  void delimiterAndJsonCannotBeCombined() {
+    for(Result result : List.of(
+        run("c", "-k", "2", "-j", "-d", ",", "a", "b", "c"),
+        run("c", "--delimiter", "\\t", "--json", "a", "b"))) {
+      assertEquals(2, result.exitCode());
+      assertEquals("", result.out());
+      assertTrue(result.err().contains("use --delimiter or --json, not both"), result.err());
+    }
+  }
+
+  @Test
   void elementsAreReadFromStandardInputWhenNoneAreGiven() {
     Result result = runWithInput("one\ntwo\r\n\nthree\n", "c", "-k", "2");
     assertEquals(0, result.exitCode());
