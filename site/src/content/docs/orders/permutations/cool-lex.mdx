@@ -11,7 +11,7 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 `PermutationOrder.COOL_LEX` is the prefix shift order of Williams. The first permutation lists the values in reverse domain order, and each permutation after it moves one element to the front, so only a prefix changes.
 
 - **Each step:** moves one element to the front
-- **Domains:** any repeated values; permutations of the whole domain only
+- **Domains:** any repeated values; permutations of the whole domain (k = 0 and a larger k give one empty permutation or none)
 - **Cost:** each step takes time proportional to the shifted prefix; ranking takes up to `O(n² · d)`
 
 ## What it supports

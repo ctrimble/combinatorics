@@ -27,8 +27,10 @@ package com.xiantrimble.combinatorics;
  * string of a list to its end.  The first string is {@code 1^t 0^s}, so the first
  * combination is the first {@code k} values, and each string after it is the string
  * before it with its shortest prefix that ends in {@code 010} or {@code 011} (or the whole
- * string, if there is no such prefix) rotated one position to the right.  Each step
- * therefore changes one or two elements, and like colexicographic order, the combinations
+ * string, if there is no such prefix) rotated one position to the right.  With no like
+ * elements each step therefore exchanges one or two values; with unrestricted repetition the
+ * rotated string is the stars and bars form, so a step can change every value.  Like
+ * colexicographic order, the combinations
  * that only use the first values of a domain come first.
  *
  * <p>

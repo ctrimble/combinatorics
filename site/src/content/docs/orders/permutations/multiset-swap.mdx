@@ -11,7 +11,7 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 `PermutationOrder.MULTISET_SWAP` lists the permutations of every element of a domain, with any repeated values, so that each permutation differs from the one before it by swapping two positions.
 
 - **Each step:** swaps two positions
-- **Domains:** any repeated values; permutations of the whole domain only
+- **Domains:** any repeated values; permutations of the whole domain (k = 0 and a larger k give one empty permutation or none)
 - **Cost:** ranking and unranking take `O(n · d)` for `n` elements and `d` unique values; each step takes `O(n)`
 
 ## What it supports

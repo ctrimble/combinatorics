@@ -1,6 +1,6 @@
 ---
 title: "Cool-lex"
-description: "The cool-lex prefix shift order of Ruskey and Williams: each step rotates a prefix, changing one or two values."
+description: "The cool-lex prefix shift order of Ruskey and Williams: each step rotates a prefix, changing one or two values when no value repeats."
 sidebar:
   order: 6
 ---
@@ -10,7 +10,7 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 
 `CombinationOrder.COOL_LEX` is the prefix shift order of Ruskey and Williams. Written as a bit string, each combination is the one before it with a short prefix rotated one place to the right, so each step changes one or two values and is very cheap to compute.
 
-- **Each step:** rotates a prefix of the bit string, changing one or two values
+- **Each step:** rotates a prefix of the bit string, changing one or two values when no value repeats; with unrestricted repetition a step can change every value
 - **Domains:** no repeated values, or unrestricted repetition
 - **Cost:** ranking takes `O(k)`; each step takes constant time on average
 

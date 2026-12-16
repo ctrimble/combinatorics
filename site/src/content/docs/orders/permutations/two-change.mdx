@@ -1,6 +1,6 @@
 ---
 title: "Two-change"
-description: "A near Gray code for any domain and any length: most steps make one change, a few make two."
+description: "A near Gray code for any domain and any length, up to Long.MAX_VALUE permutations: most steps make one change, a few make two."
 sidebar:
   order: 4
 ---
@@ -11,7 +11,7 @@ import OrderSupport from '../../../../components/OrderSupport.astro';
 `PermutationOrder.TWO_CHANGE` covers the domains and lengths that reflected and multiset swap order reject, including shorter permutations with restricted repetition. A change replaces the value in one position or swaps two positions. Most steps make one change, a few make two, and none make more.
 
 - **Each step:** one change, and rarely two; a change replaces a value or swaps two positions
-- **Domains:** any domain and any length
+- **Domains:** any domain and any length, up to `Long.MAX_VALUE` permutations, because it ranks every step
 - **Cost:** ranking and unranking take `O(k · d)` for `d` unique values; each step takes `O(k)`
 
 ## What it supports
