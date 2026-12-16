@@ -4,34 +4,57 @@
 - **Parent POM**: `/pom.xml` (controls build, dependencies, and plugins)
 - **Core Library**: `/combinatorics/` (main library code)
 - **CLI Tool**: `/combinatorics-cli/` (command-line interface)
-- **Build System**: Maven 3.0+ with Java 17+
+- **Docs site**: `/site/` (Astro project, published to GitHub Pages by `.github/workflows/site.yml`)
+- **Build System**: Maven 3.9.12, run through the Maven wrapper (`./mvnw`), with Java 17+.
+The enforcer rule fails the build on any other Maven version, so use `./mvnw` rather
+than a `mvn` on the PATH.
 
 ## Key Commands
-- Build project: `mvn clean install`
-- Run tests: `mvn test`
-- Generate site documentation: `mvn site`
-- Format POM and Java sources: `mvn format`
-- Run one test: `mvn -pl combinatorics test -Dtest=DomainTest#equalDomainsHaveEqualHashCodes`
+- Build project: `./mvnw clean install`
+- Build as CI does: `./mvnw clean install -Pci`
+- Run tests: `./mvnw test`
+- Format POM and Java sources: `./mvnw format`
+- Run one test: `./mvnw -pl combinatorics test -Dtest=DomainTest#equalDomainsHaveEqualHashCodes`
+- Run the CLI smoke test: `combinatorics-cli/smoke-test.sh java -jar combinatorics-cli/target/comb.jar`
+- Build the docs site (not `mvn site`): `cd site && npm ci && npm run build`; the
+Javadoc it links to comes from `./mvnw -pl combinatorics -am compile javadoc:javadoc`
 - Run benchmarks (JMH options and a name pattern go after `Main`):
   ```
-  mvn -q -pl combinatorics test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/test-classpath.txt
+  ./mvnw -q -pl combinatorics test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/test-classpath.txt
   java -cp "combinatorics/target/test-classes:combinatorics/target/classes:$(cat combinatorics/target/test-classpath.txt)" org.openjdk.jmh.Main PermutationRankBenchmark
   ```
 
 ## Formatting
-- After editing `pom.xml` files or Java sources, run `mvn format` to apply the
+- After editing `pom.xml` files or Java sources, run `./mvnw format` to apply the
 project's formatting. `mvn format` runs the `format` lifecycle phase, which invokes
-the `tidy-maven-plugin` (POM structure) and the `rewrite-maven-plugin`
-(Javadoc/comment alignment) to normalize formatting.
-- Do not hand-format POM or Java files; add valid content and let `mvn format`
-produce the correct formatting, then run `mvn format` before committing.
-- CI runs `mvn clean install -Pci`, which binds the `tidy-maven-plugin:check`
-goal to the `verify` phase and fails the build if a POM is not formatted. Run
-`mvn format` (or `mvn tidy:pom` for POMs only) locally to stay in sync.
+the `tidy-maven-plugin` (POM structure), the `impsort-maven-plugin` (import order)
+and the `rewrite-maven-plugin` (the OpenRewrite recipe in `rewrite.yml`: Javadoc
+alignment and indentation) to normalize formatting.
+- Do not hand-format POM or Java files; add valid content and let `./mvnw format`
+produce the correct formatting, then run `./mvnw format` before committing.
+- CI runs `./mvnw clean install -Pci`. The `ci` profile adds three checks that fail
+the build when `./mvnw format` would change something:
+  - `tidy:check` at `validate`: POM structure
+  - `impsort:check` at `validate`: import order
+  - `rewrite:dryRunNoFork` with `failOnDryRunResults` at `process-test-classes`:
+    the OpenRewrite recipe
+- CI builds on JDK 17, 21 and 25, and runs the CLI smoke test on each.
+
+## Releasing
+- Releases are cut from `v*` tags by `.github/workflows/release.yml`: set the POM
+version to the release version (no `-SNAPSHOT`) and `project.build.outputTimestamp`
+in `/pom.xml` to the release date, commit, tag the commit `v<version>` and push the tag. The workflow builds the native executables, publishes the library
+to Maven Central with `./mvnw deploy -Prelease`, and creates a GitHub Release with
+the executables attached. The CLI is not published to Maven Central.
+- `./mvnw deploy -Prelease -DskipUpload=true` builds and signs the Central bundle
+under `target/central-publishing` without uploading it (signing needs `MAVEN_GPG_KEY`
+and `MAVEN_GPG_PASSPHRASE`).
+- After a release, set the next `-SNAPSHOT` version.
 
 ## Branch Guidelines
 - Branch from `develop` and make logical commits for each group of changes
 - Keep history linear: rebase onto `develop` rather than merging it in
+- `develop` is the only long-lived branch; there is no `master`
 
 ## Important Notes
 - This is a multi-module Maven project with core library and CLI modules
@@ -40,4 +63,3 @@ goal to the `verify` phase and fails the build if a POM is not formatted. Run
 - Tests use JUnit 5; parameterized test classes use `@ParameterizedClass`
 - Benchmarks are JMH classes named `*Benchmark` in the library's test sources
 - CI runs on GitHub Actions (`.github/workflows`)
-- The project uses GitFlow branching strategy (as indicated in pom.xml)
