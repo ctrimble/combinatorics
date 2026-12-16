@@ -14,6 +14,7 @@ on:
       - 'site/**'
       - 'combinatorics/**'
       - 'pom.xml'
+      - '.mvn/**'
       - '.github/workflows/site.yml'
   pull_request:
     branches-ignore: [gh-pages]
@@ -21,6 +22,7 @@ on:
       - 'site/**'
       - 'combinatorics/**'
       - 'pom.xml'
+      - '.mvn/**'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 
@@ -44,7 +46,7 @@ jobs:
           cache: maven
 
       - name: Build the library and its Javadoc
-        run: mvn -B -ntp -pl combinatorics -am compile javadoc:javadoc
+        run: ./mvnw -B -ntp -pl combinatorics -am compile javadoc:javadoc
 
       - name: Generate the order examples from the library
         run: |
