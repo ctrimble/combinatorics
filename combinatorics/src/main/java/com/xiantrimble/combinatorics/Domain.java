@@ -133,7 +133,7 @@ public final class Domain<E> {
    * @param <E> the type of the values.
    * @param values the values that make up this domain.
    * @return a new domain.
-   * @throws NullPointerException if a value is null.
+   * @throws NullPointerException if the array or a value is null.
    * @throws IllegalArgumentException if the only value is a collection or an array of a
    *     primitive type.
    */
@@ -141,6 +141,7 @@ public final class Domain<E> {
   public static <E> Domain<E> of(final E... values) {
     // not @SafeVarargs, so that a call from generic code warns of the Object[] it makes; the
     // suppression above only silences the warning on this declaration.
+    Objects.requireNonNull(values, "values");
     if(values.length == 1 && values[0] instanceof Collection) {
       throw new IllegalArgumentException("Domain.of was given one collection, which would make a domain"
           + " with the collection as its only value; use Domain.copyOf(collection) for its elements");
@@ -172,10 +173,11 @@ public final class Domain<E> {
    * @param <E> the type of the values.
    * @param values the values that make up this domain.
    * @return a new domain.
-   * @throws NullPointerException if a value is null.
+   * @throws NullPointerException if the collection or a value is null.
    */
   @SuppressWarnings("unchecked")
   public static <E> Domain<E> copyOf(final Collection<? extends E> values) {
+    Objects.requireNonNull(values, "values");
     Class<?> common = null;
     boolean same = true;
     for(E value : values) {
@@ -219,10 +221,12 @@ public final class Domain<E> {
    * @param componentType the class of the arrays that results over this domain use.
    * @param values the values that make up this domain.
    * @return a new domain.
-   * @throws NullPointerException if a value is null.
+   * @throws NullPointerException if the class, the collection or a value is null.
    * @throws ClassCastException if a value is not an instance of the component type.
    */
   public static <E> Domain<E> copyOf(final Class<E> componentType, final Collection<? extends E> values) {
+    Objects.requireNonNull(componentType, "componentType");
+    Objects.requireNonNull(values, "values");
     for(E value : values) {
       componentType.cast(value);
     }
@@ -253,8 +257,10 @@ public final class Domain<E> {
    * @param <E> the type of the values.
    * @param componentType the class of the arrays that results over the domain use.
    * @return a collector that builds a domain.
+   * @throws NullPointerException if the class is null.
    */
   public static <E> Collector<E, ?, Domain<E>> toDomain(final Class<E> componentType) {
+    Objects.requireNonNull(componentType, "componentType");
     return Collectors.collectingAndThen(Collectors.<E>toList(), list -> copyOf(componentType, list));
   }
 
@@ -393,8 +399,10 @@ public final class Domain<E> {
    *
    * @param comparator the order of the values.
    * @return a new domain in the order of the comparator.
+   * @throws NullPointerException if the comparator is null.
    */
   public Domain<E> sorted(final Comparator<? super E> comparator) {
+    Objects.requireNonNull(comparator, "comparator");
     final List<Domain.Entry<E>> ordered = new ArrayList<Domain.Entry<E>>(entries);
     ordered.sort(Comparator.comparing(Domain.Entry::value, comparator));
     return new Domain<E>(ordered, componentType);

@@ -16,6 +16,7 @@
 package com.xiantrimble.combinatorics;
 
 import java.math.BigInteger;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -59,9 +60,10 @@ public final class Arrangement<T> extends FluentCombinatoric<T, Arrangement<T>> 
    * @throws IllegalArgumentException if the order does not support this length and domain,
    *     as when the order is {@link PermutationOrder#TWO_CHANGE} and there are more than
    *     {@link Long#MAX_VALUE} permutations; the message says why and names the orders that do.
+   * @throws NullPointerException if the order is null.
    */
   public Combinatoric<T> order(PermutationOrder order) {
-    return order.create(k, domain);
+    return Objects.requireNonNull(order, "order").create(k, domain);
   }
 
   /**
