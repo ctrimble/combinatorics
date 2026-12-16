@@ -233,6 +233,22 @@ class CombTest {
   }
 
   @Test
+  void orderIsCheckedWhenThereIsNothingToList() {
+    Result listed = run("c", "-k", "5", "--order", "bogus", "a", "b");
+    Result counted = run("c", "-k", "5", "--order", "bogus", "-n", "a", "b");
+    assertEquals(2, listed.exitCode());
+    assertEquals("", listed.out());
+    assertTrue(listed.err().contains("unknown combination order 'bogus'"), listed.err());
+    assertEquals(counted.exitCode(), listed.exitCode());
+    assertEquals(counted.err(), listed.err());
+
+    Result unfit = run("p", "-k", "4", "--order", "heap", "a", "a", "b");
+    assertEquals(2, unfit.exitCode());
+    assertEquals("", unfit.out());
+    assertTrue(unfit.err().contains("heap needs values that do not repeat"), unfit.err());
+  }
+
+  @Test
   void orderThatDoesNotFitTheElementsIsAnArgumentError() {
     for(Result result : List.of(
         run("p", "--order", "heap", "a", "a", "b"),

@@ -257,9 +257,12 @@ public final class Comb implements Callable<Integer> {
         ? Counts.bigC(k, repetitions)
         : Counts.bigP(k, repetitions);
 
+    // Check the order before deciding what to print, so a bad name or an order
+    // that does not fit is an argument error whether or not there is anything
+    // to list.
+    checkOrder(given, k, distinct);
     try {
       if(count) {
-        checkOrder(given, k, distinct);
         out.write((total + "\n").getBytes(StandardCharsets.UTF_8));
         out.flush();
       }
@@ -318,7 +321,8 @@ public final class Comb implements Callable<Integer> {
 
   /**
    * Checks the {@code --order} name and that the order fits the input, without
-   * listing anything, for {@code --count}.
+   * listing anything, so it runs for {@code --count} and for inputs with no
+   * results too.
    */
   private void checkOrder(Domain<Integer> given, int k, List<String> elements) {
     if(order == null) {
