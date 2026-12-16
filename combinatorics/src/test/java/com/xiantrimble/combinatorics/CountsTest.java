@@ -222,6 +222,29 @@ public class CountsTest {
     assertThrows("", type, action);
   }
 
+  @Test
+  public void overflowsNameTheCount() {
+    checkOverflow("the number of combinations of length 50 of 100 distinct values with 100 elements in all", "bigC",
+        () -> Counts.c(50, ones(100)));
+    checkOverflow("the number of permutations of length 21 of 21 distinct values with 21 elements in all", "bigP",
+        () -> Counts.p(21, ones(21)));
+    checkOverflow("the number of permutations of every element of 3 distinct values with 90 elements in all", "bigP",
+        () -> Counts.pAll(30, 30, 30));
+    checkOverflow("the number of permutations of every element of 2 distinct values with 4294967294 elements in all",
+        "bigP", () -> Counts.pAll(Integer.MAX_VALUE, Integer.MAX_VALUE));
+  }
+
+  private static void checkOverflow(String count, String exact, Runnable action) {
+    try {
+      action.run();
+      fail(count + " should overflow");
+    }
+    catch(ArithmeticException expected) {
+      assertEquals(count + " is more than " + Long.MAX_VALUE + "; use " + exact + " for the exact count",
+          expected.getMessage());
+    }
+  }
+
   private static void assertThrows(String label, Class<? extends RuntimeException> type, Runnable action) {
     try {
       action.run();
