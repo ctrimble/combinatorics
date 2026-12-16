@@ -93,6 +93,7 @@ import picocli.CommandLine.Spec;
         "  comb p --order heap a b c      # Heap's order, one swap per result",
         "  comb p -k 2 --json x y z       # JSON Lines, one array per line",
         "  comb c -k 3 --count 1 2 3 4 5  # how many, without printing them",
+        "  comb c -k 3 -n -j 1 2 3 4 5    # the same, as {\"count\":10}",
         "  ls | comb c -k 2               # elements from standard input"
     })
 public final class Comb implements Callable<Integer> {
@@ -149,7 +150,8 @@ public final class Comb implements Callable<Integer> {
 
   @Option(
       names = {"-j", "--json"},
-      description = "Print each result as a JSON array of strings, one per line (JSON Lines).")
+      description = "Print each result as a JSON array of strings, one per line (JSON Lines). "
+          + "With --count, print {\"count\":N}.")
   boolean json;
 
   @Option(
@@ -266,7 +268,8 @@ public final class Comb implements Callable<Integer> {
     checkOrder(given, k, distinct);
     try {
       if(count) {
-        out.write((total + "\n").getBytes(StandardCharsets.UTF_8));
+        String text = json ? "{\"count\":" + total + "}\n" : total + "\n";
+        out.write(text.getBytes(StandardCharsets.UTF_8));
         out.flush();
       }
       else if(total.signum() > 0) {
