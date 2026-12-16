@@ -248,6 +248,7 @@
 
   <profiles>
     <profile>
+      <!-- The checks CI adds to the build: run `mvn format` to fix what they report. -->
       <id>ci</id>
       <build>
         <plugins>
@@ -261,6 +262,35 @@
                 <goals>
                   <goal>check</goal>
                 </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>net.revelc.code</groupId>
+            <artifactId>impsort-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>verify-import-order</id>
+                <phase>validate</phase>
+                <goals>
+                  <goal>check</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.openrewrite.maven</groupId>
+            <artifactId>rewrite-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>verify-rewrite-recipes</id>
+                <phase>process-test-classes</phase>
+                <goals>
+                  <goal>dryRunNoFork</goal>
+                </goals>
+                <configuration>
+                  <failOnDryRunResults>true</failOnDryRunResults>
+                </configuration>
               </execution>
             </executions>
           </plugin>
