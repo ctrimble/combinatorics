@@ -16,6 +16,7 @@
 package com.xiantrimble.combinatorics.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -251,6 +252,28 @@ class CombTest {
   }
 
   @Test
+  void orderNamesAreSpelledWithHyphensAndAcceptUnderscores() {
+    assertEquals(run("p", "--order", "steinhaus-johnson-trotter", "a", "b", "c").out(),
+        run("p", "--order", "steinhaus_johnson_trotter", "a", "b", "c").out());
+    assertEquals(run("c", "-k", "2", "-o", "revolving-door", "a", "b", "c").out(),
+        run("c", "-k", "2", "-o", "REVOLVING_DOOR", "a", "b", "c").out());
+
+    Result unknown = run("c", "--order", "bogus", "a", "b");
+    assertTrue(unknown.err().contains("revolving-door, cool-lex, chase, eades-mckay"), unknown.err());
+    Result unfit = run("p", "--order", "steinhaus_johnson_trotter", "a", "a", "b");
+    assertTrue(unfit.err().contains("steinhaus-johnson-trotter needs values that do not repeat"), unfit.err());
+    Result help = run("--help");
+    assertTrue(help.out().contains("steinhaus-johnson-trotter"), help.out());
+    for(Result result : List.of(unknown, unfit, help)) {
+      String text = result.out() + result.err();
+      for(String underscored : List.of("revolving_door", "cool_lex", "eades_mckay", "myrvold_ruskey",
+          "multiset_swap", "steinhaus_johnson_trotter", "two_change")) {
+        assertFalse(text.contains(underscored), text);
+      }
+    }
+  }
+
+  @Test
   void unknownOrderIsAnArgumentError() {
     Result result = run("p", "--order", "bogus", "a", "b", "c");
     assertEquals(2, result.exitCode());
@@ -283,7 +306,7 @@ class CombTest {
       assertEquals(2, result.exitCode());
       assertEquals("", result.out());
       assertTrue(result.err().contains("heap needs values that do not repeat, but 'a' appears 2 times"), result.err());
-      assertTrue(result.err().contains("multiset_swap"), result.err());
+      assertTrue(result.err().contains("multiset-swap"), result.err());
     }
   }
 

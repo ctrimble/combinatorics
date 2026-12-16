@@ -360,8 +360,8 @@ public final class Comb implements Callable<Integer> {
    */
   static String explain(String message, List<String> elements) {
     String result = message;
-    for(String name : new Orders.Candidates()) {
-      result = result.replaceAll("\\b" + name.toUpperCase(java.util.Locale.ROOT) + "\\b", name);
+    for(Enum<?> constant : Orders.constants()) {
+      result = result.replaceAll("\\b" + constant.name() + "\\b", Orders.typedName(constant));
     }
     java.util.regex.Matcher values = java.util.regex.Pattern.compile("\\bvalue (\\d+)").matcher(result);
     StringBuilder named = new StringBuilder();
