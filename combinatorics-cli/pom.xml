@@ -32,7 +32,11 @@
   <description>comb, a command line tool that prints the combinations and permutations of a set of elements, built as a runnable jar and a GraalVM native executable.</description>
 
   <properties>
-    <!-- The CLI is distributed as executables, not as a Maven artifact. -->
+    <!--
+      The CLI is distributed as executables on the GitHub Release, not as a
+      Maven artifact. The release profile's Central publishing leaves it out
+      with excludeArtifacts; this covers a plain maven-deploy-plugin deploy.
+    -->
     <maven.deploy.skip>true</maven.deploy.skip>
 
     <!-- The name of the executable, for both the native image and the runnable jar. -->
