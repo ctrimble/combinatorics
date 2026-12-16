@@ -15,20 +15,18 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.hamcrest.CoreMatchers.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass
+@MethodSource("parameters")
 public class PermutationFunctionTest {
-  @Parameters
   public static List<Object[]> parameters() {
     return Arrays.asList(new Object[][]{
         {2, new int[]{0, 2}, 0, 1, 0},
@@ -58,37 +56,37 @@ public class PermutationFunctionTest {
 
   @Test
   public void checkResult() {
-    assertThat("the correct permutations were returned", Counts.p(k, m, offset, length), equalTo(expected));
+    assertEquals(expected, Counts.p(k, m, offset, length), "the correct permutations were returned");
 
     if(offset == 0 && length == m.length) {
-      assertThat("the correct permutations were returned without offset and length", Counts.p(k, m), equalTo(expected));
+      assertEquals(expected, Counts.p(k, m), "the correct permutations were returned without offset and length");
     }
   }
 
   @Test
   public void checkCompareGreaterThan() {
-    assertThat("greater is bounded properly", Counts.compareP(k, m, offset, length, expected - 1), equalTo(1));
+    assertEquals(1, Counts.compareP(k, m, offset, length, expected - 1), "greater is bounded properly");
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater is bounded properly without offset and length", Counts.compareP(k, m, offset, length, expected - 1), equalTo(1));
+      assertEquals(1, Counts.compareP(k, m, offset, length, expected - 1), "greater is bounded properly without offset and length");
     }
   }
 
   @Test
   public void checkCompareLessThan() {
-    assertThat("less than is bounded properly", Counts.compareP(k, m, offset, length, expected + 1), equalTo(-1));
+    assertEquals(-1, Counts.compareP(k, m, offset, length, expected + 1), "less than is bounded properly");
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater is bounded properly without offset and length", Counts.compareP(k, m, offset, length, expected + 1), equalTo(-1));
+      assertEquals(-1, Counts.compareP(k, m, offset, length, expected + 1), "greater is bounded properly without offset and length");
     }
   }
 
   @Test
   public void checkCompareEqualTo() {
-    assertThat("equality is correct", Counts.compareP(k, m, offset, length, expected), equalTo(0));
+    assertEquals(0, Counts.compareP(k, m, offset, length, expected), "equality is correct");
 
     if(offset == 0 && length == m.length) {
-      assertThat("greater is bounded properly without offset and length", Counts.compareP(k, m, offset, length, expected), equalTo(0));
+      assertEquals(0, Counts.compareP(k, m, offset, length, expected), "greater is bounded properly without offset and length");
     }
   }
 }

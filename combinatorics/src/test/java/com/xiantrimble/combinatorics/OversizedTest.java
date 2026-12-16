@@ -15,11 +15,11 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.Spliterator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Collections with more than {@link Long#MAX_VALUE} elements iterate, stream and walk from
@@ -111,42 +111,42 @@ public class OversizedTest {
   private static void checkPrefix(Combinatoric<Integer> collection) {
     String label = collection.toString();
     AbstractIndexedCombinatoric<Integer> indexed = (AbstractIndexedCombinatoric<Integer>)collection;
-    assertTrue(label, collection.exactSize().bitLength() > 63);
+    assertTrue(collection.exactSize().bitLength() > 63, label);
     List<Integer[]> prefix = new ArrayList<Integer[]>();
     CombinatoricIterator<Integer> iterator = collection.iterator();
     for(int i = 0; i < PREFIX; i++) {
-      assertTrue(label, iterator.hasNext());
-      assertEquals(label, i, iterator.nextLongIndex());
+      assertTrue(iterator.hasNext(), label);
+      assertEquals(i, iterator.nextLongIndex(), label);
       prefix.add(iterator.next());
     }
     // distinct elements of the collection.
     Set<List<Integer>> seen = new HashSet<List<Integer>>();
     int[] multiplicities = indexed.domain.multiplicities();
     for(Integer[] element : prefix) {
-      assertTrue(label, seen.add(Arrays.asList(element)));
-      assertTrue(label + " " + Arrays.toString(element), collection.contains(element));
+      assertTrue(seen.add(Arrays.asList(element)), label);
+      assertTrue(collection.contains(element), label + " " + Arrays.toString(element));
       int[] used = new int[multiplicities.length];
       for(int i = 0; i < element.length; i++) {
-        assertTrue(label, ++used[element[i]] <= multiplicities[element[i]]);
+        assertTrue(++used[element[i]] <= multiplicities[element[i]], label);
         if(indexed.isCombination() && i > 0) {
-          assertTrue(label, element[i - 1] <= element[i]);
+          assertTrue(element[i - 1] <= element[i], label);
         }
       }
     }
     // the first element has no predecessor.
     int[] state = new int[indexed.k];
     indexed.first(state);
-    assertArrayEquals(label, prefix.get(0), indexed.toElement(state));
-    assertFalse(label, indexed.predecessor(state, indexed.newScratch()));
+    assertArrayEquals(prefix.get(0), indexed.toElement(state), label);
+    assertFalse(indexed.predecessor(state, indexed.newScratch()), label);
     // the iterator moves back over the same elements.
     for(int i = PREFIX - 1; i >= 0; i--) {
-      assertArrayEquals(label, prefix.get(i), iterator.previous());
+      assertArrayEquals(prefix.get(i), iterator.previous(), label);
     }
-    assertFalse(label, iterator.hasPrevious());
+    assertFalse(iterator.hasPrevious(), label);
     // streams and walks list the same elements.
     List<Integer[]> streamed = collection.stream().limit(PREFIX).collect(Collectors.toList());
     for(int i = 0; i < PREFIX; i++) {
-      assertArrayEquals(label, prefix.get(i), streamed.get(i));
+      assertArrayEquals(prefix.get(i), streamed.get(i), label);
     }
     int[] visits = {0};
     try {
@@ -184,9 +184,9 @@ public class OversizedTest {
     catch(Stop expected) {
       // the walk has no end in practice.
     }
-    assertFalse(label, collection.isEmpty());
-    assertEquals(label, 0, collection.spliterator().characteristics() & Spliterator.SIZED);
-    assertTrue(label, label.contains(collection.exactSize().toString()));
+    assertFalse(collection.isEmpty(), label);
+    assertEquals(0, collection.spliterator().characteristics() & Spliterator.SIZED, label);
+    assertTrue(label.contains(collection.exactSize().toString()), label);
   }
 
   @Test
@@ -210,8 +210,8 @@ public class OversizedTest {
       permutations.longSize();
     }
     catch(ArithmeticException expected) {
-      assertTrue(expected.getMessage(), expected.getMessage().contains("51090942171709440000 permutations"));
-      assertTrue(expected.getMessage(), expected.getMessage().contains("exactSize()"));
+      assertTrue(expected.getMessage().contains("51090942171709440000 permutations"), expected.getMessage());
+      assertTrue(expected.getMessage().contains("exactSize()"), expected.getMessage());
     }
   }
 
@@ -260,7 +260,7 @@ public class OversizedTest {
       fail("expected ArithmeticException");
     }
     catch(ArithmeticException expected) {
-      assertTrue(expected.getMessage(), expected.getMessage().contains("LEXICOGRAPHIC"));
+      assertTrue(expected.getMessage().contains("LEXICOGRAPHIC"), expected.getMessage());
     }
   }
 
@@ -287,7 +287,7 @@ public class OversizedTest {
           AbstractIndexedCombinatoric<Integer> indexed = (AbstractIndexedCombinatoric<Integer>)collection;
           int[] first = new int[k];
           indexed.first(first);
-          assertArrayEquals(collection.toString(), collection.unrank(0), indexed.toElement(first));
+          assertArrayEquals(collection.unrank(0), indexed.toElement(first), collection.toString());
           checked++;
         }
       }

@@ -15,10 +15,10 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Random;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the cool-lex orders against their definitions: combinations against the
@@ -156,7 +156,7 @@ public class CoolLexTest {
         for(List<Integer> combination : list(new CoolLexCombinations<Integer>(k, range(n)))) {
           actual.add(setBits(combination, n));
         }
-        assertEquals("n=" + n + " k=" + k, expected, actual);
+        assertEquals(expected, actual, "n=" + n + " k=" + k);
       }
     }
   }
@@ -171,7 +171,7 @@ public class CoolLexTest {
         for(List<Integer> combination : list(new CoolLexCombinations<Integer>(k, domain))) {
           actual.add(starsAndBars(combination, n));
         }
-        assertEquals("n=" + n + " k=" + k, expected, actual);
+        assertEquals(expected, actual, "n=" + n + " k=" + k);
       }
     }
   }
@@ -200,8 +200,7 @@ public class CoolLexTest {
       for(int k = 0; k <= n; k++) {
         List<List<Integer>> combinations = list(new CoolLexCombinations<Integer>(k, range(n)));
         for(int i = 1; i < combinations.size(); i++) {
-          assertTrue("n=" + n + " k=" + k + " at " + i,
-              prefixRotation(setBits(combinations.get(i - 1), n), setBits(combinations.get(i), n)));
+          assertTrue(prefixRotation(setBits(combinations.get(i - 1), n), setBits(combinations.get(i), n)), "n=" + n + " k=" + k + " at " + i);
         }
       }
     }
@@ -261,7 +260,7 @@ public class CoolLexTest {
       }
       List<List<Integer>> expected = williams(m);
       List<List<Integer>> actual = list(new CoolLexPermutations<Integer>(values.length, values));
-      assertEquals(Arrays.toString(m), expected, actual);
+      assertEquals(expected, actual, Arrays.toString(m));
     }
   }
 
@@ -281,7 +280,7 @@ public class CoolLexTest {
           moved.addAll(a.subList(t + 1, a.size()));
           shifted = moved.equals(b);
         }
-        assertTrue(Arrays.toString(m) + " at " + i, shifted);
+        assertTrue(shifted, Arrays.toString(m) + " at " + i);
       }
     }
   }
@@ -300,7 +299,7 @@ public class CoolLexTest {
           }
           actual.add(bits.toString());
         }
-        assertEquals("s=" + s + " t=" + t, coolLexBitstrings(s, t), actual);
+        assertEquals(coolLexBitstrings(s, t), actual, "s=" + s + " t=" + t);
       }
     }
   }

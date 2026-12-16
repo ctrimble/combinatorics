@@ -15,10 +15,11 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,7 +27,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Random;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the minimal change property of the Gray code orders, and their ranking on domains
@@ -108,8 +109,7 @@ public class GrayCodeTest {
         List<Integer[]> elements = list(combinations);
         assertEquals(combinations.longSize(), elements.size());
         for(int i = 1; i < elements.size(); i++) {
-          assertTrue(Arrays.toString(m) + " k=" + k + " at " + i,
-              oneExchange(elements.get(i - 1), elements.get(i), m.length));
+          assertTrue(oneExchange(elements.get(i - 1), elements.get(i), m.length), Arrays.toString(m) + " k=" + k + " at " + i);
         }
       }
     }
@@ -127,7 +127,7 @@ public class GrayCodeTest {
         for(Integer[] element : combinations) {
           actual.add(Arrays.asList(element));
         }
-        assertEquals(Arrays.toString(m) + " k=" + k, expected, actual);
+        assertEquals(expected, actual, Arrays.toString(m) + " k=" + k);
       }
     }
   }
@@ -179,7 +179,7 @@ public class GrayCodeTest {
       for(int k = 0; k <= n; k++) {
         List<Integer[]> elements = list(new ReflectedPermutations<Integer>(k, values));
         for(int i = 1; i < elements.size(); i++) {
-          assertTrue("n=" + n + " k=" + k + " at " + i, oneChangeOrSwap(elements.get(i - 1), elements.get(i)));
+          assertTrue(oneChangeOrSwap(elements.get(i - 1), elements.get(i)), "n=" + n + " k=" + k + " at " + i);
         }
       }
     }
@@ -226,7 +226,7 @@ public class GrayCodeTest {
         for(Integer[] element : new ReflectedPermutations<Integer>(k, domain)) {
           actual.add(Arrays.asList(element));
         }
-        assertEquals(Arrays.toString(m) + " k=" + k, expected, actual);
+        assertEquals(expected, actual, Arrays.toString(m) + " k=" + k);
       }
     }
   }
@@ -353,7 +353,7 @@ public class GrayCodeTest {
       for(int i = 0; i < elements.size(); i++) {
         assertEquals(i, permutations.rank(elements.get(i)));
         if(i > 0) {
-          assertTrue(Arrays.toString(m) + " at " + i, oneSwap(elements.get(i - 1), elements.get(i)));
+          assertTrue(oneSwap(elements.get(i - 1), elements.get(i)), Arrays.toString(m) + " at " + i);
         }
       }
     }
@@ -373,13 +373,13 @@ public class GrayCodeTest {
       for(Integer[] element : permutations) {
         forward.add(Arrays.asList(element));
       }
-      assertEquals(Arrays.toString(m), expected, forward);
+      assertEquals(expected, forward, Arrays.toString(m));
       List<List<Integer>> backward = new ArrayList<List<Integer>>();
       ListIterator<Integer[]> iterator = permutations.listIterator(expected.size());
       while(iterator.hasPrevious()) {
         backward.add(0, Arrays.asList(iterator.previous()));
       }
-      assertEquals(Arrays.toString(m), expected, backward);
+      assertEquals(expected, backward, Arrays.toString(m));
     }
   }
 
@@ -424,9 +424,9 @@ public class GrayCodeTest {
     checkLargeRanks(new MultisetSwapPermutations<Integer>(skewed.length, skewed), 8);
   }
 
-  @Test(expected = ArithmeticException.class)
+  @Test
   public void swapRejectsLongSizePastLongMaxValue() {
-    new MultisetSwapPermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).multiplicity(2)).longSize();
+    assertThrows(ArithmeticException.class, () -> new MultisetSwapPermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).multiplicity(2)).longSize());
   }
 
   /**
@@ -512,21 +512,21 @@ public class GrayCodeTest {
         String label = Arrays.toString(m) + " k=" + k;
         Combinatoric<Integer> permutations = new TwoChangePermutations<Integer>(k, domain);
         List<Integer[]> elements = list(permutations);
-        assertEquals(label, Counts.p(k, m), permutations.longSize());
-        assertEquals(label, permutations.longSize(), elements.size());
+        assertEquals(Counts.p(k, m), permutations.longSize(), label);
+        assertEquals(permutations.longSize(), elements.size(), label);
         java.util.Set<List<Integer>> actual = new java.util.HashSet<List<Integer>>();
         for(Integer[] element : elements) {
           actual.add(Arrays.asList(element));
         }
-        assertEquals(label, new java.util.HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), actual);
-        assertEquals(label, elements.size(), actual.size());
+        assertEquals(new java.util.HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), actual, label);
+        assertEquals(elements.size(), actual.size(), label);
         for(int i = 0; i < elements.size(); i++) {
-          assertEquals(label, i, permutations.rank(elements.get(i)));
+          assertEquals(i, permutations.rank(elements.get(i)), label);
           if(i > 0) {
             int changes = changes(elements.get(i - 1), elements.get(i));
-            assertTrue(label + " at " + i, changes >= 1 && changes <= 2);
+            assertTrue(changes >= 1 && changes <= 2, label + " at " + i);
             if(changes == 2) {
-              assertTrue(label + ": two changes at full length", k < total);
+              assertTrue(k < total, label + ": two changes at full length");
               twoChangeSteps++;
             }
             steps++;
@@ -619,8 +619,8 @@ public class GrayCodeTest {
     checkLargeRanks(new TwoChangePermutations<Integer>(5000, skewed), 14);
   }
 
-  @Test(expected = ArithmeticException.class)
+  @Test
   public void twoChangeRejectsMoreThanLongMaxValuePermutations() {
-    new TwoChangePermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).multiplicity(2));
+    assertThrows(ArithmeticException.class, () -> new TwoChangePermutations<Integer>(28, Domain.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13).multiplicity(2)));
   }
 }

@@ -15,16 +15,17 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks that {@link Combinatoric#forEachChange(Visitor)} visits the elements of every order,
@@ -70,9 +71,9 @@ public class ForEachChangeTest {
     @Override
     public void interchange(int i, int j) {
       interchanges++;
-      assertTrue("an interchange names the smaller position first", i < j);
-      assertEquals("the value now at i was at j before the interchange", replayed[j], live[i]);
-      assertEquals("the value now at j was at i before the interchange", replayed[i], live[j]);
+      assertTrue(i < j, "an interchange names the smaller position first");
+      assertEquals(replayed[j], live[i], "the value now at i was at j before the interchange");
+      assertEquals(replayed[i], live[j], "the value now at j was at i before the interchange");
       Integer value = replayed[i];
       replayed[i] = replayed[j];
       replayed[j] = value;
@@ -82,16 +83,16 @@ public class ForEachChangeTest {
     @Override
     public void replace(int i, Integer oldValue, Integer newValue) {
       replaces++;
-      assertEquals("oldValue is the value that was replaced", replayed[i], oldValue);
-      assertFalse("a replace changes the value", newValue.equals(oldValue));
-      assertEquals("the state holds the new value", newValue, live[i]);
+      assertEquals(replayed[i], oldValue, "oldValue is the value that was replaced");
+      assertFalse(newValue.equals(oldValue), "a replace changes the value");
+      assertEquals(newValue, live[i], "the state holds the new value");
       replayed[i] = newValue;
       step.append('r');
     }
 
     @Override
     public void visit() {
-      assertEquals("the live state matches the changes", Arrays.asList(replayed), Arrays.asList(live));
+      assertEquals(Arrays.asList(replayed), Arrays.asList(live), "the live state matches the changes");
       elements.add(Arrays.asList(Arrays.copyOf(replayed, replayed.length)));
       steps.add(step.toString());
       step.setLength(0);
@@ -153,11 +154,11 @@ public class ForEachChangeTest {
         for(Combinatoric<Integer> combinatoric : allOrders(domain, k)) {
           String label = combinatoric.getClass().getSimpleName() + " k=" + k + " " + domain;
           Recorder recorder = run(combinatoric);
-          assertEquals(label, list(combinatoric), recorder.elements);
-          assertEquals(label, combinatoric.isEmpty() ? 0 : 1, recorder.initializes);
+          assertEquals(list(combinatoric), recorder.elements, label);
+          assertEquals(combinatoric.isEmpty() ? 0 : 1, recorder.initializes, label);
           for(int i = 1; i < recorder.steps.size(); i++) {
             String step = recorder.steps.get(i);
-            assertTrue(label + " step " + i + " is one interchange or only replaces: " + step, step.equals("x") || step.matches("r+"));
+            assertTrue(step.equals("x") || step.matches("r+"), label + " step " + i + " is one interchange or only replaces: " + step);
           }
           checked++;
         }
@@ -277,9 +278,9 @@ public class ForEachChangeTest {
     assertEquals(Arrays.asList(Arrays.<Integer>asList()), recorder.elements);
   }
 
-  @Test(expected = NullPointerException.class)
+  @Test
   public void forEachChangeNeedsAVisitor() {
-    Domain.of(1, 2).arrange(2).forEachChange(null);
+    assertThrows(NullPointerException.class, () -> Domain.of(1, 2).arrange(2).forEachChange(null));
   }
 
   @Test
@@ -389,7 +390,7 @@ public class ForEachChangeTest {
         Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.REVOLVING_DOOR).subList(2, 7))) {
       final List<List<Integer>> visited = new ArrayList<List<Integer>>();
       combinatoric.forEachChange(Visitor.of(state -> visited.add(Arrays.asList(state.clone()))));
-      assertEquals(combinatoric.toString(), list(combinatoric), visited);
+      assertEquals(list(combinatoric), visited, combinatoric.toString());
     }
   }
 
@@ -401,8 +402,8 @@ public class ForEachChangeTest {
     assertEquals(list(Domain.of(1, 2, 3).choose(2)), visited);
   }
 
-  @Test(expected = NullPointerException.class)
+  @Test
   public void visitorOfRejectsANullAction() {
-    Visitor.of(null);
+    assertThrows(NullPointerException.class, () -> Visitor.of(null));
   }
 }

@@ -16,17 +16,17 @@
 package com.xiantrimble.combinatorics;
 
 import static com.xiantrimble.combinatorics.LexicographicCombinationsIndexOfTest.Element.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.Collection;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass
+@MethodSource("parameters")
 public class LexicographicCombinationsIndexOfTest {
   public static enum Element {
     ONE,
@@ -51,7 +51,6 @@ public class LexicographicCombinationsIndexOfTest {
     }
   }
 
-  @Parameters
   public static Collection<Object[]> parameters() {
     return Arrays.asList(new Object[][]{
         {combinations(1, ONE)},

@@ -16,12 +16,12 @@
 package com.xiantrimble.combinatorics;
 
 import static com.xiantrimble.combinatorics.Utils.list;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public abstract class AbstractPermutationsIteratorTest
 {
@@ -381,13 +381,13 @@ public abstract class AbstractPermutationsIteratorTest
     testList.addAll(expected);
     testList.removeAll(actual);
 
-    assertEquals("Elements are missing.", new ArrayList<List<Integer>>(), testList);
+    assertEquals(new ArrayList<List<Integer>>(), testList, "Elements are missing.");
 
     testList.clear();
     testList.addAll(actual);
     testList.removeAll(expected);
 
-    assertEquals("Extra elements found.", new ArrayList<List<Integer>>(), testList);
+    assertEquals(new ArrayList<List<Integer>>(), testList, "Extra elements found.");
   }
 
   public abstract List<List<Integer>> createPermutations(

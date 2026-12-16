@@ -15,10 +15,9 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static org.hamcrest.CoreMatchers.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public abstract class AbstractIndexOfTest {
   public static enum Element {
@@ -49,7 +48,7 @@ public abstract class AbstractIndexOfTest {
     for(Element[] element : combinatoric) {
       long index = combinatoric.rank(element);
       Element[] roundTrip = combinatoric.unrank(index);
-      assertThat(String.format("indexOf is the inverse of get at %d", index), roundTrip, is(element));
+      assertArrayEquals(element, roundTrip, String.format("indexOf is the inverse of get at %d", index));
     }
   }
 
