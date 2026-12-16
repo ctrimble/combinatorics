@@ -111,7 +111,7 @@ public class OversizedTest {
   private static void checkPrefix(Combinatoric<Integer> collection) {
     String label = collection.toString();
     AbstractIndexedCombinatoric<Integer> indexed = (AbstractIndexedCombinatoric<Integer>)collection;
-    assertTrue(collection.exactSize().bitLength() > 63, label);
+    assertTrue(collection.bigSize().bitLength() > 63, label);
     List<Integer[]> prefix = new ArrayList<Integer[]>();
     CombinatoricIterator<Integer> iterator = collection.iterator();
     for(int i = 0; i < PREFIX; i++) {
@@ -186,7 +186,7 @@ public class OversizedTest {
     }
     assertFalse(collection.isEmpty(), label);
     assertEquals(0, collection.spliterator().characteristics() & Spliterator.SIZED, label);
-    assertTrue(label.contains(collection.exactSize().toString()), label);
+    assertTrue(label.contains(collection.bigSize().toString()), label);
   }
 
   @Test
@@ -211,15 +211,15 @@ public class OversizedTest {
     }
     catch(ArithmeticException expected) {
       assertTrue(expected.getMessage().contains("51090942171709440000 permutations"), expected.getMessage());
-      assertTrue(expected.getMessage().contains("exactSize()"), expected.getMessage());
+      assertTrue(expected.getMessage().contains("bigSize()"), expected.getMessage());
     }
   }
 
   @Test
-  public void exactSizeCountsWithoutCreating() {
-    assertEquals(new BigInteger("51090942171709440000"), distinct(21).arrangeAll().exactSize());
-    assertEquals(new BigInteger("51090942171709440000"), distinct(21).arrangeAll().order(PermutationOrder.HEAP).exactSize());
-    assertEquals(Counts.exactC(35, distinct(70).multiplicities()), distinct(70).choose(35).order(CombinationOrder.CHASE).exactSize());
+  public void bigSizeCountsWithoutCreating() {
+    assertEquals(new BigInteger("51090942171709440000"), distinct(21).arrangeAll().bigSize());
+    assertEquals(new BigInteger("51090942171709440000"), distinct(21).arrangeAll().order(PermutationOrder.HEAP).bigSize());
+    assertEquals(Counts.bigC(35, distinct(70).multiplicities()), distinct(70).choose(35).order(CombinationOrder.CHASE).bigSize());
   }
 
   @Test

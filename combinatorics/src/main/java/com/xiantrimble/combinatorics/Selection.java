@@ -35,7 +35,7 @@ import java.util.Set;
  * <p>
  * {@link #unlimited()}, {@link #multiplicity(int)}, {@link #maxMultiplicity(int)} and
  * {@link #distinctOnly()} change how many times each value can repeat, and go before the order.
- * {@link #domain()} returns the domain as configured, and {@link #exactSize()} counts the
+ * {@link #domain()} returns the domain as configured, and {@link #bigSize()} counts the
  * results even when there are more than {@link Long#MAX_VALUE}.
  *
  * @param <T> the element type.
@@ -79,8 +79,8 @@ public final class Selection<T> extends FluentCombinatoric<T, Selection<T>> {
    * @return the exact number of combinations.
    */
   @Override
-  public BigInteger exactSize() {
-    return Counts.exactC(k, domain.multiplicities());
+  public BigInteger bigSize() {
+    return Counts.bigC(k, domain.multiplicities());
   }
 
   @Override

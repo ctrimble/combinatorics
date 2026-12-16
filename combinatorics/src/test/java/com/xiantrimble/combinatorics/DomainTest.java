@@ -192,19 +192,19 @@ public class DomainTest {
   }
 
   @Test
-  public void exactSizeMatchesLongSize() {
+  public void bigSizeMatchesLongSize() {
     Domain<Integer> domain = Domain.of(1, 1, 2, 3, 3, 3);
     for(CombinationOrder order : domain.choose(3).supportedOrders()) {
       Combinatoric<Integer> combinations = domain.choose(3).order(order);
-      assertEquals(BigInteger.valueOf(combinations.longSize()), combinations.exactSize(), order.name());
-      assertEquals(BigInteger.valueOf(2), combinations.subList(1, 3).exactSize());
+      assertEquals(BigInteger.valueOf(combinations.longSize()), combinations.bigSize(), order.name());
+      assertEquals(BigInteger.valueOf(2), combinations.subList(1, 3).bigSize());
     }
     for(PermutationOrder order : domain.arrange(3).supportedOrders()) {
       Combinatoric<Integer> permutations = domain.arrange(3).order(order);
-      assertEquals(BigInteger.valueOf(permutations.longSize()), permutations.exactSize(), order.name());
+      assertEquals(BigInteger.valueOf(permutations.longSize()), permutations.bigSize(), order.name());
     }
-    assertEquals(BigInteger.valueOf(domain.choose(3).longSize()), domain.choose(3).exactSize());
-    assertEquals(BigInteger.valueOf(domain.arrange(3).longSize()), domain.arrange(3).exactSize());
+    assertEquals(BigInteger.valueOf(domain.choose(3).longSize()), domain.choose(3).bigSize());
+    assertEquals(BigInteger.valueOf(domain.arrange(3).longSize()), domain.arrange(3).bigSize());
   }
 
   @Test

@@ -49,7 +49,7 @@ import java.util.stream.StreamSupport;
  * <p>
  * A collection can have more than {@link Long#MAX_VALUE} elements.  Then
  * {@link #iterator()}, {@link #stream()} and {@link #forEachChange(Visitor)} still list the
- * elements from the first one, {@link #exactSize()} counts them and
+ * elements from the first one, {@link #bigSize()} counts them and
  * {@link #contains(Object[])} checks them, while the methods that need the size or a rank
  * throw {@link ArithmeticException}.
  * 
@@ -78,7 +78,7 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * 
    * @return the number of elements in this combinatoric collection.
    * @throws ArithmeticException if this collection has more than {@link Long#MAX_VALUE}
-   *     elements; {@link #exactSize()} counts them.
+   *     elements; {@link #bigSize()} counts them.
    */
   public long longSize();
 
@@ -88,7 +88,7 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    *
    * @return the number of elements in this combinatoric collection.
    */
-  default BigInteger exactSize() {
+  default BigInteger bigSize() {
     return BigInteger.valueOf(longSize());
   }
 

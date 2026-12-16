@@ -119,8 +119,8 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * {@inheritDoc}
    */
   @Override
-  public BigInteger exactSize() {
-    return oversized ? computeExactSize(k, domain) : BigInteger.valueOf(size);
+  public BigInteger bigSize() {
+    return oversized ? computeBigSize(k, domain) : BigInteger.valueOf(size);
   }
 
   /**
@@ -153,10 +153,10 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   protected final void requireLongSize() {
     if(oversized) {
-      throw new ArithmeticException("There are " + computeExactSize(k, domain)
+      throw new ArithmeticException("There are " + computeBigSize(k, domain)
           + (isCombination() ? " combinations" : " permutations") + ", more than the " + Long.MAX_VALUE
           + " that can be indexed; visit them with iterator(), stream() or forEachChange(), and"
-          + " count them with exactSize().");
+          + " count them with bigSize().");
     }
   }
 
@@ -203,7 +203,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public String toString() {
-    return getClass().getSimpleName() + "[k=" + k + ", domain=" + given + ", size=" + exactSize() + "]";
+    return getClass().getSimpleName() + "[k=" + k + ", domain=" + given + ", size=" + bigSize() + "]";
   }
 
   /**
@@ -254,9 +254,9 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    * @param domain the domain to operate on.
    * @return the exact size of the result.
    */
-  protected BigInteger computeExactSize(int k, Domain<T> domain) {
+  protected BigInteger computeBigSize(int k, Domain<T> domain) {
     int[] multiplicities = domain.multiplicities();
-    return isCombination() ? Counts.exactC(k, multiplicities) : Counts.exactP(k, multiplicities);
+    return isCombination() ? Counts.bigC(k, multiplicities) : Counts.bigP(k, multiplicities);
   }
 
   protected abstract class AbstractCombinatoricIterator

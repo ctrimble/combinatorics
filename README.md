@@ -538,7 +538,7 @@ List<Integer[]> firstTen = combinations.subList(0L, 10L).asList();
 
 ### Counting Combinations and Permutations
 
-`exactSize()` counts the combinations or permutations as a `BigInteger`, without
+`bigSize()` counts the combinations or permutations as a `BigInteger`, without
 iterating, so it works past `Long.MAX_VALUE`:
 
 ```java
@@ -547,8 +547,8 @@ import java.math.BigInteger;
 
 Domain<Integer> domain = Domain.of(1, 1, 1, 1, 2, 2, 2, 3, 3, 4);
 
-BigInteger combinationCount = domain.choose(6).exactSize();
-BigInteger permutationCount = domain.arrange(6).exactSize();
+BigInteger combinationCount = domain.choose(6).bigSize();
+BigInteger permutationCount = domain.arrange(6).bigSize();
 ```
 
 `longSize()` gives the same count as a `long`. Ranks are `long`s too, so past
@@ -571,13 +571,13 @@ List<Integer[]> firstFive = twentyOne.arrangeAll().stream().limit(5).collect(Col
 
 The `Counts` class counts straight from a domain's `multiplicities()`, without
 building a list. `c(k, multiplicities)` and `p(k, multiplicities)` return a `long`
-and throw `ArithmeticException` past `Long.MAX_VALUE`, while `exactC` and
-`exactP` return the exact count as a `BigInteger`:
+and throw `ArithmeticException` past `Long.MAX_VALUE`, while `bigC` and
+`bigP` return the exact count as a `BigInteger`:
 
 ```java
 import com.xiantrimble.combinatorics.Counts;
 
 int[] multiplicities = domain.multiplicities();          // [4, 3, 2, 1]
 long combinationCount = Counts.c(6, multiplicities);      // 20
-BigInteger exactCount = Counts.exactP(6, multiplicities); // 1490
+BigInteger bigCount = Counts.bigP(6, multiplicities); // 1490
 ```

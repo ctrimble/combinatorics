@@ -94,7 +94,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     super(k, domain);
     if(oversized) {
       throw new ArithmeticException("Two-change order ranks every step, so it cannot list the "
-          + computeExactSize(k, this.domain) + " permutations, more than " + Long.MAX_VALUE
+          + computeBigSize(k, this.domain) + " permutations, more than " + Long.MAX_VALUE
           + "; use another order, such as LEXICOGRAPHIC, to visit them.");
     }
     this.levelCount = levelCounts(domainRepetition);
