@@ -121,7 +121,7 @@ public class MyrvoldRuskeyPermutationsTest {
         assertEquals(expected, actual, "n=" + n + " k=" + k);
         // a bijection onto the k-permutations of a set.
         assertEquals(expected.size(), new HashSet<List<Integer>>(actual).size());
-        assertEquals(new HashSet<List<Integer>>(OrderingOracleTest.enumerate(domain, k, true)), new HashSet<List<Integer>>(actual));
+        assertEquals(new HashSet<List<Integer>>(CombinatoricContract.enumerate(domain, k, true)), new HashSet<List<Integer>>(actual));
         for(int r = 0; r < actual.size(); r++) {
           Integer[] element = actual.get(r).toArray(new Integer[k]);
           assertEquals(r, permutations.rank(element));

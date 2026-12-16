@@ -26,7 +26,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Random;
-import java.util.Spliterator;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
@@ -120,7 +119,7 @@ public class HeapPermutationsTest {
       Domain<Integer> domain = Domain.of(values(n));
       for(int k = 0; k <= n; k++) {
         List<List<Integer>> actual = list(new HeapPermutations<Integer>(k, domain));
-        List<List<Integer>> expected = OrderingOracleTest.enumerate(domain, k, true);
+        List<List<Integer>> expected = CombinatoricContract.enumerate(domain, k, true);
         assertEquals(expected.size(), actual.size());
         assertEquals(new HashSet<List<Integer>>(expected), new HashSet<List<Integer>>(actual));
       }
@@ -192,7 +191,7 @@ public class HeapPermutationsTest {
         HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values);
         HashSet<List<Integer>> members = new HashSet<List<Integer>>(list(permutations));
         // every sequence of the values, with repeats.
-        for(List<Integer> candidate : OrderingOracleTest.enumerate(Domain.of(values).multiplicity(k), k, true)) {
+        for(List<Integer> candidate : CombinatoricContract.enumerate(Domain.of(values).multiplicity(k), k, true)) {
           Integer[] element = candidate.toArray(new Integer[k]);
           assertEquals(members.contains(candidate), permutations.contains(element), candidate.toString());
           if(!members.contains(candidate)) {
@@ -248,20 +247,10 @@ public class HeapPermutationsTest {
         assertEquals(expected, permutations.stream().map(Arrays::asList).collect(Collectors.toList()));
         assertEquals(expected, permutations.parallelStream().map(Arrays::asList).collect(Collectors.toList()));
         List<List<Integer>> leaves = new ArrayList<List<Integer>>();
-        collectLeaves(permutations.spliterator(), leaves);
+        CombinatoricContract.collectLeaves(permutations.spliterator(), leaves);
         assertEquals(expected, leaves);
       }
     }
-  }
-
-  private static void collectLeaves(Spliterator<Integer[]> spliterator, List<List<Integer>> leaves) {
-    Spliterator<Integer[]> prefix = spliterator.trySplit();
-    if(prefix == null) {
-      spliterator.forEachRemaining(e -> leaves.add(Arrays.asList(e)));
-      return;
-    }
-    collectLeaves(prefix, leaves);
-    collectLeaves(spliterator, leaves);
   }
 
   /** Ranks and steps agree with unranking at random ranks of large collections. */

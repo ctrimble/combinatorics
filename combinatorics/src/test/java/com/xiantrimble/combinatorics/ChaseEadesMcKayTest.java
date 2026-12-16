@@ -27,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Random;
-import java.util.Spliterator;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
@@ -128,75 +127,17 @@ public class ChaseEadesMcKayTest {
   }
 
   private static List<List<Integer>> list(Combinatoric<Integer> combinatoric) {
-    List<List<Integer>> result = new ArrayList<List<Integer>>();
-    for(Integer[] element : combinatoric) {
-      result.add(Arrays.asList(element));
-    }
-    return result;
+    return CombinatoricContract.list(combinatoric);
   }
 
   // ---------------------------------------------------------------------------------------
-  // The order, the bijection, ranges, reverse iteration, membership and streams.
+  // The order, the bijection, ranges, reverse iteration, membership and streams, through
+  // the contract the order tests share.
   // ---------------------------------------------------------------------------------------
 
   /** Checks a combinatoric against the list of its elements in order. */
-  static void checkAgainst(String label, List<List<Integer>> expected, Combinatoric<Integer> combinatoric) {
-    assertEquals(expected.size(), combinatoric.longSize(), label);
-    List<List<Integer>> actual = list(combinatoric);
-    assertEquals(expected, actual, label);
-    // rank and unrank are inverse.
-    for(int i = 0; i < expected.size(); i++) {
-      Integer[] element = combinatoric.unrank((long)i);
-      assertEquals(expected.get(i), Arrays.asList(element), label);
-      assertEquals(i, combinatoric.rank(element), label);
-      assertTrue(combinatoric.contains(element), label);
-    }
-    // ranges.
-    int size = expected.size();
-    for(int from = 0; from <= size; from += 1 + from % 3) {
-      int to = Math.min(size, from + 3 + from % 5);
-      assertEquals(expected.subList(from, to), list(combinatoric.subList((long)from, (long)to)), label);
-    }
-    // backward, and turning around in the middle.
-    List<List<Integer>> backward = new ArrayList<List<Integer>>();
-    ListIterator<Integer[]> iterator = combinatoric.listIterator(size);
-    while(iterator.hasPrevious()) {
-      backward.add(0, Arrays.asList(iterator.previous()));
-    }
-    assertEquals(expected, backward, label);
-    if(size > 2) {
-      ListIterator<Integer[]> middle = combinatoric.listIterator(size / 2);
-      assertEquals(expected.get(size / 2), Arrays.asList(middle.next()), label);
-      assertEquals(expected.get(size / 2), Arrays.asList(middle.previous()), label);
-      assertEquals(expected.get(size / 2 - 1), Arrays.asList(middle.previous()), label);
-    }
-    // streams and splits.
-    assertEquals(expected, combinatoric.stream().map(Arrays::asList).collect(Collectors.toList()), label);
-    assertEquals(expected, combinatoric.parallelStream().map(Arrays::asList).collect(Collectors.toList()), label);
-    List<List<Integer>> leaves = new ArrayList<List<Integer>>();
-    collectLeaves(combinatoric.spliterator(), leaves);
-    assertEquals(expected, leaves, label);
-    // every sequence over the values that is not an element, when there are few.
-    int k = combinatoric.k();
-    if(Math.pow(combinatoric.domain().distinctSize(), k) <= 50000) {
-      HashSet<List<Integer>> members = new HashSet<List<Integer>>(expected);
-      for(List<Integer> candidate : OrderingOracleTest.enumerate(combinatoric.domain().multiplicity(Math.max(k, 1)), k, true)) {
-        if(!members.contains(candidate)) {
-          assertEquals(-1, combinatoric.rank(candidate.toArray(new Integer[k])), label + " " + candidate);
-        }
-      }
-    }
-    assertFalse(combinatoric.contains(new Integer[k + 1]));
-  }
-
-  private static void collectLeaves(Spliterator<Integer[]> spliterator, List<List<Integer>> leaves) {
-    Spliterator<Integer[]> prefix = spliterator.trySplit();
-    if(prefix == null) {
-      spliterator.forEachRemaining(e -> leaves.add(Arrays.asList(e)));
-      return;
-    }
-    collectLeaves(prefix, leaves);
-    collectLeaves(spliterator, leaves);
+  private static void checkAgainst(String label, List<List<Integer>> expected, Combinatoric<Integer> combinatoric) {
+    CombinatoricContract.checkAgainst(label, expected, combinatoric, -1);
   }
 
   @Test
