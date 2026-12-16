@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -107,9 +108,10 @@ public class DomainTest {
   }
 
   @Test
-  public void copyOfInfersTheMostSpecificClass() {
+  public void copyOfInfersOnlyASharedPublicClass() {
     assertEquals(Integer.class, Domain.copyOf(Arrays.asList(1, 2, 3)).componentType());
-    assertEquals(Number.class, Domain.copyOf(Arrays.<Number>asList(1, 2L)).componentType());
+    // values of different classes do not say what type they were declared as.
+    assertEquals(Object.class, Domain.copyOf(Arrays.<Number>asList(1, 2L)).componentType());
     assertEquals(Object.class, Domain.copyOf(Arrays.<Object>asList(1, "a")).componentType());
     assertEquals(Object.class, Domain.copyOf(Collections.emptyList()).componentType());
     List<List<Integer>> lists = new ArrayList<>();
@@ -244,6 +246,88 @@ public class DomainTest {
     Arrangement<Integer> arrangement = Domain.of(1, 2, 3).arrange(2).unlimited().maxMultiplicity(1).multiplicity(2).distinctOnly();
     assertEquals(3, selection.longSize());
     assertEquals(6, arrangement.longSize());
+  }
+
+  /** An enum with a constant whose class is anonymous. */
+  public enum Shape {
+    PLAIN,
+    FANCY {
+      @Override
+      public String toString() {
+        return "fancy";
+      }
+    }
+  }
+
+  /** A class that code outside this package cannot name. */
+  static final class Hidden {
+  }
+
+  /**
+   * Generic code that passes its values to {@link Domain#of(Object...)}: the compiler makes an
+   * {@code Object[]}, and warns, because {@code of} is not {@code @SafeVarargs}.
+   */
+  @SuppressWarnings("unchecked")
+  private static <T> Combinatoric<T> pairs(T x, T y, T z) {
+    return Domain.of(x, y, z).choose(2);
+  }
+
+  /** The documented way to get typed results in generic code. */
+  private static <T> Combinatoric<T> typedPairs(Class<T> type, T x, T y, T z) {
+    return Domain.copyOf(type, Arrays.asList(x, y, z)).choose(2);
+  }
+
+  @Test
+  public void ofIsNotSafeVarargs() throws NoSuchMethodException {
+    assertFalse(Domain.class.getMethod("of", Object[].class).isAnnotationPresent(SafeVarargs.class));
+  }
+
+  @Test
+  public void genericCodeNamesTheComponentType() {
+    // the varargs array of a type variable is an Object[], and so are the results, which the
+    // compiler's unchecked warning in pairs is about.
+    Combinatoric<?> untyped = pairs("a", "b", "c");
+    assertEquals(Object[].class, untyped.iterator().next().getClass());
+    assertThrows(ClassCastException.class, () -> {
+      String[] element = pairs("a", "b", "c").iterator().next();
+      fail("not a String[]: " + Arrays.toString(element));
+    });
+    String[] first = typedPairs(String.class, "a", "b", "c").iterator().next();
+    assertArrayEquals(new String[] {"a", "b"}, first);
+    assertEquals(String.class, Stream.of("a", "b").collect(Domain.toDomain(String.class)).componentType());
+  }
+
+  @Test
+  public void copyOfDoesNotGuessForValuesOfDifferentClasses() {
+    List<CharSequence> mixed = Arrays.<CharSequence>asList("a", new StringBuilder("b"));
+    Domain<?> inferred = Domain.copyOf(mixed);
+    assertEquals(Object.class, inferred.componentType());
+    assertEquals(Object[].class, inferred.choose(2).iterator().next().getClass());
+    Domain<CharSequence> named = Domain.copyOf(CharSequence.class, mixed);
+    CharSequence[] typed = named.choose(2).iterator().next();
+    assertEquals(CharSequence[].class, typed.getClass());
+    assertEquals(Object.class, mixed.stream().collect(Domain.toDomain()).componentType());
+    assertEquals(CharSequence.class, mixed.stream().collect(Domain.toDomain(CharSequence.class)).componentType());
+  }
+
+  @Test
+  public void copyOfDoesNotInferClassesThatCannotBeNamed() {
+    // List.of returns instances of a private JDK class.
+    Domain<?> lists = Domain.copyOf(Arrays.asList(List.of(1), List.of(2)));
+    assertEquals(Object.class, lists.componentType());
+    assertEquals(Object[].class, lists.choose(1).iterator().next().getClass());
+    // an enum constant with a body has an anonymous class.
+    assertEquals(Object.class, Domain.copyOf(List.of(Shape.FANCY)).componentType());
+    assertEquals(Object.class, Domain.copyOf(List.of(Shape.FANCY, Shape.PLAIN)).componentType());
+    assertEquals(Shape.class, Domain.copyOf(List.of(Shape.PLAIN)).componentType());
+    assertEquals(Domain.of(Shape.FANCY), Domain.copyOf(Shape.class, List.of(Shape.FANCY)));
+    assertEquals(Object.class, Domain.copyOf(List.of(new Hidden())).componentType());
+    assertEquals(Object.class, Domain.copyOf(List.of(new Object() {})).componentType());
+    Runnable lambda = () -> {};
+    assertEquals(Object.class, Domain.copyOf(List.of(lambda)).componentType());
+    // a public class is kept, as are arrays of one.
+    assertEquals(String.class, Domain.copyOf(List.of("a", "b")).componentType());
+    assertEquals(String[].class, Domain.copyOf(Collections.singletonList(new String[] {"a"})).componentType());
   }
 
   @Test
