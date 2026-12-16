@@ -77,7 +77,7 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    *     size of the domain.
    */
   CoolLexPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.FULL_LENGTH_OR_TRIVIAL.check(PermutationOrder.COOL_LEX.name(), k, domain));
+    super(k, Requirement.FULL_LENGTH.check(PermutationOrder.COOL_LEX.name(), k, domain));
     this.m = domainRepetition;
     this.total = Arrays.stream(m).sum();
   }

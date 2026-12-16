@@ -103,10 +103,10 @@ public class PublicApiTest {
   }
 
   @Test
-  public void fullLengthOrdersDifferOnlyInTheTrivialCases() {
+  public void fullLengthOrdersAgreeOnTheTrivialCases() {
     Domain<Integer> abc = Domain.of(1, 2, 3);
     for(int k = 0; k <= 4; k++) {
-      assertEquals(k == 3, PermutationOrder.MULTISET_SWAP.supports(k, abc), "MULTISET_SWAP k=" + k);
+      assertEquals(k != 1 && k != 2, PermutationOrder.MULTISET_SWAP.supports(k, abc), "MULTISET_SWAP k=" + k);
       assertEquals(k != 1 && k != 2, PermutationOrder.COOL_LEX.supports(k, abc), "COOL_LEX k=" + k);
     }
     assertFalse(PermutationOrder.MULTISET_SWAP.supports(-1, abc));

@@ -40,16 +40,17 @@ enum Requirement {
   NO_REPETITION,
 
   /**
-   * The results use every element of the domain.
-   */
-  FULL_LENGTH,
-
-  /**
    * The results use every element of the domain, or the list is trivial: {@code k} is 0, so
    * the list holds only the empty result, or {@code k} is more than the domain holds, so the
    * list is empty.
    */
-  FULL_LENGTH_OR_TRIVIAL;
+  FULL_LENGTH,
+
+  /**
+   * There are at most {@link Long#MAX_VALUE} permutations, so that every one has a
+   * {@code long} rank.
+   */
+  LONG_SIZE;
 
   /**
    * Returns true if a length and domain meet this requirement.
@@ -80,9 +81,9 @@ enum Requirement {
         }
         return true;
       case FULL_LENGTH:
-        return k == domain.totalSize();
-      case FULL_LENGTH_OR_TRIVIAL:
         return k == 0 || k >= domain.totalSize();
+      case LONG_SIZE:
+        return Counts.compareP(k, domain.multiplicities(), Long.MAX_VALUE) <= 0;
       default:
         return true;
     }
@@ -123,9 +124,12 @@ enum Requirement {
       case NO_REPETITION:
         return order + " needs values that do not repeat, but " + repeated(domain) + ".";
       case FULL_LENGTH:
-      case FULL_LENGTH_OR_TRIVIAL:
-        return order + " needs every element of the domain, so k must be " + domain.totalSize() + ", but k is "
-            + k + ".";
+        return order + " needs every element of the domain, so k must be " + domain.totalSize()
+            + " (or 0, or more than " + domain.totalSize() + ", for one empty permutation or none), but k is " + k
+            + ".";
+      case LONG_SIZE:
+        return order + " ranks every step, so it needs at most " + Long.MAX_VALUE + " permutations, but there are "
+            + Counts.bigP(k, domain.multiplicities()) + ".";
       default:
         return order + " does not support k = " + k + " over " + domain + ".";
     }

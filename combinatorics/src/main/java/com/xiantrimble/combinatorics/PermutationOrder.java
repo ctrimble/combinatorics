@@ -20,16 +20,18 @@ import java.util.Set;
 
 /**
  * The orders in which permutations can be listed, chosen with
- * {@link Arrangement#order(PermutationOrder)}.  {@link #LEXICOGRAPHIC} and
- * {@link #TWO_CHANGE} support any like elements in the domain and any length.  The other
- * orders need one of these:
+ * {@link Arrangement#order(PermutationOrder)}.  {@link #LEXICOGRAPHIC} supports any like
+ * elements in the domain and any length, and so does {@link #TWO_CHANGE} as long as there
+ * are at most {@link Long#MAX_VALUE} permutations.  The other orders need one of these:
  * <ul>
  * <li>every value appears once, or every value can repeat {@code k} times:
  * {@link #REFLECTED};</li>
  * <li>no value can appear twice in a permutation, so like elements only when {@code k} is
  * at most one: {@link #MYRVOLD_RUSKEY}, {@link #STEINHAUS_JOHNSON_TROTTER} and
  * {@link #HEAP};</li>
- * <li>permutations of every element of the domain: {@link #MULTISET_SWAP} and {@link #COOL_LEX}.</li>
+ * <li>permutations of every element of the domain: {@link #MULTISET_SWAP} and {@link #COOL_LEX},
+ * which also accept the trivial lengths, {@code 0} for the one empty permutation and more
+ * than the domain holds for none.</li>
  * </ul>
  * {@link #supports(int, Domain)} tells whether an order fits, and {@link #create(int, Domain)}
  * explains why one does not.  {@link #TWO_CHANGE} is the near Gray code for the domains and
@@ -60,7 +62,8 @@ public enum PermutationOrder {
   /**
    * A Gray code order where each permutation differs from the one before it by swapping
    * two positions.  It supports any like elements, including restricted repetition, but only
-   * permutations of every element of the domain.
+   * permutations of every element of the domain, and the trivial lengths: {@code 0}, with
+   * the one empty permutation, and lengths longer than the domain, with none.
    */
   MULTISET_SWAP(Requirement.FULL_LENGTH),
 
@@ -82,18 +85,19 @@ public enum PermutationOrder {
   /**
    * The prefix shift order of Williams, in which each permutation moves one element to the
    * front of the one before it.  It supports any like elements, but only permutations of the
-   * whole domain.
+   * whole domain, and the trivial lengths, as {@link #MULTISET_SWAP} does.
    */
-  COOL_LEX(Requirement.FULL_LENGTH_OR_TRIVIAL),
+  COOL_LEX(Requirement.FULL_LENGTH),
 
   /**
    * A near Gray code order for any domain and any length, including shorter permutations
-   * with restricted repetition.  Most permutations differ from the one before them by one change, replacing one element or
+   * with restricted repetition, as long as there are at most {@link Long#MAX_VALUE}
+   * permutations, because it ranks every step.  Most permutations differ from the one before them by one change, replacing one element or
    * swapping two, and no step makes more than two changes in any domain we checked.  Prefer
    * {@link #REFLECTED} or {@link #MULTISET_SWAP} where they apply, since every one of their steps is
    * one change.
    */
-  TWO_CHANGE(Requirement.NONE);
+  TWO_CHANGE(Requirement.LONG_SIZE);
 
   private final Requirement requirement;
 

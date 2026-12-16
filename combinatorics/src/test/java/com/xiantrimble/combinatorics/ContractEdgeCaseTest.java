@@ -161,9 +161,6 @@ public class ContractEdgeCaseTest {
       assertFalse(untyped(oversized).contains(copy), order.name());
     }
     for(PermutationOrder order : seventy.arrange(21).supportedOrders()) {
-      if(order == PermutationOrder.TWO_CHANGE) {
-        continue; // cannot rank this many permutations
-      }
       Combinatoric<Integer> oversized = seventy.arrange(21).order(order);
       Integer[] element = oversized.iterator().next();
       Object[] copy = Arrays.copyOf(element, element.length, Object[].class);

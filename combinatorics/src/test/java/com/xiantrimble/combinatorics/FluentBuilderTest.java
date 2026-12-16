@@ -187,7 +187,8 @@ public class FluentBuilderTest {
       Domain.of(1, 2, 3).arrange(2).order(PermutationOrder.MULTISET_SWAP);
       fail("MULTISET_SWAP should reject a shorter length.");
     } catch(IllegalArgumentException e) {
-      assertTrue(e.getMessage().startsWith("MULTISET_SWAP needs every element of the domain, so k must be 3, but k is 2."), e.getMessage());
+      assertTrue(e.getMessage().startsWith("MULTISET_SWAP needs every element of the domain, so k must be 3 (or 0, or"
+          + " more than 3, for one empty permutation or none), but k is 2."), e.getMessage());
     }
   }
 
