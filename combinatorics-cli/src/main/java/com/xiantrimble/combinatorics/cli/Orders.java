@@ -17,6 +17,7 @@ package com.xiantrimble.combinatorics.cli;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -26,8 +27,8 @@ import com.xiantrimble.combinatorics.PermutationOrder;
 /**
  * The names of the orders that {@code --order} accepts: the library's
  * {@link CombinationOrder} and {@link PermutationOrder} constants, in lower
- * case. Names are matched without regard to case, and a hyphen may stand for
- * an underscore.
+ * case with hyphens between words, as in {@code multiset-swap}. Names are
+ * matched without regard to case, and an underscore may stand for a hyphen.
  */
 final class Orders {
   private Orders() {
@@ -44,7 +45,29 @@ final class Orders {
   }
 
   /**
-   * The names of the orders of one type, in lower case.
+   * Turns an order constant into its name as typed: lower case, with hyphens
+   * between words.
+   *
+   * @param order the constant.
+   * @return the name as typed.
+   */
+  static String typedName(Enum<?> order) {
+    return order.name().toLowerCase(Locale.ROOT).replace('_', '-');
+  }
+
+  /**
+   * Every order constant, combination orders first.
+   *
+   * @return the constants.
+   */
+  static List<Enum<?>> constants() {
+    List<Enum<?>> constants = new ArrayList<>(List.of(CombinationOrder.values()));
+    constants.addAll(List.of(PermutationOrder.values()));
+    return constants;
+  }
+
+  /**
+   * The names of the orders of one type, as typed.
    *
    * @param type combinations or permutations.
    * @return the names, in the order the library declares them.
@@ -53,7 +76,7 @@ final class Orders {
     Set<String> names = new LinkedHashSet<>();
     Enum<?>[] orders = type == Type.COMBINATION ? CombinationOrder.values() : PermutationOrder.values();
     for(Enum<?> order : orders) {
-      names.add(order.name().toLowerCase(Locale.ROOT));
+      names.add(typedName(order));
     }
     return names;
   }
