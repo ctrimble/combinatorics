@@ -67,7 +67,9 @@ err_file="$(mktemp)"
 trap 'rm -f "$err_file"' EXIT
 out="$(with_timeout 60 "${COMB[@]}" p $(seq 1 20) 2>"$err_file" | head -1; exit "${PIPESTATUS[0]}")"
 status=$?
-check "broken pipe output" "$(seq -s $'\t' 1 20)" "$out"
+# BSD seq -s (macOS) ends with the separator and GNU seq does not, so
+# join the numbers with paste, which is the same on both.
+check "broken pipe output" "$(seq 1 20 | paste -s -d '\t' -)" "$out"
 check "broken pipe exit code" "0" "$status"
 check "broken pipe stderr" "" "$(grep -v '^Picked up ' "$err_file")"
 
