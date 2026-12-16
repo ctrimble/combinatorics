@@ -42,7 +42,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  * every supported permutation order; both agree with a brute force over the domain's
  * values and with {@link Counts}; and the permutations of length k, each sorted by domain
  * position, are exactly the combinations of length k.  Every order a selection or
- * arrangement does not list must be rejected.
+ * arrangement does not list must be rejected.  The orders, and which of them fit a domain
+ * and length, come from {@link SupportModel}; {@link SupportModelAgreementTest} checks that
+ * the library agrees.
  */
 @ParameterizedClass(name = "{0} {1}")
 @MethodSource("parameters")
@@ -50,8 +52,14 @@ public class CrossOrderTest {
 
   /** Combinations or permutations. */
   enum Kind {
-    CHOOSE,
-    ARRANGE
+    CHOOSE(SupportModel.Kind.COMBINATION),
+    ARRANGE(SupportModel.Kind.PERMUTATION);
+
+    final SupportModel.Kind model;
+
+    Kind(SupportModel.Kind model) {
+      this.model = model;
+    }
   }
 
   public static Collection<Object[]> parameters() {
@@ -80,11 +88,16 @@ public class CrossOrderTest {
   }
 
   // ---------------------------------------------------------------------------------------
-  // The orders, as the library offers them.
+  // The orders, from the model, and as the library offers them.
   // ---------------------------------------------------------------------------------------
 
   private static List<Enum<?>> allOrders(Kind kind) {
-    return List.of(kind == Kind.CHOOSE ? CombinationOrder.values() : PermutationOrder.values());
+    return SupportModel.entries(kind.model).stream().<Enum<?>>map(SupportModel.Entry::key).toList();
+  }
+
+  /** The orders the model accepts for this length and domain. */
+  private static List<Enum<?>> acceptedOrders(Kind kind, int k, Domain<Object> domain) {
+    return SupportModel.accepting(kind.model, k, domain).stream().<Enum<?>>map(SupportModel.Entry::key).toList();
   }
 
   private static boolean supports(Enum<?> order, int k, Domain<Object> domain) {
@@ -97,6 +110,7 @@ public class CrossOrderTest {
         : domain.arrange(k).order((PermutationOrder)order);
   }
 
+  /** The orders the library lists for this length and domain. */
   private static Set<? extends Enum<?>> supportedOrders(Kind kind, int k, Domain<Object> domain) {
     return kind == Kind.CHOOSE ? domain.choose(k).supportedOrders() : domain.arrange(k).supportedOrders();
   }
@@ -104,7 +118,7 @@ public class CrossOrderTest {
   /** Each supported order's results, as lists of domain positions in iteration order. */
   private Map<Enum<?>, List<List<Integer>>> resultsByOrder(Kind kind) {
     Map<Enum<?>, List<List<Integer>>> results = new LinkedHashMap<Enum<?>, List<List<Integer>>>();
-    for(Enum<?> order : supportedOrders(kind, k, domain)) {
+    for(Enum<?> order : acceptedOrders(kind, k, domain)) {
       results.put(order, resultsOf(order));
     }
     return results;
@@ -239,6 +253,8 @@ public class CrossOrderTest {
     Set<? extends Enum<?>> supported = supportedOrders(kind, k, domain);
     assertEquals(kind == Kind.CHOOSE ? CombinationOrder.supportedOrders(k, domain)
         : PermutationOrder.supportedOrders(k, domain), supported);
+    assertEquals(new LinkedHashSet<Enum<?>>(acceptedOrders(kind, k, domain)), new LinkedHashSet<Enum<?>>(supported),
+        "the library supports what the model accepts");
     if(kind == Kind.ARRANGE && k == domain.totalSize()) {
       assertEquals(supported, domain.arrangeAll().supportedOrders());
     }
