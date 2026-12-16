@@ -151,7 +151,7 @@ final class CombinatoricContract {
    * an element, when there are at most {@code limit} of them.
    */
   static <T> void checkNonMembers(String label, List<List<T>> actual, Combinatoric<T> combinatoric, T outsider,
-    long limit) {
+      long limit) {
     Domain<T> domain = combinatoric.domain();
     int k = combinatoric.k();
     assertFalse(combinatoric.contains(newArray(domain, k + 1)), label);

@@ -17,9 +17,9 @@ package com.xiantrimble.combinatorics;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -166,7 +167,7 @@ public class FluentBuilderTest {
       fail("COOL_LEX should reject a value that can repeat fewer than k times.");
     } catch(IllegalArgumentException e) {
       assertTrue(e.getMessage().startsWith("COOL_LEX needs every value to appear once, or every value to be able to "
-              + "repeat k times, but value 1 can only repeat 2 times and k is 3."), e.getMessage());
+          + "repeat k times, but value 1 can only repeat 2 times and k is 3."), e.getMessage());
     }
   }
 

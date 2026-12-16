@@ -1,14 +1,23 @@
 ---
+# The project's indentation: two spaces per level and four for a continued
+# line. Rewrite reads a style's settings from "styleConfigs", one entry per
+# style class; these settings win over the style it detects from the sources.
 type: specs.openrewrite.org/v1beta/style
-name: org.openrewrite.java.JavadocStyle
-style:
-  org.openrewrite.java.format.JavadocStyle:
-    alignLeadingAsterisks: true
+name: com.xiantrimble.combinatorics.Style
+styleConfigs:
+  - org.openrewrite.java.style.TabsAndIndentsStyle:
+      useTabCharacter: false
+      tabSize: 2
+      indentSize: 2
+      continuationIndent: 4
+      indentsRelativeToExpressionStart: false
 ---
+# Only TabsAndIndents: it fixes indentation and lines up the leading stars of
+# Javadoc comments. AutoFormat would also respace the code (for example
+# "for(" and "catch(") against the project's style.
 type: specs.openrewrite.org/v1beta/recipe
 name: com.xiantrimble.combinatorics.AlignJavadocComments
-displayName: Uniform Javadoc Star Alignment
-description: Enforces perfect vertical alignment for leading stars in Javadoc blocks.
+displayName: Indentation and Javadoc star alignment
+description: Indents with two spaces and four for continued lines, and aligns the leading stars of Javadoc comments.
 recipeList:
   - org.openrewrite.java.format.TabsAndIndents
-  - org.openrewrite.java.format.AutoFormat

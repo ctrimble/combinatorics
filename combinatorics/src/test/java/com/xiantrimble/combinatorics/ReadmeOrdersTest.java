@@ -48,25 +48,25 @@ public class ReadmeOrdersTest {
   private static final String SITE = "https://ctrimble.github.io";
   private static final String EXAMPLES = "site/src/data/orders.json";
   private static final String REGENERATE =
-    "; after changing an order, run 'npm run examples' in site/ (see site/README.md)";
+      "; after changing an order, run 'npm run examples' in site/ (see site/README.md)";
 
   private static final Pattern TABLE_ROW =
-    Pattern.compile("(?m)^\\| \\[`([A-Z_]+)`\\]\\(([^)]*)\\)[^|]* \\| ([^|]*) \\| ([^|]*) \\|$");
+      Pattern.compile("(?m)^\\| \\[`([A-Z_]+)`\\]\\(([^)]*)\\)[^|]* \\| ([^|]*) \\| ([^|]*) \\|$");
   private static final Pattern ANY_REPETITION =
-    Pattern.compile("((?:`[A-Z_]+`(?:, | and ))*`[A-Z_]+`) support any repeated elements");
+      Pattern.compile("((?:`[A-Z_]+`(?:, | and ))*`[A-Z_]+`) support any repeated elements");
   private static final Pattern NAME = Pattern.compile("`([A-Z_]+)`");
   private static final Pattern CODE = Pattern.compile(
-    "Domain\\.of\\(([\\d, ]+)\\)\\.(choose|arrange)\\((\\d+)\\)(\\.unlimited\\(\\))?"
-      + "\\.order\\((?:Combination|Permutation)Order\\.([A-Z_]+)\\)");
+      "Domain\\.of\\(([\\d, ]+)\\)\\.(choose|arrange)\\((\\d+)\\)(\\.unlimited\\(\\))?"
+          + "\\.order\\((?:Combination|Permutation)Order\\.([A-Z_]+)\\)");
 
   /** The Domains column for each set of example cases an order supports. */
   private static final Map<String, String> DOMAINS = Map.of(
-    "combination [restricted, set, unrestricted]", "any",
-    "combination [set, unrestricted]", "no repeated values, or unrestricted repetition",
-    "permutation [multiset, multiset-short, set, set-short, unrestricted]", "any",
-    "permutation [set, set-short, unrestricted]", "no repeated values, or unrestricted repetition",
-    "permutation [multiset, set]", "any repeated values, permutations of the whole domain",
-    "permutation [set, set-short]", "no repeated values");
+      "combination [restricted, set, unrestricted]", "any",
+      "combination [set, unrestricted]", "no repeated values, or unrestricted repetition",
+      "permutation [multiset, multiset-short, set, set-short, unrestricted]", "any",
+      "permutation [set, set-short, unrestricted]", "no repeated values, or unrestricted repetition",
+      "permutation [multiset, set]", "any repeated values, permutations of the whole domain",
+      "permutation [set, set-short]", "no repeated values");
 
   @Test
   public void everyOrderHasARowInTheOrderTable() throws IOException {

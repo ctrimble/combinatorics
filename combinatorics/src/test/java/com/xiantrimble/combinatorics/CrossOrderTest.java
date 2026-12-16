@@ -89,12 +89,12 @@ public class CrossOrderTest {
 
   private static boolean supports(Enum<?> order, int k, Domain<Object> domain) {
     return order instanceof CombinationOrder ? ((CombinationOrder)order).supports(k, domain)
-      : ((PermutationOrder)order).supports(k, domain);
+        : ((PermutationOrder)order).supports(k, domain);
   }
 
   private static Combinatoric<Object> order(Enum<?> order, int k, Domain<Object> domain) {
     return order instanceof CombinationOrder ? domain.choose(k).order((CombinationOrder)order)
-      : domain.arrange(k).order((PermutationOrder)order);
+        : domain.arrange(k).order((PermutationOrder)order);
   }
 
   private static Set<? extends Enum<?>> supportedOrders(Kind kind, int k, Domain<Object> domain) {
@@ -238,7 +238,7 @@ public class CrossOrderTest {
   public void supportedOrdersAgreeWithSupports() {
     Set<? extends Enum<?>> supported = supportedOrders(kind, k, domain);
     assertEquals(kind == Kind.CHOOSE ? CombinationOrder.supportedOrders(k, domain)
-      : PermutationOrder.supportedOrders(k, domain), supported);
+        : PermutationOrder.supportedOrders(k, domain), supported);
     if(kind == Kind.ARRANGE && k == domain.totalSize()) {
       assertEquals(supported, domain.arrangeAll().supportedOrders());
     }
@@ -252,7 +252,7 @@ public class CrossOrderTest {
       else {
         assertFalse(supported.contains(order), order.name());
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> order(order, k, domain),
-          order.name());
+            order.name());
         assertTrue(e.getMessage().contains(order.name()), e.getMessage());
       }
     }
