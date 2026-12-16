@@ -21,8 +21,9 @@ import java.util.Arrays;
  * The permutations of every element of a domain in swap order, a Gray code in which each
  * permutation differs from the one before it by swapping the elements of two positions.
  * The domain can have any like elements, so this order covers restricted repetition, where
- * {@link ReflectedPermutations} does not.  Only full length permutations are supported:
- * {@code k} must equal the total size of the domain.
+ * {@link ReflectedPermutations} does not.  Only full length permutations are listed:
+ * {@code k} equals the total size of the domain, and {@code k = 0} or a larger {@code k}
+ * gives one empty permutation or none.
  *
  * <p>
  * The order is a reflected product.  Let {@code v} be the first unique value of the

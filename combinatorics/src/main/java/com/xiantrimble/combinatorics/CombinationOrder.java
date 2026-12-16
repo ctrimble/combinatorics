@@ -49,9 +49,11 @@ public enum CombinationOrder {
   REVOLVING_DOOR(Requirement.NONE),
 
   /**
-   * The prefix shift order of Ruskey and Williams, in which each combination differs from
-   * the one before it by one or two elements.  It is defined when the domain has no like
-   * elements or when every value can repeat {@code k} times.
+   * The prefix shift order of Ruskey and Williams, in which each combination is the one
+   * before it with a prefix of its bit string rotated.  With no like elements that exchanges
+   * one or two values; with unrestricted repetition a step can change every value.  It is
+   * defined when the domain has no like elements or when every value can repeat {@code k}
+   * times.
    */
   COOL_LEX(Requirement.UNIFORM_MULTIPLICITY),
 

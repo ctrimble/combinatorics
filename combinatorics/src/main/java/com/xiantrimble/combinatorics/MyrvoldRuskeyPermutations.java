@@ -37,7 +37,7 @@ import java.util.Arrays;
  * Ranking and unranking take {@code O(n)} time, with no counting tables, where
  * lexicographic order needs {@code O(n k)} or more.  The order is not lexicographic and not
  * a Gray code: its first permutation is not the domain in order, and consecutive
- * permutations can differ in up to three positions.  Iteration still does not unrank: when
+ * permutations can differ in every position.  Iteration still does not unrank: when
  * {@code d[n]} changes without a carry, the next permutation exchanges at most three values,
  * which takes {@code O(k)} time.
  *
