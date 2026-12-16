@@ -396,7 +396,8 @@ public class GrayCodeTest {
     Domain<Integer> domain = Domain.of(1, 1, 2, 2, 3, 3);
     assertTrue(PermutationOrder.MULTISET_SWAP.supports(6, domain));
     assertFalse(PermutationOrder.MULTISET_SWAP.supports(5, domain));
-    assertFalse(PermutationOrder.MULTISET_SWAP.supports(7, domain));
+    // a longer length is trivial: there are no permutations.
+    assertTrue(PermutationOrder.MULTISET_SWAP.supports(7, domain));
     try {
       domain.arrange(5).order(PermutationOrder.MULTISET_SWAP);
       fail("expected IllegalArgumentException");

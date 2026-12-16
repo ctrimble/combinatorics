@@ -48,14 +48,19 @@ import java.util.Arrays;
  *
  * <p>
  * When {@code k} is less than the size of the domain, no rankable swap order is known,
- * and the constructor throws {@link IllegalArgumentException}.
+ * and the constructor throws {@link IllegalArgumentException}, unless {@code k} is 0, which
+ * has one permutation, the empty one.  When {@code k} is more than the size of the domain
+ * there are no permutations.
  *
  * @author Christian Trimble
  *
  * @param <T> the type of the elements being permuted.
  */
 final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The number of elements, which is also the length of the permutations. */
+  /**
+   * The number of elements, which is also the length of the permutations, unless
+   * {@code k} is larger and there are none.
+   */
   private final int n;
   /**
    * The repetition of each level.  Level {@code l} holds unique value
@@ -73,14 +78,17 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /**
    * Creates the swap order permutations of every element of the domain.
    *
-   * @param k the length of the permutations, which must be the total size of the domain.
+   * @param k the length of the permutations: the total size of the domain, {@code 0}, or
+   *     a length larger than the domain.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if {@code k} is not the total size of the domain.
+   * @throws IllegalArgumentException if {@code k} is positive and smaller than the total
+   *     size of the domain.
    */
   MultisetSwapPermutations(int k, Domain<T> domain) {
     super(k, Requirement.FULL_LENGTH.check(PermutationOrder.MULTISET_SWAP.name(), k, domain));
     int[] m = domainRepetition;
-    this.n = k;
+    // past the size of the domain there are no permutations, so size the tables to the domain.
+    this.n = (int)Math.min(k, this.domain.totalSize());
     this.levelCount = new int[distinct];
     this.levelLength = new int[distinct];
     this.levelSize = new long[distinct];
@@ -101,9 +109,11 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
   /**
    * Creates the swap order permutations of every element of the domain.
    *
-   * @param k the length of the permutations, which must be the number of elements.
+   * @param k the length of the permutations: the number of elements, {@code 0}, or a
+   *     length larger than the domain.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if {@code k} is not the number of elements.
+   * @throws IllegalArgumentException if {@code k} is positive and smaller than the number
+   *     of elements.
    */
   MultisetSwapPermutations(int k, T[] domain) {
     this(k, Domain.of(domain));
@@ -116,6 +126,9 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long computeSize(int k, Domain<T> domain) {
+    if(k > domain.totalSize()) {
+      return 0;
+    }
     int[] m = domain.multiplicities();
     int column = 0;
     for(int count : m) {
@@ -170,6 +183,10 @@ final class MultisetSwapPermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   @Override
   protected long rank(int[] state) {
+    if(n != k) {
+      // k is longer than the domain, so there are no permutations.
+      return -1;
+    }
     long[] ranks = new long[distinct];
     if(!bitStringRanks(state, ranks, new int[n], new int[n])) {
       return -1;

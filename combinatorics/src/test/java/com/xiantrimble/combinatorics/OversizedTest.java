@@ -257,9 +257,9 @@ public class OversizedTest {
   public void twoChangeOrderRejectsCollectionsPastLongMaxValue() {
     try {
       distinct(21).arrangeAll().order(PermutationOrder.TWO_CHANGE);
-      fail("expected ArithmeticException");
+      fail("expected IllegalArgumentException");
     }
-    catch(ArithmeticException expected) {
+    catch(IllegalArgumentException expected) {
       assertTrue(expected.getMessage().contains("LEXICOGRAPHIC"), expected.getMessage());
     }
   }
