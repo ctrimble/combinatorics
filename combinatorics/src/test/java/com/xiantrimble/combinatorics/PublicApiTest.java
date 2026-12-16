@@ -20,10 +20,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.InputStream;
+import java.lang.module.ModuleDescriptor;
 import java.lang.reflect.Modifier;
-import java.util.Arrays;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -33,28 +41,64 @@ import org.junit.jupiter.api.Test;
  */
 public class PublicApiTest {
 
-  private static final List<Class<?>> PUBLIC = Arrays.asList(
+  private static final Set<Class<?>> PUBLIC = Set.of(
       Arrangement.class, CombinationOrder.class, Combinatoric.class, CombinatoricIterator.class,
       Counts.class, Domain.class, PermutationOrder.class, Selection.class, Visitor.class);
 
-  private static final List<Class<?>> INTERNAL = Arrays.asList(
-      AbstractCombinatoric.class, AbstractIndexedCombinatoric.class, Utils.class, MathUtils.class,
-      LexicographicCombinations.class, ColexicographicCombinations.class, RevolvingDoorCombinations.class,
-      CoolLexCombinations.class, ChaseCombinations.class, EadesMcKayCombinations.class,
-      LexicographicPermutations.class, ReflectedPermutations.class, MyrvoldRuskeyPermutations.class,
-      MultisetSwapPermutations.class, SteinhausJohnsonTrotterPermutations.class, HeapPermutations.class,
-      CoolLexPermutations.class, TwoChangePermutations.class);
+  /** The directory that holds the library's classes, target/classes in a build. */
+  private static Path classes() throws URISyntaxException {
+    return Path.of(Domain.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+  }
+
+  /** Every top-level class of the library's package, read from the class files. */
+  private static List<Class<?>> libraryClasses() throws Exception {
+    Path directory = classes().resolve(Domain.class.getPackageName().replace('.', '/'));
+    List<Class<?>> types = new ArrayList<Class<?>>();
+    try(Stream<Path> files = Files.list(directory)) {
+      for(Path file : (Iterable<Path>)files.sorted()::iterator) {
+        String name = file.getFileName().toString();
+        if(name.endsWith(".class") && !name.contains("$")) {
+          types.add(Class.forName(Domain.class.getPackageName() + "." + name.substring(0, name.length() - 6)));
+        }
+      }
+    }
+    return types;
+  }
 
   @Test
-  public void onlyTheFluentApiIsPublic() {
-    for(Class<?> type : PUBLIC) {
-      assertTrue(Modifier.isPublic(type.getModifiers()), type.getName());
-    }
-    for(Class<?> type : INTERNAL) {
-      assertFalse(Modifier.isPublic(type.getModifiers()), type.getName());
+  public void onlyTheFluentApiIsPublic() throws Exception {
+    List<Class<?>> types = libraryClasses();
+    Set<Class<?>> exposed = new HashSet<Class<?>>();
+    for(Class<?> type : types) {
+      if(Modifier.isPublic(type.getModifiers())) {
+        exposed.add(type);
+        continue;
+      }
       for(java.lang.reflect.Constructor<?> constructor : type.getDeclaredConstructors()) {
         assertFalse(Modifier.isPublic(constructor.getModifiers()), constructor.toString());
       }
+    }
+    assertEquals(PUBLIC, exposed);
+    // a test class compiled into the package would be listed from test-classes, not here.
+    assertFalse(types.contains(MathUtils.class));
+    assertTrue(types.contains(AbstractCombinatoric.class));
+  }
+
+  @Test
+  public void theModuleExportsOnlyTheLibraryPackage() throws Exception {
+    ModuleDescriptor descriptor;
+    try(InputStream in = Files.newInputStream(classes().resolve("module-info.class"))) {
+      descriptor = ModuleDescriptor.read(in);
+    }
+    assertEquals("com.xiantrimble.combinatorics", descriptor.name());
+    assertEquals(Set.of(Domain.class.getPackageName()), descriptor.packages());
+    assertEquals(1, descriptor.exports().size(), descriptor.exports().toString());
+    ModuleDescriptor.Exports exports = descriptor.exports().iterator().next();
+    assertEquals(Domain.class.getPackageName(), exports.source());
+    assertFalse(exports.isQualified());
+    assertTrue(descriptor.opens().isEmpty());
+    for(ModuleDescriptor.Requires requires : descriptor.requires()) {
+      assertEquals("java.base", requires.name());
     }
   }
 
