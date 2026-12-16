@@ -1,5 +1,10 @@
 .classpath
 .project
 .settings
+.factorypath
 target
 *.save
+
+# Local AI tooling: Ollama models and the opencode provider config
+models/
+.opencode/opencode.json
