@@ -431,22 +431,6 @@ public final class Domain<E> {
     return arrange((int)totalSize);
   }
 
-  /**
-   * Returns each distinct value's copies as a row, for the order implementations.
-   *
-   * @return one row per distinct value, holding the value as many times as it appears.
-   */
-  E[][] toValueArray() {
-    final E[][] rows = Utils.newArray(componentType, entries.size(), 0);
-    for(int i = 0; i < rows.length; i++) {
-      final Domain.Entry<E> entry = entries.get(i);
-      final E[] row = Utils.newArray(componentType, entry.multiplicity());
-      Arrays.fill(row, entry.value());
-      rows[i] = row;
-    }
-    return rows;
-  }
-
   @Override
   public boolean equals(final Object o) {
     if(this == o) {

@@ -75,7 +75,7 @@ public class SteinhausJohnsonTrotterTest {
   @Test
   public void fullLengthSwapsAdjacentPositions() {
     for(int n = 1; n <= 7; n++) {
-      List<List<Integer>> elements = list(new SteinhausJohnsonTrotterPermutations<Integer>(n, values(n)));
+      List<List<Integer>> elements = list(Domain.of(values(n)).arrange(n).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER));
       for(int i = 1; i < elements.size(); i++) {
         List<Integer> a = elements.get(i - 1);
         List<Integer> b = elements.get(i);
@@ -132,7 +132,7 @@ public class SteinhausJohnsonTrotterTest {
   public void everyStepIsAMinimalChange() {
     for(int n = 1; n <= 7; n++) {
       for(int k = 0; k <= n; k++) {
-        Combinatoric<Integer> permutations = new SteinhausJohnsonTrotterPermutations<Integer>(k, values(n));
+        Combinatoric<Integer> permutations = Domain.of(values(n)).arrange(k).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
         List<List<Integer>> elements = list(permutations);
         assertEquals(permutations.longSize(), elements.size());
         assertEquals(elements.size(), new HashSet<List<Integer>>(elements).size());
@@ -239,16 +239,16 @@ public class SteinhausJohnsonTrotterTest {
 
   @Test
   public void largeRanks() {
-    checkLargeRanks(new SteinhausJohnsonTrotterPermutations<Integer>(9, values(30)), 1);
-    checkLargeRanks(new SteinhausJohnsonTrotterPermutations<Integer>(20, values(20)), 2);
-    checkLargeRanks(new SteinhausJohnsonTrotterPermutations<Integer>(3, values(2000)), 3);
-    checkLargeRanks(new SteinhausJohnsonTrotterPermutations<Integer>(1, values(100)), 4);
+    checkLargeRanks(Domain.of(values(30)).arrange(9).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), 1);
+    checkLargeRanks(Domain.of(values(20)).arrange(20).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), 2);
+    checkLargeRanks(Domain.of(values(2000)).arrange(3).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), 3);
+    checkLargeRanks(Domain.of(values(100)).arrange(1).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER), 4);
   }
 
   @Test
   public void groupBoundariesStepBothWays() {
     // k = 2 changes group every second step, so walk the whole list across many sets.
-    Combinatoric<Integer> permutations = new SteinhausJohnsonTrotterPermutations<Integer>(2, values(40));
+    Combinatoric<Integer> permutations = Domain.of(values(40)).arrange(2).order(PermutationOrder.STEINHAUS_JOHNSON_TROTTER);
     List<List<Integer>> forward = list(permutations);
     for(int i = 0; i < forward.size(); i++) {
       assertEquals(i, permutations.rank(forward.get(i).toArray(new Integer[2])));

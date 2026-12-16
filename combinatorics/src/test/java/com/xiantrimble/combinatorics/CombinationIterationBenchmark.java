@@ -26,9 +26,8 @@ import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.Warmup;
 
 /**
- * Compares {@link LexicographicCombinations} with {@link DomainPointerCombinations} by
- * walking the 377,348,994 combinations of 8 of 48 values.  Each invocation walks the whole
- * collection, so the benchmarks run single shot.
+ * Times {@link LexicographicCombinations} walking the 377,348,994 combinations of 8 of 48
+ * values.  Each invocation walks the whole collection, so the benchmark runs single shot.
  */
 @BenchmarkMode(Mode.SingleShotTime)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
@@ -37,23 +36,18 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(1)
 public class CombinationIterationBenchmark {
 
-  private static final Integer[] VALUES = values(48);
+  private static final Domain<Integer> VALUES = values(48);
 
   @Benchmark
   public long iterateLexicographic() {
-    return Samples.iterate(new LexicographicCombinations<Integer>(8, VALUES));
+    return Samples.iterate(VALUES.choose(8));
   }
 
-  @Benchmark
-  public long iterateDomainPointers() {
-    return Samples.iterate(new DomainPointerCombinations<Integer>(8, VALUES));
-  }
-
-  private static Integer[] values(int n) {
+  private static Domain<Integer> values(int n) {
     Integer[] values = new Integer[n];
     for(int i = 0; i < n; i++) {
       values[i] = i;
     }
-    return values;
+    return Domain.of(values);
   }
 }

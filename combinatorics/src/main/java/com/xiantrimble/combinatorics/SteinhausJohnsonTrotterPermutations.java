@@ -46,7 +46,7 @@ import java.util.Arrays;
  * the permutations of most multisets: each swap changes the parity of the number of
  * inversions, so a list must alternate between even and odd arrangements, but four of the
  * six arrangements of {@code 1, 1, 2, 2} are even.
- * The constructor throws {@link IllegalArgumentException} for a domain with like
+ * {@link PermutationOrder#create(int, Domain)} throws {@link IllegalArgumentException} for a domain with like
  * elements when {@code k > 1}; see {@link PermutationOrder#supports(int, Domain)}.  With {@code k} at most
  * one no value can repeat, so like elements are accepted, as in {@link HeapPermutations}.
  *
@@ -78,10 +78,9 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and {@code k > 1}.
    */
   SteinhausJohnsonTrotterPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.NO_REPETITION.check(PermutationOrder.STEINHAUS_JOHNSON_TROTTER.name(), k, domain));
+    super(k, domain, Kind.PERMUTATIONS);
     long factorial = 1;
     for(int i = 2; i <= k; i++) {
       factorial = Utils.saturatedMultiply(factorial, i);
@@ -95,27 +94,6 @@ final class SteinhausJohnsonTrotterPermutations<T> extends AbstractIndexedCombin
         binomial[a][t] = Utils.saturatedAdd(binomial[a - 1][t - 1], t <= a - 1 ? binomial[a - 1][t] : 0);
       }
     }
-  }
-
-  /**
-   * Creates the Steinhaus–Johnson–Trotter permutations of length {@code k} over the domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and {@code k > 1}.
-   */
-  SteinhausJohnsonTrotterPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.multiplicities());
   }
 
   private long binomial(int a, int t) {

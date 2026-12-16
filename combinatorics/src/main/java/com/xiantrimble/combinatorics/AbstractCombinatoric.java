@@ -30,16 +30,24 @@ import java.util.Spliterators;
  */
 abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
+  /** Whether the results of an order are combinations or permutations. */
+  enum Kind {
+    /** Results list their values in domain order, and each multiset of values appears once. */
+    COMBINATIONS,
+    /** Results list their values in any order. */
+    PERMUTATIONS
+  }
+
   /** The length of each result. */
   protected final int k;
   /** The domain as it was given. */
   private final Domain<T> given;
   /** The domain being operated on, with every multiplicity capped at {@code k}. */
   protected final Domain<T> domain;
-  /** A view of the domain as a 2-dimensional array for fast lookups. */
-  protected final T[][] domainValues;
-  /** A view of the domain repetition. */
-  protected final int[] domainRepetition;
+  /** The multiplicity of each distinct value of {@link #domain}, capped at {@code k}. */
+  protected final int[] multiplicities;
+  /** Whether this collection holds combinations or permutations. */
+  private final Kind kind;
   /**
    * The length of this collection, or {@link Long#MAX_VALUE} when it has more elements than
    * a {@code long} can count, so that iteration has no end in practice.
@@ -51,21 +59,26 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   protected final Class<T> componentType;
 
   /**
-   * @param k the length of the results.
+   * Sets up the length, the domain and the size, which {@link Counts} computes from the
+   * kind of the results, so subclasses build their own tables once, after this constructor.
+   * Constructors do not check that an order supports the length and domain:
+   * {@link CombinationOrder#create(int, Domain)} and
+   * {@link PermutationOrder#create(int, Domain)} do, before they call one.
+   *
+   * @param k the length of the results, not negative.
    * @param domain the domain being operated on.
+   * @param kind whether the results are combinations or permutations.
    */
-  protected AbstractCombinatoric(int k, T[] domain) {
-    this(k, Domain.<T>of(domain));
-  }
-
-  protected AbstractCombinatoric(int k, Domain<T> domain) {
+  protected AbstractCombinatoric(int k, Domain<T> domain, Kind kind) {
     this.k = k;
     this.given = domain;
     this.domain = domain.maxMultiplicity(k);
+    this.multiplicities = this.domain.multiplicities();
+    this.kind = kind;
     long computed;
     boolean over;
     try {
-      computed = computeSize(this.k, this.domain);
+      computed = kind == Kind.COMBINATIONS ? Counts.c(k, multiplicities) : Counts.p(k, multiplicities);
       over = false;
     }
     catch(ArithmeticException e) {
@@ -75,8 +88,6 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     this.size = computed;
     this.oversized = over;
     this.componentType = this.domain.componentType();
-    this.domainValues = this.domain.toValueArray();
-    this.domainRepetition = this.domain.multiplicities();
   }
 
   /**
@@ -120,7 +131,7 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   @Override
   public BigInteger bigSize() {
-    return oversized ? computeBigSize(k, domain) : BigInteger.valueOf(size);
+    return oversized ? computeBigSize() : BigInteger.valueOf(size);
   }
 
   /**
@@ -153,21 +164,11 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    */
   protected final void requireLongSize() {
     if(oversized) {
-      throw new ArithmeticException("There are " + computeBigSize(k, domain)
+      throw new ArithmeticException("There are " + computeBigSize()
           + (isCombination() ? " combinations" : " permutations") + ", more than the " + Long.MAX_VALUE
           + " that can be indexed; visit them with iterator(), stream() or forEachChange(), and"
           + " count them with bigSize().");
     }
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public T[] unrank(long index) {
-    requireLongSize();
-    checkElementIndex(index, size);
-    return iterator(index, index + 1, 0).next();
   }
 
   /**
@@ -216,26 +217,13 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
   /**
    * Walks the ranks {@code fromIndex}, inclusive, to {@code toIndex}, exclusive, as
    * {@link Combinatoric#forEachChange(Visitor)} does for the whole collection, and ends the
-   * visitor even if the walk throws.  Sub-lists walk their range with this method.  This
-   * implementation compares the elements of {@link #iterator(long, long, long)}; collections
-   * that can find their changes directly override it.
+   * visitor even if the walk throws.  Sub-lists walk their range with this method.
    *
    * @param fromIndex the rank of the first element.
    * @param toIndex the rank after the last element.
    * @param visitor the visitor to report the elements to.
    */
-  void walkRange(long fromIndex, long toIndex, Visitor<? super T> visitor) {
-    ChangeWalker.walk(iterator(fromIndex, toIndex, 0), visitor);
-  }
-
-  /**
-   * Computes the size of the result for the given length (k) and domain.
-   * 
-   * @param k the length of each result.
-   * @param domain the domain to operate on.
-   * @return
-   */
-  protected abstract long computeSize(int k, Domain<T> domain);
+  abstract void walkRange(long fromIndex, long toIndex, Visitor<? super T> visitor);
 
   /**
    * Returns true if this collection holds combinations, whose values are in domain order,
@@ -243,19 +231,17 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
    *
    * @return true for combinations and false for permutations.
    */
-  protected abstract boolean isCombination();
+  final boolean isCombination() {
+    return kind == Kind.COMBINATIONS;
+  }
 
   /**
-   * Computes the exact size of the result for the given length (k) and domain, for
-   * collections with more than {@link Long#MAX_VALUE} elements.  This counts the
-   * combinations or the permutations, as {@link #isCombination()} says.
+   * Computes the exact size of this collection, for collections with more than
+   * {@link Long#MAX_VALUE} elements.
    *
-   * @param k the length of each result.
-   * @param domain the domain to operate on.
-   * @return the exact size of the result.
+   * @return the exact size.
    */
-  protected BigInteger computeBigSize(int k, Domain<T> domain) {
-    int[] multiplicities = domain.multiplicities();
+  private BigInteger computeBigSize() {
     return isCombination() ? Counts.bigC(k, multiplicities) : Counts.bigP(k, multiplicities);
   }
 
@@ -265,15 +251,6 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
     protected long nextIndex = 0;
     protected long startIndex = 0;
     protected long endIndex = 0;
-
-    protected AbstractCombinatoricIterator(long startIndex)
-    {
-      this(startIndex, size, 0);
-    }
-
-    protected AbstractCombinatoricIterator(long startIndex, long endIndex) {
-      this(startIndex, endIndex, 0);
-    }
 
     protected AbstractCombinatoricIterator(long startIndex, long endIndex, long nextIndex) {
       this.startIndex = startIndex;
@@ -450,34 +427,12 @@ abstract class AbstractCombinatoric<T> implements Combinatoric<T> {
 
   /**
    * Returns the index of an object in this collection, or -1 if the object is not an
-   * element of this collection.  This implementation computes the rank of the candidate
-   * with {@link #rank(Object[])} and confirms it with {@link #unrank(long)};
-   * subclasses that can validate candidates directly may override it.
+   * element of this collection.
    *
    * @param o the object to find.
    * @return the index of the object, or -1 if it is not in this collection.
    */
-  @SuppressWarnings("unchecked")
-  protected long locate(Object o) {
-    if(!(o instanceof Object[])) {
-      return -1;
-    }
-    Object[] candidate = (Object[])o;
-    if(candidate.length != k) {
-      return -1;
-    }
-    long index;
-    try {
-      index = rank((T[])candidate);
-    }
-    catch (RuntimeException e) {
-      return -1;
-    }
-    if(index < 0 || index >= size || !Arrays.equals(unrank(index), candidate)) {
-      return -1;
-    }
-    return index;
-  }
+  protected abstract long locate(Object o);
 
   static void checkElementIndex(long index, long size) {
     if(index < 0 || index >= size) {

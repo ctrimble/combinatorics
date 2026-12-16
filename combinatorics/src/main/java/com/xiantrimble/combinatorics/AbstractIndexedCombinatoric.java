@@ -47,9 +47,10 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
   /**
    * @param k the length of the results.
    * @param domain the domain being operated on.
+   * @param kind whether the results are combinations or permutations.
    */
-  protected AbstractIndexedCombinatoric(int k, Domain<T> domain) {
-    super(k, domain);
+  protected AbstractIndexedCombinatoric(int k, Domain<T> domain, Kind kind) {
+    super(k, domain, kind);
     this.distinct = this.domain.distinctSize();
     this.values = newComponentArray(distinct);
     this.valueIndex = new HashMap<Object, Integer>(distinct * 2);
@@ -197,7 +198,7 @@ abstract class AbstractIndexedCombinatoric<T> extends AbstractCombinatoric<T> {
     int previous = 0;
     for(int i = 0; i < k; i++) {
       Integer index = valueIndex.get(element[i]);
-      if(index == null || ++used[index] > domainRepetition[index]
+      if(index == null || ++used[index] > multiplicities[index]
           || (isCombination() && index < previous)) {
         return false;
       }

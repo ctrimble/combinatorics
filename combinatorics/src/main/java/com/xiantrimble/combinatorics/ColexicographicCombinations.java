@@ -32,7 +32,7 @@ package com.xiantrimble.combinatorics;
  * @param <T> the type of the elements being combined.
  */
 final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The repetition of each unique value. */
+  /** The multiplicity of each distinct value. */
   private final int[] m;
   /**
    * {@code below[j][v]} is the number of combinations of length {@code j} that only use
@@ -49,8 +49,8 @@ final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T
    * @param domain the elements that make up the combinations.
    */
   ColexicographicCombinations(int k, Domain<T> domain) {
-    super(k, domain);
-    this.m = domainRepetition;
+    super(k, domain, Kind.COMBINATIONS);
+    this.m = multiplicities;
     this.below = new long[k + 1][distinct + 1];
     for(int v = 0; v <= distinct; v++) {
       below[0][v] = 1;
@@ -68,26 +68,6 @@ final class ColexicographicCombinations<T> extends AbstractIndexedCombinatoric<T
     for(int v = 0; v < distinct; v++) {
       prefixTotal[v + 1] = prefixTotal[v] + m[v];
     }
-  }
-
-  /**
-   * Creates the colexicographic combinations of length {@code k} over the domain.
-   *
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   */
-  ColexicographicCombinations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return true;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.multiplicities());
   }
 
   @Override

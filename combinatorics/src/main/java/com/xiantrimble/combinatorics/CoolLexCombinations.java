@@ -43,7 +43,7 @@ package com.xiantrimble.combinatorics;
  * values.</li>
  * </ul>
  * For other domains, where some value can repeat more than once but fewer than
- * {@code k} times, the constructor throws {@link IllegalArgumentException}: cool-lex
+ * {@code k} times, {@link CombinationOrder#create(int, Domain)} throws {@link IllegalArgumentException}: cool-lex
  * order is not known to extend to them.
  *
  * <p>
@@ -62,7 +62,7 @@ package com.xiantrimble.combinatorics;
  */
 final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
   /** True if the domain has like elements, so combinations are written as stars and bars. */
-  private final boolean repetition;
+  private final boolean multiset;
   /** The number of zeros in each bitstring, or -1 if there are no combinations. */
   private final int zeros;
   /** {@code binomial[a][j]} is {@code c(a + j, j)}, or {@link Long#MAX_VALUE} if it is larger, for up to {@code zeros} and {@code k}. */
@@ -73,17 +73,15 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
    */
   CoolLexCombinations(int k, Domain<T> domain) {
-    super(k, Requirement.UNIFORM_REPETITION.check(CombinationOrder.COOL_LEX.name(), k, domain));
+    super(k, domain, Kind.COMBINATIONS);
     boolean set = true;
-    for(int count : domainRepetition) {
+    for(int count : multiplicities) {
       set &= count == 1;
     }
-    this.repetition = !set;
-    this.zeros = repetition ? distinct - 1 : distinct - k;
+    this.multiset = !set;
+    this.zeros = multiset ? distinct - 1 : distinct - k;
     if(zeros < 0) {
       this.binomial = new long[0][];
       return;
@@ -97,38 +95,16 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
   }
 
   /**
-   * Creates the cool-lex combinations of length {@code k} over the domain.
-   *
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
-   */
-  CoolLexCombinations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return true;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.multiplicities());
-  }
-
-  /**
    * The value at position {@code i} of the first combination, where the ones of the
    * bitstring are packed at its start: position {@code i} is a one at bit {@code i + 1}.
    */
   private int packed(int i) {
-    return repetition ? 0 : i;
+    return multiset ? 0 : i;
   }
 
   /** The 1-based bit of the bitstring that holds the one for position {@code i}. */
   private int bit(int[] state, int i) {
-    return repetition ? state[i] + i + 1 : state[i] + 1;
+    return multiset ? state[i] + i + 1 : state[i] + 1;
   }
 
   @Override
@@ -137,7 +113,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
       return -1;
     }
     // the state must be non decreasing, and strictly increasing for a set.
-    int step = repetition ? 0 : 1;
+    int step = multiset ? 0 : 1;
     for(int i = 1; i < k; i++) {
       if(state[i] < state[i - 1] + step) {
         return -1;
@@ -176,7 +152,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
         long size = binomial[a][j - 1];
         rank = rank + 1 == size ? 0 : rank + 1;
         j--;
-        state[j] = repetition ? bit - j - 1 : bit - 1;
+        state[j] = multiset ? bit - j - 1 : bit - 1;
       }
       bit--;
     }
@@ -248,7 +224,7 @@ final class CoolLexCombinations<T> extends AbstractIndexedCombinatoric<T> {
     if(leadingOne) {
       // the leading one moves to the end of the prefix, where the prefix ends in a one.
       for(int i = 0; i < target; i++) {
-        state[i] = state[i + 1] - (repetition ? 0 : 1);
+        state[i] = state[i + 1] - (multiset ? 0 : 1);
       }
     }
     else {

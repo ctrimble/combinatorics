@@ -104,13 +104,13 @@ public class HeapPermutationsTest {
   public void matchesHeapsAlgorithm() {
     for(int n = 1; n <= 7; n++) {
       for(int k = 0; k <= n; k++) {
-        assertEquals(oracle(n, k), list(new HeapPermutations<Integer>(k, values(n))), "n=" + n + " k=" + k);
+        assertEquals(oracle(n, k), list(Domain.of(values(n)).arrange(k).order(PermutationOrder.HEAP)), "n=" + n + " k=" + k);
       }
     }
     // the first permutations of 4 values.
     assertEquals(
         Arrays.asList(Arrays.asList(0, 1, 2, 3), Arrays.asList(1, 0, 2, 3), Arrays.asList(2, 0, 1, 3), Arrays.asList(0, 2, 1, 3)),
-        list(new HeapPermutations<Integer>(4, values(4))).subList(0, 4));
+        list(Domain.of(values(4)).arrange(4).order(PermutationOrder.HEAP)).subList(0, 4));
   }
 
   @Test
@@ -129,7 +129,7 @@ public class HeapPermutationsTest {
   @Test
   public void everyStepSwapsTwoPositions() {
     for(int n = 2; n <= 8; n++) {
-      List<List<Integer>> elements = list(new HeapPermutations<Integer>(n, values(n)));
+      List<List<Integer>> elements = list(Domain.of(values(n)).arrange(n).order(PermutationOrder.HEAP));
       for(int i = 1; i < elements.size(); i++) {
         assertTrue(swapped(elements.get(i - 1), elements.get(i)), "n=" + n + " at " + i);
       }
@@ -140,7 +140,7 @@ public class HeapPermutationsTest {
   public void shorterPermutationsSwapOrReplaceOneValue() {
     for(int n = 2; n <= 8; n++) {
       for(int k = 1; k < n; k++) {
-        List<List<Integer>> elements = list(new HeapPermutations<Integer>(k, values(n)));
+        List<List<Integer>> elements = list(Domain.of(values(n)).arrange(k).order(PermutationOrder.HEAP));
         for(int i = 1; i < elements.size(); i++) {
           List<Integer> a = elements.get(i - 1);
           List<Integer> b = elements.get(i);
@@ -170,7 +170,7 @@ public class HeapPermutationsTest {
   public void ranksAreTheInverseOfUnranking() {
     for(int n = 1; n <= 7; n++) {
       for(int k = 0; k <= n; k++) {
-        HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values(n));
+        Combinatoric<Integer> permutations = Domain.of(values(n)).arrange(k).order(PermutationOrder.HEAP);
         List<List<Integer>> expected = oracle(n, k);
         assertEquals(expected.size(), permutations.longSize());
         for(int r = 0; r < expected.size(); r++) {
@@ -188,7 +188,7 @@ public class HeapPermutationsTest {
     for(int n = 1; n <= 5; n++) {
       Integer[] values = values(n);
       for(int k = 1; k <= n; k++) {
-        HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values);
+        Combinatoric<Integer> permutations = Domain.of(values).arrange(k).order(PermutationOrder.HEAP);
         HashSet<List<Integer>> members = new HashSet<List<Integer>>(list(permutations));
         // every sequence of the values, with repeats.
         for(List<Integer> candidate : CombinatoricContract.enumerate(Domain.of(values).multiplicity(k), k, true)) {
@@ -210,7 +210,7 @@ public class HeapPermutationsTest {
   public void iteratesBothWaysFromAnyRank() {
     for(int n = 1; n <= 6; n++) {
       for(int k = 0; k <= n; k++) {
-        HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values(n));
+        Combinatoric<Integer> permutations = Domain.of(values(n)).arrange(k).order(PermutationOrder.HEAP);
         List<List<Integer>> expected = oracle(n, k);
         int size = expected.size();
         // backwards from the end.
@@ -242,7 +242,7 @@ public class HeapPermutationsTest {
   public void streamsMatchIteration() {
     for(int n = 1; n <= 7; n++) {
       for(int k = 0; k <= n; k++) {
-        HeapPermutations<Integer> permutations = new HeapPermutations<Integer>(k, values(n));
+        Combinatoric<Integer> permutations = Domain.of(values(n)).arrange(k).order(PermutationOrder.HEAP);
         List<List<Integer>> expected = oracle(n, k);
         assertEquals(expected, permutations.stream().map(Arrays::asList).collect(Collectors.toList()));
         assertEquals(expected, permutations.parallelStream().map(Arrays::asList).collect(Collectors.toList()));
@@ -275,19 +275,19 @@ public class HeapPermutationsTest {
   @Test
   public void largeRanks() {
     // 20! is the largest factorial that fits in a long.
-    checkLargeRanks(new HeapPermutations<Integer>(20, values(20)), 1);
-    checkLargeRanks(new HeapPermutations<Integer>(19, values(20)), 2);
-    checkLargeRanks(new HeapPermutations<Integer>(12, values(30)), 3);
-    checkLargeRanks(new HeapPermutations<Integer>(7, values(200)), 4);
-    checkLargeRanks(new HeapPermutations<Integer>(3, values(1001)), 5);
+    checkLargeRanks(Domain.of(values(20)).arrange(20).order(PermutationOrder.HEAP), 1);
+    checkLargeRanks(Domain.of(values(20)).arrange(19).order(PermutationOrder.HEAP), 2);
+    checkLargeRanks(Domain.of(values(30)).arrange(12).order(PermutationOrder.HEAP), 3);
+    checkLargeRanks(Domain.of(values(200)).arrange(7).order(PermutationOrder.HEAP), 4);
+    checkLargeRanks(Domain.of(values(1001)).arrange(3).order(PermutationOrder.HEAP), 5);
   }
 
   @Test
   public void emptyAndOversizedPermutations() {
-    HeapPermutations<Integer> empty = new HeapPermutations<Integer>(0, values(3));
+    Combinatoric<Integer> empty = Domain.of(values(3)).arrange(0).order(PermutationOrder.HEAP);
     assertEquals(1, empty.longSize());
     assertEquals(Arrays.asList(Arrays.<Integer>asList()), list(empty));
-    HeapPermutations<Integer> oversized = new HeapPermutations<Integer>(4, values(3));
+    Combinatoric<Integer> oversized = Domain.of(values(3)).arrange(4).order(PermutationOrder.HEAP);
     assertEquals(0, oversized.longSize());
     assertFalse(oversized.iterator().hasNext());
     assertFalse(oversized.contains(new Integer[]{0, 1, 2, 0}));

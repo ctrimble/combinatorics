@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 /**
  * What an order needs from the length and the domain.  This is the one place that decides
  * whether an order supports a configuration: {@link CombinationOrder#supports(int, Domain)},
- * {@link PermutationOrder#supports(int, Domain)} and the constructor of every order ask
+ * {@link PermutationOrder#supports(int, Domain)} and the {@code create} methods of both ask
  * {@link #supports(int, Domain)}, and every refusal is an {@link IllegalArgumentException}
  * whose message comes from {@link #reason(String, int, Domain)}.
  */
@@ -32,12 +32,12 @@ enum Requirement {
   /**
    * Every value appears once, or every value can repeat {@code k} times.
    */
-  UNIFORM_REPETITION,
+  UNIFORM_MULTIPLICITY,
 
   /**
    * No value can appear twice in a result.
    */
-  NO_REPETITION,
+  SINGLE_MULTIPLICITY,
 
   /**
    * The results use every element of the domain, or the list is trivial: {@code k} is 0, so
@@ -64,7 +64,7 @@ enum Requirement {
       return false;
     }
     switch (this) {
-      case UNIFORM_REPETITION: {
+      case UNIFORM_MULTIPLICITY: {
         boolean set = true;
         boolean unrestricted = true;
         for(int count : domain.multiplicities()) {
@@ -73,7 +73,7 @@ enum Requirement {
         }
         return set || unrestricted;
       }
-      case NO_REPETITION:
+      case SINGLE_MULTIPLICITY:
         for(int count : domain.maxMultiplicity(k).multiplicities()) {
           if(count > 1) {
             return false;
@@ -90,25 +90,6 @@ enum Requirement {
   }
 
   /**
-   * Checks that a length and domain meet this requirement, for the constructor of an order.
-   *
-   * @param order the name of the order.
-   * @param k the length of the results.
-   * @param domain the domain.
-   * @param <T> the type of the domain's values.
-   * @return the domain.
-   * @throws IllegalArgumentException if the length is negative or the domain does not meet
-   *     this requirement.
-   */
-  <T> Domain<T> check(String order, int k, Domain<T> domain) {
-    checkLength(k);
-    if(!supports(k, domain)) {
-      throw new IllegalArgumentException(reason(order, k, domain));
-    }
-    return domain;
-  }
-
-  /**
    * Explains why an order does not support a length and domain.
    *
    * @param order the name of the order.
@@ -118,10 +99,10 @@ enum Requirement {
    */
   String reason(String order, int k, Domain<?> domain) {
     switch (this) {
-      case UNIFORM_REPETITION:
+      case UNIFORM_MULTIPLICITY:
         return order + " needs every value to appear once, or every value to be able to repeat k times, but "
             + uniformProblem(k, domain) + ".";
-      case NO_REPETITION:
+      case SINGLE_MULTIPLICITY:
         return order + " needs values that do not repeat, but " + repeated(domain) + ".";
       case FULL_LENGTH:
         return order + " needs every element of the domain, so k must be " + domain.totalSize()

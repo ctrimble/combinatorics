@@ -52,21 +52,21 @@ public enum CombinationOrder {
    * the one before it by one or two elements.  It is defined when the domain has no like
    * elements or when every value can repeat {@code k} times.
    */
-  COOL_LEX(Requirement.UNIFORM_REPETITION),
+  COOL_LEX(Requirement.UNIFORM_MULTIPLICITY),
 
   /**
    * Chase's sequence, a Gray code in which each step moves one element to a neighbouring
    * value or two values away over a value that is not in the combination.  It is defined
    * when the domain has no like elements or when every value can repeat {@code k} times.
    */
-  CHASE(Requirement.UNIFORM_REPETITION),
+  CHASE(Requirement.UNIFORM_MULTIPLICITY),
 
   /**
    * The Eades–McKay order, a Gray code in which each step exchanges one element for another
    * and no element of the combination lies between the two.  It is defined when the domain
    * has no like elements or when every value can repeat {@code k} times.
    */
-  EADES_MCKAY(Requirement.UNIFORM_REPETITION);
+  EADES_MCKAY(Requirement.UNIFORM_MULTIPLICITY);
 
   private final Requirement requirement;
 

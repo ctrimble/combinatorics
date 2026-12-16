@@ -48,7 +48,7 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
   /** {@code child[2 * (2 * kind + parity) + present]} is the kind of a part. */
   private final byte[] child;
   /** True if the combinations have unrestricted repetition, so {@code x[i] = c[i] + i}. */
-  private final boolean repetition;
+  private final boolean multiset;
   /** The number of positions. */
   private final int positions;
   /**
@@ -61,23 +61,21 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
   /**
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @param name the name of the order, for the exception message.
    * @param top the kind of the whole list.
    * @param presentFirst which part comes first, by kind and parity.
    * @param child the kind of each part, by kind, parity and part.
-   * @throws IllegalArgumentException if the domain has restricted repetition.
    */
-  protected TopDownGrayCombinations(int k, Domain<T> domain, String name, int top, byte[] presentFirst, byte[] child) {
-    super(k, Requirement.UNIFORM_REPETITION.check(name, k, domain));
+  protected TopDownGrayCombinations(int k, Domain<T> domain, int top, byte[] presentFirst, byte[] child) {
+    super(k, domain, Kind.COMBINATIONS);
     this.top = top;
     this.presentFirst = presentFirst;
     this.child = child;
     boolean set = true;
-    for(int count : domainRepetition) {
+    for(int count : multiplicities) {
       set &= count == 1;
     }
-    this.repetition = !set;
-    this.positions = repetition && k > 0 ? distinct + k - 1 : distinct;
+    this.multiset = !set;
+    this.positions = multiset && k > 0 ? distinct + k - 1 : distinct;
     this.binomial = new long[positions + 1][k + 1];
     for(int m = 0; m <= positions; m++) {
       binomial[m][0] = 1;
@@ -87,30 +85,20 @@ abstract class TopDownGrayCombinations<T> extends AbstractIndexedCombinatoric<T>
     }
   }
 
-  @Override
-  protected boolean isCombination() {
-    return true;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.multiplicities());
-  }
-
   /** The position of the element in slot {@code i}. */
   private int position(int[] state, int i) {
-    return repetition ? state[i] + i : state[i];
+    return multiset ? state[i] + i : state[i];
   }
 
   /** Writes a position into slot {@code i}. */
   private void setPosition(int[] state, int i, int position) {
-    state[i] = repetition ? position - i : position;
+    state[i] = multiset ? position - i : position;
   }
 
   @Override
   protected long rank(int[] state) {
     for(int i = 1; i < k; i++) {
-      if(repetition ? state[i] < state[i - 1] : state[i] <= state[i - 1]) {
+      if(multiset ? state[i] < state[i - 1] : state[i] <= state[i - 1]) {
         return -1;
       }
     }

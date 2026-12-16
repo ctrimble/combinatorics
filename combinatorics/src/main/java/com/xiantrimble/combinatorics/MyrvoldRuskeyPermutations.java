@@ -43,7 +43,7 @@ import java.util.Arrays;
  *
  * <p>
  * Domains with like elements, including restricted and unrestricted repetition, are not
- * supported when {@code k} is at least two, and the constructor throws
+ * supported when {@code k} is at least two, and {@link PermutationOrder#create(int, Domain)} throws
  * {@link IllegalArgumentException}.  The method
  * relies on every value having its own position in a permutation of the whole domain, and
  * permutations that differ only by exchanging like elements do not fall on a set of mixed
@@ -61,33 +61,9 @@ final class MyrvoldRuskeyPermutations<T> extends AbstractIndexedCombinatoric<T> 
    *
    * @param k the length of the permutations.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and {@code k} is
-   *     at least two.
    */
   MyrvoldRuskeyPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.NO_REPETITION.check(PermutationOrder.MYRVOLD_RUSKEY.name(), k, domain));
-  }
-
-  /**
-   * Creates the Myrvold and Ruskey permutations of length {@code k} over the domain.
-   *
-   * @param k the length of the permutations.
-   * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if the domain has like elements and {@code k} is
-   *     at least two.
-   */
-  MyrvoldRuskeyPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.p(k, domain.multiplicities());
+    super(k, domain, Kind.PERMUTATIONS);
   }
 
   @Override

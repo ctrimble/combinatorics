@@ -216,14 +216,14 @@ public class ChaseEadesMcKayTest {
 
   @Test
   public void chaseMatchesThePublishedListing() {
-    assertEquals(table(CHASE_7_3), list(new ChaseCombinations<Integer>(3, values(7))));
+    assertEquals(table(CHASE_7_3), list(Domain.of(values(7)).choose(3).order(CombinationOrder.CHASE)));
   }
 
   @Test
   public void eadesMcKayMatchesThePublishedListing() {
     List<List<Integer>> expected = table(EADES_MCKAY_7_3_REVERSED);
     Collections.reverse(expected);
-    assertEquals(expected, list(new EadesMcKayCombinations<Integer>(3, values(7))));
+    assertEquals(expected, list(Domain.of(values(7)).choose(3).order(CombinationOrder.EADES_MCKAY)));
   }
 
   // ---------------------------------------------------------------------------------------
@@ -245,7 +245,7 @@ public class ChaseEadesMcKayTest {
   public void eadesMcKayTransitionsAreHomogeneous() {
     for(int n = 1; n <= 11; n++) {
       for(int k = 1; k < n; k++) {
-        List<List<Integer>> elements = list(new EadesMcKayCombinations<Integer>(k, values(n)));
+        List<List<Integer>> elements = list(Domain.of(values(n)).choose(k).order(CombinationOrder.EADES_MCKAY));
         for(int i = 1; i < elements.size(); i++) {
           // one element is exchanged for another, and no element lies between them.
           HashSet<Integer> removed = new HashSet<Integer>(elements.get(i - 1));
@@ -269,7 +269,7 @@ public class ChaseEadesMcKayTest {
   public void chaseTransitionsAreNearPerfect() {
     for(int n = 1; n <= 11; n++) {
       for(int k = 1; k < n; k++) {
-        List<List<Integer>> elements = list(new ChaseCombinations<Integer>(k, values(n)));
+        List<List<Integer>> elements = list(Domain.of(values(n)).choose(k).order(CombinationOrder.CHASE));
         for(int i = 1; i < elements.size(); i++) {
           // one element moves by one, or by two over a value that is not in the combination.
           String label = "n=" + n + " k=" + k + " at " + i;
@@ -355,11 +355,11 @@ public class ChaseEadesMcKayTest {
   @Test
   public void largeRanks() {
     Domain<Integer> repetition = Domain.of(values(10)).multiplicity(20);
-    checkLargeRanks(new ChaseCombinations<Integer>(17, values(40)), 1);
-    checkLargeRanks(new EadesMcKayCombinations<Integer>(17, values(40)), 2);
+    checkLargeRanks(Domain.of(values(40)).choose(17).order(CombinationOrder.CHASE), 1);
+    checkLargeRanks(Domain.of(values(40)).choose(17).order(CombinationOrder.EADES_MCKAY), 2);
     checkLargeRanks(new ChaseCombinations<Integer>(20, repetition), 3);
     checkLargeRanks(new EadesMcKayCombinations<Integer>(20, repetition), 4);
-    checkLargeRanks(new ChaseCombinations<Integer>(25, values(50)), 5);
-    checkLargeRanks(new EadesMcKayCombinations<Integer>(25, values(50)), 6);
+    checkLargeRanks(Domain.of(values(50)).choose(25).order(CombinationOrder.CHASE), 5);
+    checkLargeRanks(Domain.of(values(50)).choose(25).order(CombinationOrder.EADES_MCKAY), 6);
   }
 }

@@ -86,22 +86,9 @@ final class EadesMcKayCombinations<T> extends TopDownGrayCombinations<T> {
    *
    * @param k the length of the combinations.
    * @param domain the elements that make up the combinations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
    */
   EadesMcKayCombinations(int k, Domain<T> domain) {
-    super(k, domain, CombinationOrder.EADES_MCKAY.name(), E, PRESENT_FIRST, CHILD);
+    super(k, domain, E, PRESENT_FIRST, CHILD);
   }
 
-  /**
-   * Creates the combinations of length {@code k} over the domain in Eades–McKay order.
-   *
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   * @throws IllegalArgumentException if the domain has like elements and some value
-   *     can repeat fewer than {@code k} times.
-   */
-  EadesMcKayCombinations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
 }

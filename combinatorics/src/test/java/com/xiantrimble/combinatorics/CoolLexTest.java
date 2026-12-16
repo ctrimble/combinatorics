@@ -153,7 +153,7 @@ public class CoolLexTest {
       for(int k = 0; k <= n; k++) {
         List<String> expected = coolLexBitstrings(n - k, k);
         List<String> actual = new ArrayList<String>();
-        for(List<Integer> combination : list(new CoolLexCombinations<Integer>(k, range(n)))) {
+        for(List<Integer> combination : list(Domain.of(range(n)).choose(k).order(CombinationOrder.COOL_LEX))) {
           actual.add(setBits(combination, n));
         }
         assertEquals(expected, actual, "n=" + n + " k=" + k);
@@ -181,7 +181,7 @@ public class CoolLexTest {
     // the (2, 2)-combinations in cool-lex order: 1100, 0110, 1010, 0101, 0011, 1001.
     assertEquals(
         Arrays.asList(Arrays.asList(0, 1), Arrays.asList(1, 2), Arrays.asList(0, 2), Arrays.asList(1, 3), Arrays.asList(2, 3), Arrays.asList(0, 3)),
-        list(new CoolLexCombinations<Integer>(2, range(4))));
+        list(Domain.of(range(4)).choose(2).order(CombinationOrder.COOL_LEX)));
   }
 
   @Test
@@ -198,7 +198,7 @@ public class CoolLexTest {
   public void eachCombinationRotatesAPrefix() {
     for(int n = 1; n <= 8; n++) {
       for(int k = 0; k <= n; k++) {
-        List<List<Integer>> combinations = list(new CoolLexCombinations<Integer>(k, range(n)));
+        List<List<Integer>> combinations = list(Domain.of(range(n)).choose(k).order(CombinationOrder.COOL_LEX));
         for(int i = 1; i < combinations.size(); i++) {
           assertTrue(prefixRotation(setBits(combinations.get(i - 1), n), setBits(combinations.get(i), n)), "n=" + n + " k=" + k + " at " + i);
         }
@@ -259,7 +259,7 @@ public class CoolLexTest {
         continue;
       }
       List<List<Integer>> expected = williams(m);
-      List<List<Integer>> actual = list(new CoolLexPermutations<Integer>(values.length, values));
+      List<List<Integer>> actual = list(Domain.of(values).arrange(values.length).order(PermutationOrder.COOL_LEX));
       assertEquals(expected, actual, Arrays.toString(m));
     }
   }
@@ -268,7 +268,7 @@ public class CoolLexTest {
   public void eachPermutationMovesOneElementToTheFront() {
     for(int[] m : repetitions(4, 3)) {
       Integer[] values = values(m);
-      List<List<Integer>> permutations = list(new CoolLexPermutations<Integer>(values.length, values));
+      List<List<Integer>> permutations = list(Domain.of(values).arrange(values.length).order(PermutationOrder.COOL_LEX));
       for(int i = 1; i < permutations.size(); i++) {
         List<Integer> a = permutations.get(i - 1);
         List<Integer> b = permutations.get(i);
@@ -292,7 +292,7 @@ public class CoolLexTest {
       for(int t = 1; t <= 5; t++) {
         int[] m = {s, t};
         List<String> actual = new ArrayList<String>();
-        for(List<Integer> permutation : list(new CoolLexPermutations<Integer>(s + t, values(m)))) {
+        for(List<Integer> permutation : list(Domain.of(values(m)).arrange(s + t).order(PermutationOrder.COOL_LEX))) {
           StringBuilder bits = new StringBuilder();
           for(int v : permutation) {
             bits.append(v);
@@ -333,7 +333,7 @@ public class CoolLexTest {
     assertEquals(0, new CoolLexPermutations<Integer>(7, Domain.of(1, 1, 2, 2, 3, 3)).longSize());
     assertEquals(0, new CoolLexCombinations<Integer>(5, Domain.of(1, 2, 3, 4)).longSize());
     try {
-      new CoolLexPermutations<Integer>(21, range(21)).longSize();
+      Domain.of(range(21)).arrange(21).order(PermutationOrder.COOL_LEX).longSize();
       fail("expected ArithmeticException");
     }
     catch (ArithmeticException expected) {
@@ -365,18 +365,18 @@ public class CoolLexTest {
 
   @Test
   public void largeCombinationRanks() {
-    checkLargeRanks(new CoolLexCombinations<Integer>(17, range(40)), 1);
+    checkLargeRanks(Domain.of(range(40)).choose(17).order(CombinationOrder.COOL_LEX), 1);
     checkLargeRanks(new CoolLexCombinations<Integer>(20, Domain.of(range(10)).multiplicity(20)), 2);
-    checkLargeRanks(new CoolLexCombinations<Integer>(30, range(60)), 3);
+    checkLargeRanks(Domain.of(range(60)).choose(30).order(CombinationOrder.COOL_LEX), 3);
   }
 
   @Test
   public void largePermutationRanks() {
-    checkLargeRanks(new CoolLexPermutations<Integer>(20, values(new int[]{5, 5, 5, 5})), 4);
-    checkLargeRanks(new CoolLexPermutations<Integer>(15, range(15)), 5);
+    checkLargeRanks(Domain.of(values(new int[]{5, 5, 5, 5})).arrange(20).order(PermutationOrder.COOL_LEX), 4);
+    checkLargeRanks(Domain.of(range(15)).arrange(15).order(PermutationOrder.COOL_LEX), 5);
     // c(62, 31) is close to the largest size a long can hold.
-    checkLargeRanks(new CoolLexPermutations<Integer>(62, values(new int[]{31, 31})), 6);
-    assertEquals(465428353255261088L, new CoolLexPermutations<Integer>(62, values(new int[]{31, 31})).longSize());
-    checkLargeRanks(new CoolLexPermutations<Integer>(19, values(new int[]{1, 2, 3, 4, 5, 3, 1})), 7);
+    checkLargeRanks(Domain.of(values(new int[]{31, 31})).arrange(62).order(PermutationOrder.COOL_LEX), 6);
+    assertEquals(465428353255261088L, Domain.of(values(new int[]{31, 31})).arrange(62).order(PermutationOrder.COOL_LEX).longSize());
+    checkLargeRanks(Domain.of(values(new int[]{1, 2, 3, 4, 5, 3, 1})).arrange(19).order(PermutationOrder.COOL_LEX), 7);
   }
 }

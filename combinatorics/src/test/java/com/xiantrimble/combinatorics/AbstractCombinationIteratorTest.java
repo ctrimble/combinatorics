@@ -15,7 +15,6 @@
  */
 package com.xiantrimble.combinatorics;
 
-import static com.xiantrimble.combinatorics.Utils.list;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
@@ -34,9 +33,9 @@ public abstract class AbstractCombinationIteratorTest {
   @SuppressWarnings("unchecked")
   @Test
   public void threeChoseTwo() {
-    List<List<Integer>> actual = createCombinations(list(ONE, TWO, THREE), 2);
-    List<List<Integer>> expected = list(list(ONE, TWO), list(ONE, THREE),
-        list(TWO, THREE));
+    List<List<Integer>> actual = createCombinations(List.of(ONE, TWO, THREE), 2);
+    List<List<Integer>> expected = List.of(List.of(ONE, TWO), List.of(ONE, THREE),
+        List.of(TWO, THREE));
     assertEquals(expected, actual);
   }
 
@@ -44,9 +43,9 @@ public abstract class AbstractCombinationIteratorTest {
   @Test
   public void fourChoseTwo() {
     List<List<Integer>> actual = createCombinations(
-        list(ONE, TWO, THREE, FOUR), 2);
-    List<List<Integer>> expected = list(list(ONE, TWO), list(ONE, THREE),
-        list(ONE, FOUR), list(TWO, THREE), list(TWO, FOUR), list(THREE, FOUR));
+        List.of(ONE, TWO, THREE, FOUR), 2);
+    List<List<Integer>> expected = List.of(List.of(ONE, TWO), List.of(ONE, THREE),
+        List.of(ONE, FOUR), List.of(TWO, THREE), List.of(TWO, FOUR), List.of(THREE, FOUR));
     assertEquals(expected, actual);
   }
 
@@ -57,13 +56,13 @@ public abstract class AbstractCombinationIteratorTest {
   @Test
   public void sixChoseThreeOneDuplicate() {
     List<List<Integer>> actual = createCombinations(
-        list(ONE, TWO, THREE, FOUR, ONE, FIVE), 3);
-    List<List<Integer>> expected = list(list(ONE, ONE, TWO),
-        list(ONE, ONE, THREE), list(ONE, ONE, FOUR), list(ONE, ONE, FIVE),
-        list(ONE, TWO, THREE), list(ONE, TWO, FOUR), list(ONE, TWO, FIVE),
-        list(ONE, THREE, FOUR), list(ONE, THREE, FIVE), list(ONE, FOUR, FIVE),
-        list(TWO, THREE, FOUR), list(TWO, THREE, FIVE), list(TWO, FOUR, FIVE),
-        list(THREE, FOUR, FIVE));
+        List.of(ONE, TWO, THREE, FOUR, ONE, FIVE), 3);
+    List<List<Integer>> expected = List.of(List.of(ONE, ONE, TWO),
+        List.of(ONE, ONE, THREE), List.of(ONE, ONE, FOUR), List.of(ONE, ONE, FIVE),
+        List.of(ONE, TWO, THREE), List.of(ONE, TWO, FOUR), List.of(ONE, TWO, FIVE),
+        List.of(ONE, THREE, FOUR), List.of(ONE, THREE, FIVE), List.of(ONE, FOUR, FIVE),
+        List.of(TWO, THREE, FOUR), List.of(TWO, THREE, FIVE), List.of(TWO, FOUR, FIVE),
+        List.of(THREE, FOUR, FIVE));
     assertEquals(expected, actual);
   }
 
@@ -71,13 +70,13 @@ public abstract class AbstractCombinationIteratorTest {
   @Test
   public void sixChoseThreeOneDuplicateFrom3To9() {
     List<List<Integer>> actual = createCombinations(
-        list(ONE, TWO, THREE, FOUR, ONE, FIVE), 3, 3, 9);
-    List<List<Integer>> expected = list(list(ONE, ONE, TWO),
-        list(ONE, ONE, THREE), list(ONE, ONE, FOUR), list(ONE, ONE, FIVE),
-        list(ONE, TWO, THREE), list(ONE, TWO, FOUR), list(ONE, TWO, FIVE),
-        list(ONE, THREE, FOUR), list(ONE, THREE, FIVE), list(ONE, FOUR, FIVE),
-        list(TWO, THREE, FOUR), list(TWO, THREE, FIVE), list(TWO, FOUR, FIVE),
-        list(THREE, FOUR, FIVE)).subList(3, 9);
+        List.of(ONE, TWO, THREE, FOUR, ONE, FIVE), 3, 3, 9);
+    List<List<Integer>> expected = List.of(List.of(ONE, ONE, TWO),
+        List.of(ONE, ONE, THREE), List.of(ONE, ONE, FOUR), List.of(ONE, ONE, FIVE),
+        List.of(ONE, TWO, THREE), List.of(ONE, TWO, FOUR), List.of(ONE, TWO, FIVE),
+        List.of(ONE, THREE, FOUR), List.of(ONE, THREE, FIVE), List.of(ONE, FOUR, FIVE),
+        List.of(TWO, THREE, FOUR), List.of(TWO, THREE, FIVE), List.of(TWO, FOUR, FIVE),
+        List.of(THREE, FOUR, FIVE)).subList(3, 9);
     assertEquals(expected, actual);
   }
 

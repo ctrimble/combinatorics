@@ -35,7 +35,7 @@ import java.util.Arrays;
  *
  * <p>
  * Only permutations of the whole domain have a cool-lex order, so {@code k} must be the
- * size of the domain.  The constructor throws {@link IllegalArgumentException} for
+ * size of the domain.  {@link PermutationOrder#create(int, Domain)} throws {@link IllegalArgumentException} for
  * other lengths, except {@code 0} and lengths larger than the domain, which have one and
  * no permutations in every order.
  *
@@ -62,7 +62,7 @@ import java.util.Arrays;
  * @param <T> the type of the elements being permuted.
  */
 final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The repetition of each unique value. */
+  /** The multiplicity of each distinct value. */
   private final int[] m;
   /** The number of elements in the domain. */
   private final int total;
@@ -73,57 +73,11 @@ final class CoolLexPermutations<T> extends AbstractIndexedCombinatoric<T> {
    * @param k the length of the permutations: the size of the domain, {@code 0}, or a
    *     length larger than the domain.
    * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if {@code k} is positive and smaller than the
-   *     size of the domain.
    */
   CoolLexPermutations(int k, Domain<T> domain) {
-    super(k, Requirement.FULL_LENGTH.check(PermutationOrder.COOL_LEX.name(), k, domain));
-    this.m = domainRepetition;
+    super(k, domain, Kind.PERMUTATIONS);
+    this.m = multiplicities;
     this.total = Arrays.stream(m).sum();
-  }
-
-  /**
-   * Creates the cool-lex permutations of length {@code k} over the domain.
-   *
-   * @param k the length of the permutations: the size of the domain, {@code 0}, or a
-   *     length larger than the domain.
-   * @param domain the elements that make up the permutations.
-   * @throws IllegalArgumentException if {@code k} is positive and smaller than the
-   *     size of the domain.
-   */
-  CoolLexPermutations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return false;
-  }
-
-  /**
-   * Counts the permutations with the multinomial coefficient, one element at a time, so
-   * no intermediate value is larger than the result.
-   */
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    int[] repetition = domain.multiplicities();
-    int all = Arrays.stream(repetition).sum();
-    if(k == 0) {
-      return 1;
-    }
-    if(k > all) {
-      return 0;
-    }
-    long size = 1;
-    int length = 0;
-    for(int count : repetition) {
-      for(int c = 1; c <= count; c++) {
-        length++;
-        // size * length / c, which is exact.
-        size = Math.addExact(Math.multiplyExact(size / c, length), (size % c) * length / c);
-      }
-    }
-    return size;
   }
 
   /** {@code size * count / length}, which is exact when the product is a multiple of the length. */

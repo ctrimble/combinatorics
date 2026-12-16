@@ -44,7 +44,7 @@ import java.util.Arrays;
  * @param <T> the type of the elements being combined.
  */
 final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> {
-  /** The repetition of each unique value. */
+  /** The multiplicity of each distinct value. */
   private final int[] m;
   /**
    * {@code count[v][s]} is the number of combinations of length {@code s} that only use
@@ -69,8 +69,8 @@ final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> 
    * @param domain the elements that make up the combinations.
    */
   RevolvingDoorCombinations(int k, Domain<T> domain) {
-    super(k, domain);
-    this.m = domainRepetition;
+    super(k, domain, Kind.COMBINATIONS);
+    this.m = multiplicities;
     this.count = new long[distinct + 1][k + 1];
     this.cumulative = new long[distinct + 1][k + 1];
     this.capacity = new int[distinct + 1];
@@ -92,26 +92,6 @@ final class RevolvingDoorCombinations<T> extends AbstractIndexedCombinatoric<T> 
         cumulative[v][s] = sum;
       }
     }
-  }
-
-  /**
-   * Creates the revolving door combinations of length {@code k} over the domain.
-   *
-   * @param k the length of the combinations.
-   * @param domain the elements that make up the combinations.
-   */
-  RevolvingDoorCombinations(int k, T[] domain) {
-    this(k, Domain.of(domain));
-  }
-
-  @Override
-  protected boolean isCombination() {
-    return true;
-  }
-
-  @Override
-  protected long computeSize(int k, Domain<T> domain) {
-    return Counts.c(k, domain.multiplicities());
   }
 
   /**
