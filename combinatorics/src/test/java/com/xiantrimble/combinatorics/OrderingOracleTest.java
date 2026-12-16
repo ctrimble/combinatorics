@@ -56,7 +56,7 @@ public class OrderingOracleTest {
   }
 
   private static void add(List<Object[]> parameters, TestDomains.Setup setup, Enum<?> order,
-    Combinatoric<Object> combinatoric) {
+      Combinatoric<Object> combinatoric) {
     String kind = order instanceof CombinationOrder ? "choose" : "arrange";
     String label = String.format("%s %s %s", kind, order.name(), setup);
     parameters.add(new Object[]{label, combinatoric, order, setup.outsider()});

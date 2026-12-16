@@ -40,9 +40,9 @@ public class DocSamplesTest {
     Path classes = Paths.get(Domain.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     Path java = Paths.get(System.getProperty("java.home"), "bin", "java");
     Process process = new ProcessBuilder(java.toString(), "--class-path", classes.toString(),
-      root.resolve("site/scripts/DocSamples.java").toString(), root.toString())
-      .redirectErrorStream(true)
-      .start();
+        root.resolve("site/scripts/DocSamples.java").toString(), root.toString())
+        .redirectErrorStream(true)
+        .start();
     process.getOutputStream().close();
     String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     assertTrue(process.waitFor(5, TimeUnit.MINUTES), "the samples finish");

@@ -182,7 +182,7 @@
         <configuration>
           <activeStyles>
             <!-- Matches the 'name' defined in your style yaml block -->
-            <style>org.openrewrite.java.JavadocStyle</style>
+            <style>com.xiantrimble.combinatorics.Style</style>
           </activeStyles>
           <activeRecipes>
             <!-- Matches the 'name' defined in your recipe yaml block -->

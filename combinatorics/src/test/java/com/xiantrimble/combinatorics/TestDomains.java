@@ -61,13 +61,13 @@ final class TestDomains {
   static List<Setup> setups() {
     List<Setup> setups = new ArrayList<Setup>();
     Integer[][] integers = {
-      {1},
-      {1, 2, 3},
-      {1, 2, 3, 4, 5},
-      {1, 1, 2, 2, 3},
-      {1, 1, 1, 2, 3},
-      {1, 2, 2, 3, 3, 3},
-      {1, 1, 1, 1, 2, 2, 2, 3, 3, 4}
+        {1},
+        {1, 2, 3},
+        {1, 2, 3, 4, 5},
+        {1, 1, 2, 2, 3},
+        {1, 1, 1, 2, 3},
+        {1, 2, 2, 3, 3, 3},
+        {1, 1, 1, 1, 2, 2, 2, 3, 3, 4}
     };
     for(Integer[] values : integers) {
       addLengths(setups, "integers", Domain.of(values), 99);
@@ -82,7 +82,7 @@ final class TestDomains {
     addLengths(setups, "repeated strings", Domain.of("b", "a", "c", "a", "b", "a"), "zz");
     addLengths(setups, "single repeated string", Domain.of("x", "x", "x"), "zz");
     addLengths(setups, "tokens", Domain.of(new Token("y"), new Token("x"), new Token("y"), new Token("z")),
-      new Token("none"));
+        new Token("none"));
     Object first = object("o1");
     Object second = object("o2");
     Object third = object("o3");
