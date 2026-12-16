@@ -1,6 +1,6 @@
 ---
 title: "Reflected"
-description: "Reflected lexicographic order: a Gray code that changes one position, or swaps two, at each step."
+description: "Lexicographic order with every second group reversed: a Gray code for sets and unrestricted repetition."
 sidebar:
   order: 2
 ---
@@ -8,16 +8,16 @@ sidebar:
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
-`PermutationOrder.REFLECTED` reflects lexicographic order. Permutations are grouped by their first value, and every second group is listed in reverse, with the same rule applied to the rest of each permutation.
+`PermutationOrder.REFLECTED` is lexicographic order with every second group reversed. Permutations are grouped by their first value, and every second group is listed in reverse, with the same rule applied to the rest of each permutation.
 
 - **Each step:** changes one position, or swaps two
-- **Domains:** no repeated values, or unrestricted repetition; any length
+- **Domains:** no repeated values, or unrestricted repetition, where it is a Gray code; any length
 - **Cost:** ranking and unranking take `O(k² · d² · m)` for `d` unique values with up to `m` copies each, the same as
   [lexicographic order](/combinatorics/orders/permutations/lexicographic/)
 
 ## What it supports
 
-Reflected order is defined for domains without repeated values, where each step changes one position or swaps two, and for unrestricted repetition, where it is the reflected `n`-ary Gray code and each step changes one position to a neighbouring value. It is not always a Gray code when a value can repeat more than once but fewer than `k` times, for example the 3-permutations of `{1, 2, 2, 3, 3}`, so those domains are rejected. Use [two-change](/combinatorics/orders/permutations/two-change/) there.
+Reflected order can be built for any domain, but it is a Gray code only for two kinds. Without repeated values, each step changes one position or swaps two. With unrestricted repetition, it is the reflected `n`-ary Gray code and each step changes one position to a neighbouring value. When a value can repeat more than once but fewer than `k` times, some steps change several positions: in the 3-permutations of `{1, 2, 2, 3, 3}`, `[1, 3, 2]` is followed by `[2, 3, 3]`. The library offers reflected order only where it is a Gray code, so those domains are rejected. Use [two-change](/combinatorics/orders/permutations/two-change/) there, where most steps make one change and none tested makes more than two.
 
 Every permutation order is tried on the same domains below. The results and messages come from the library itself: a rejected setup throws `IllegalArgumentException` from `order()` with this message.
 

@@ -49,8 +49,11 @@ public enum PermutationOrder {
   LEXICOGRAPHIC(Requirement.NONE),
 
   /**
-   * The Gray code order that reflects lexicographic order: a minimal change order, defined
-   * when the domain has no like elements or when every value can repeat {@code k} times.
+   * Lexicographic order with every second group reversed: permutations are grouped by their
+   * first element, every second group is listed backwards, and the same rule orders the rest
+   * of each permutation within its group.  The order exists for every domain, but it is a
+   * Gray code, a minimal change order, only when the domain has no like elements or when
+   * every value can repeat {@code k} times, so those are the only domains it accepts.
    */
   REFLECTED(Requirement.UNIFORM_MULTIPLICITY),
 
