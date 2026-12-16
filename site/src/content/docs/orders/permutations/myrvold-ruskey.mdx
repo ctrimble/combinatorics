@@ -8,11 +8,11 @@ sidebar:
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
-`PermutationOrder.MYRVOLD_RUSKEY` is the order of Myrvold and Ruskey. A rank is read as mixed radix digits, and unranking swaps each digit into place, so `unrank(long)` and `rank(T[])` take time linear in the number of values, with no counting tables. On 20 distinct values that is about 130 ns per call, where lexicographic order takes about 60 µs.
+`PermutationOrder.MYRVOLD_RUSKEY` is the order of Myrvold and Ruskey. A rank is read as mixed radix digits, and unranking swaps each digit into place, so `unrank(long)` and `rank(T[])` take time linear in the number of values, with no counting tables. On the permutations of 20 distinct values an unrank takes about 140 ns, where lexicographic order takes about 110 µs, some 800 times as long.
 
 - **Each step:** no change limit; this order is for fast ranking, not small steps
 - **Domains:** no repeated values; any length
-- **Cost:** ranking and unranking take `O(n)`, about 130 ns on 20 values
+- **Cost:** ranking and unranking take `O(n)`, about 140 to 170 ns on 20 values
 
 ## What it supports
 
@@ -35,6 +35,18 @@ Shorter permutations of four values.
 ## How it works
 
 Pick this order when your algorithm jumps to permutations by rank, for example to sample at random or to split work across machines, rather than walking the list.
+
+## Performance
+
+`PermutationRankBenchmark` in the library's tests measures one call on the permutations of 20 distinct values (`nk=20:20`), for random ranks drawn from a fixed seed. These times are from JMH 1.37 with one fork, 2 warmup and 3 measured iterations of one second, on JDK 21 on a 4-core Intel Xeon cloud machine:
+
+| Call | Myrvold–Ruskey | Lexicographic |
+|------|----------------|---------------|
+| `unrank(long)` | about 140 ns | about 110 µs |
+| `rank(T[])` | about 170 ns | about 97 µs |
+| one step of the iterator | about 70 ns | about 100 ns |
+
+To run it yourself, see the benchmark notes in the repository's `AGENTS.md`, and pass `-p nk=20:20 PermutationRankBenchmark` to JMH.
 
 ## Further reading
 
