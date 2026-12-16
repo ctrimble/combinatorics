@@ -1,0 +1,93 @@
+name: Release
+
+# Releases the version a v* tag points at: builds the comb native executables,
+# signs the library and publishes it to Maven Central, then creates a GitHub
+# Release for the tag with the executables attached.
+#
+# To release 1.2.3, commit the POMs at version 1.2.3 (no -SNAPSHOT), tag that
+# commit v1.2.3 and push the tag. The tag must match the POM version.
+#
+# Repository secrets:
+#   CENTRAL_USERNAME, CENTRAL_PASSWORD  a Central Portal user token
+#                                       (central.sonatype.com > View Account >
+#                                       Generate User Token)
+#   MAVEN_GPG_KEY                       ASCII-armored secret key that signs
+#                                       the artifacts; its public key must be
+#                                       on a public key server
+#   MAVEN_GPG_PASSPHRASE                the passphrase of that key
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    name: Native executables
+    uses: ./.github/workflows/cli-native.yml
+
+  maven-central:
+    name: Publish to Maven Central
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+
+      - name: Check the tag matches the POM version
+        run: |
+          version="$(./mvnw -B -q -N help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the POM version $version."
+            exit 1
+          fi
+
+      - name: Sign and publish
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: ./mvnw -B -ntp clean deploy -Prelease
+
+  github-release:
+    name: GitHub Release
+    needs: [native, maven-central]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: comb-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum comb-*.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

@@ -28,6 +28,13 @@
   <description>A Java combinatorics package, with a focus on fast iteration.</description>
   <url>https://github.com/ctrimble/combinatorics</url>
   <inceptionYear>2012</inceptionYear>
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
 
   <developers>
     <developer>
@@ -44,7 +51,7 @@
   </modules>
 
   <scm>
-    <connection>scm:git:git://github.com/ctrimble/combinatorics.git</connection>
+    <connection>scm:git:https://github.com/ctrimble/combinatorics.git</connection>
     <developerConnection>scm:git:git@github.com:ctrimble/combinatorics.git</developerConnection>
     <url>https://github.com/ctrimble/combinatorics</url>
   </scm>
@@ -119,6 +126,21 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-failsafe-plugin</artifactId>
           <version>${surefire.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-gpg-plugin</artifactId>
+          <version>3.2.8</version>
+        </plugin>
+        <plugin>
+          <groupId>org.sonatype.central</groupId>
+          <artifactId>central-publishing-maven-plugin</artifactId>
+          <version>0.12.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -293,6 +315,81 @@
                 </configuration>
               </execution>
             </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <!--
+        Signs the library and publishes it to Maven Central through the
+        Central Portal. The release workflow runs it for v* tags:
+
+          mvn deploy -Prelease
+
+        It needs a "central" server in settings.xml with a Central Portal
+        user token, and the signing key in MAVEN_GPG_KEY (an ASCII-armored
+        secret key) with its passphrase in MAVEN_GPG_PASSPHRASE. Add
+        -DskipUpload=true to build and sign the bundle under
+        target/central-publishing without sending it.
+      -->
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+                <configuration>
+                  <!-- Bouncy Castle signs in process with the key from MAVEN_GPG_KEY; no gpg install needed. -->
+                  <signer>bc</signer>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <deploymentName>combinatorics ${project.version}</deploymentName>
+              <!-- The CLI ships as executables on the GitHub Release, not as a Maven artifact. -->
+              <excludeArtifacts>
+                <artifact>combinatorics-cli</artifact>
+              </excludeArtifacts>
+              <autoPublish>true</autoPublish>
+              <waitUntil>published</waitUntil>
+            </configuration>
           </plugin>
         </plugins>
       </build>
