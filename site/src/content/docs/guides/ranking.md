@@ -13,8 +13,8 @@ import com.xiantrimble.combinatorics.Domain;
 
 Combinatoric<Integer> chase = Domain.of(1, 2, 3, 4, 5).choose(3).order(CombinationOrder.CHASE);
 
-Integer[] fifth = chase.unrank(4L);                        // [1, 3, 5]
-long rank = chase.rank(new Integer[] {1, 3, 5});// 4
+Integer[] fifth = chase.unrank(4L);               // [1, 3, 5]
+long rank = chase.rank(new Integer[] {1, 3, 5});  // 4
 ```
 
 ## Large lists
@@ -23,10 +23,6 @@ Lists can be far larger than `Integer.MAX_VALUE`, so every size and index is a `
 `rank(T[])` and `subList(long, long)`. A `Combinatoric` is not a `java.util.List`, because its results are arrays,
 which compare by identity. Where an API needs a `List`, `asList()` returns an unmodifiable view of a list with at most
 `Integer.MAX_VALUE` results.
-
-Past `Long.MAX_VALUE` results, ranks no longer fit in a `long`, so `longSize()`, `unrank(long)`, `rank(T[])`,
-`listIterator(long)` and `subList(long, long)` throw `ArithmeticException`. `bigSize()` still counts the results, and
-`iterator()`, `stream()` and `forEachChange()` still list them from the first one.
 
 ```java
 import java.util.Arrays;
@@ -38,20 +34,35 @@ for (int i = 0; i < values.length; i++) {
 
 Combinatoric<Integer> combinations = Domain.of(values).choose(6);
 
-// the 1,000,000th combination
-System.out.println(Arrays.toString(combinations.unrank(1_000_000L)));
+// the combination at rank 1,000,000
+Integer[] combination = combinations.unrank(1_000_000L); // [2, 14, 16, 20, 23, 24]
 
 // the results at ranks 100 to 499
-for (Integer[] combination : combinations.subList(100L, 500L)) {
-  System.out.println(Arrays.toString(combination));
+for (Integer[] each : combinations.subList(100L, 500L)) {
+  System.out.println(Arrays.toString(each));
 }
 
 // membership is found by rank, not by scanning
-boolean present = combinations.contains(new Integer[] {1, 2, 3, 4, 5, 6});
+boolean present = combinations.contains(new Integer[] {1, 2, 3, 4, 5, 6}); // true
 ```
 
 A sub-list is itself a `Combinatoric`, so it can be iterated, streamed, sliced again or walked by a
 [visitor](/combinatorics/guides/visitors/) with `forEachChange`.
+
+Past `Long.MAX_VALUE` results, ranks no longer fit in a `long`, so `longSize()`, `unrank(long)`, `rank(T[])`,
+`listIterator(long)` and `subList(long, long)` throw `ArithmeticException`. `bigSize()` still counts the results, and
+`iterator()`, `stream()` and `forEachChange()` still list them from the first one.
+
+```java
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+// 21! is about 5.1e19, more than Long.MAX_VALUE.
+Domain<Integer> twentyOne = Domain.copyOf(IntStream.rangeClosed(1, 21).boxed().collect(Collectors.toList()));
+twentyOne.arrangeAll().bigSize(); // 51,090,942,171,709,440,000
+List<Integer[]> firstFive = twentyOne.arrangeAll().stream().limit(5).collect(Collectors.toList());
+```
 
 ## Cost
 

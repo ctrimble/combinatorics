@@ -65,6 +65,6 @@ const unit = isCombination
   </ol>
   <figcaption class="order-example__foot">
     {isCombination ? 'Highlighted values were not in the row before.' : 'Highlighted positions changed from the row before.'}
-    At most <strong>{maxChanged}</strong> {unit} per step, {avgChanged.toFixed(2)} on average. Left numbers are ranks: <code>get(rank)</code> returns that row.
+    At most <strong>{maxChanged}</strong> {unit} per step, {avgChanged.toFixed(2)} on average. Left numbers are ranks: <code>unrank(rank)</code> returns that row.
   </figcaption>
 </figure>
