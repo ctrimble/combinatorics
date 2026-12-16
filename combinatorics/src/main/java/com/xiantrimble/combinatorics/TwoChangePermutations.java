@@ -29,10 +29,11 @@ import java.util.List;
  * A change is replacing the element of one position with another element of the domain, or
  * swapping the elements of two positions.  Most permutations differ from the one before
  * them by one change; a few differ by two changes, and no step needs more than two.  This
- * guarantee comes from exhaustive checks, not from a proof: over every length of every
- * domain with up to 6 unique values, each repeated up to 4 times, and at most 11 elements,
- * every permutation appears once, no step makes more than two changes, 0.012% of steps
- * make two, and permutations of every element never make two.  Domains without like
+ * guarantee comes from exhaustive checks in {@code GrayCodeTest}, not from a proof: over
+ * every length of every domain with up to 4 unique values, each repeated up to 3 times,
+ * and at most 9 elements, 801 cases and 403,794 steps, every permutation appears once, no
+ * step makes more than two changes, 543 steps make two, and permutations of every element
+ * never make two.  Domains without like
  * elements can make two changes in a step too, so when
  * {@link PermutationOrder#REFLECTED} or {@link PermutationOrder#MULTISET_SWAP} supports a domain,
  * prefer it.
@@ -57,7 +58,13 @@ import java.util.List;
  * few multiplications, and the rank of a permutation is the rank of its bit string and
  * the rank of the permutation of the other elements, one unique value at a time.
  * Ranking and unranking take {@code O(k * d)} steps for {@code d} unique values, and an
- * iterator step takes {@code O(k)} steps.
+ * iterator step takes {@code O(k)} steps and allocates nothing beyond the result: the
+ * iterator's scratch array keeps the rank of each level, and the arrays that a step
+ * between groups needs.
+ *
+ * <p>
+ * Every step is ranked, so there must be at most {@link Long#MAX_VALUE} permutations;
+ * {@link PermutationOrder#create(int, Domain)} checks that.
  *
  * @author Christian Trimble
  *
@@ -596,30 +603,52 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     }
   }
 
-  /** Index of the flag that is 1 when the cache describes the cached state. */
+  /** Index of the flag that is 1 when the scratch array describes the state it steps. */
   private static final int VALID = 0;
 
-  /** The start of the cached state. */
-  private static final int STATE = 1;
-
   /** The start of the rank of the word over levels 0 to each level, two ints each. */
-  private int ranksStart() {
-    return STATE + k;
-  }
+  private static final int RANKS = 1;
 
   /** The start of the length of the word over levels 0 to each level. */
   private int lengthsStart() {
-    return ranksStart() + 2 * distinct;
+    return RANKS + 2 * distinct;
+  }
+
+  /** The start of the copies of each level's value, for {@link #rewrite(int[], int[], int, long)}. */
+  private int copiesStart() {
+    return lengthsStart() + distinct;
+  }
+
+  /** The start of the bit string rank of each level, two ints each, for rewriting. */
+  private int bitStringRanksStart() {
+    return copiesStart() + distinct;
+  }
+
+  /** The start of the word being rewritten, {@code k} ints. */
+  private int wordStart() {
+    return bitStringRanksStart() + 2 * distinct;
+  }
+
+  /** The start of a bit string being unranked, {@code k} ints. */
+  private int bitsStart() {
+    return wordStart() + k;
   }
 
   /**
-   * The scratch array caches the last state that a step reached, so consecutive steps do
-   * not rank the state again.  It holds a copy of that state, and the rank and length of
-   * the word over levels 0 to each level of that state.
+   * The scratch array holds the rank and length of the word over levels 0 to each level of
+   * the state that it steps, so consecutive steps do not rank the state again, and the
+   * arrays that a step between groups writes the new word with, so no step allocates.  It
+   * describes a state from its first step until {@link #reset(int[])}: the iterator calls
+   * that whenever it unranks a new state, so a step trusts it without comparing states.
    */
   @Override
   protected int[] newScratch() {
-    return new int[lengthsStart() + distinct];
+    return new int[bitsStart() + k];
+  }
+
+  @Override
+  protected void reset(int[] scratch) {
+    scratch[VALID] = 0;
   }
 
   @Override
@@ -630,6 +659,16 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
   @Override
   protected boolean predecessor(int[] state, int[] scratch) {
     return step(state, scratch, -1);
+  }
+
+  private boolean step(int[] state, int[] scratch, int direction) {
+    if(distinct < 2) {
+      return false;
+    }
+    if(scratch[VALID] == 0) {
+      cache(state, scratch);
+    }
+    return advance(state, scratch, direction) != NO_STEP;
   }
 
   private static long getLong(int[] scratch, int index) {
@@ -647,67 +686,68 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     int[] lengths = new int[distinct];
     rank(state, ranks, lengths);
     for(int level = 0; level < distinct; level++) {
-      putLong(scratch, ranksStart() + 2 * level, ranks[level]);
+      putLong(scratch, RANKS + 2 * level, ranks[level]);
       scratch[lengthsStart() + level] = lengths[level];
     }
-    System.arraycopy(state, 0, scratch, STATE, k);
     scratch[VALID] = 1;
   }
 
+  /** {@link #advance(int[], int[], int)} at the first or last state. */
+  private static final long NO_STEP = -1;
+  /** {@link #advance(int[], int[], int)} when a step between groups wrote a word again. */
+  private static final long REWRITTEN = -2;
+
   /**
-   * Moves a state one step forward or back.  A step inside a group moves to a
-   * neighbouring cell: a neighbouring row moves the word over the lower levels one step,
-   * and a neighbouring column swaps two positions of the word over this level.  A step
-   * between groups writes the word over this level again.
+   * Moves a state one step forward or back and says what changed.  A step inside a group
+   * moves to a neighbouring cell: a neighbouring row moves the word over the lower levels
+   * one step, and a neighbouring column swaps two positions of the word over this level.  A
+   * step between groups writes the word over this level again.
+   *
+   * @return {@link #NO_STEP} if the state is the first or last state, in which case it is
+   *     unchanged, {@link #REWRITTEN} if a word was written again, and otherwise the two
+   *     positions of the state that were swapped, the smaller in the high half.
    */
-  private boolean step(int[] state, int[] scratch, int direction) {
-    if(distinct < 2) {
-      return false;
-    }
-    if(scratch[VALID] == 0 || !Arrays.equals(state, 0, k, scratch, STATE, STATE + k)) {
-      cache(state, scratch);
-    }
+  private long advance(int[] state, int[] scratch, int direction) {
     int level = distinct - 1;
-    long rank = getLong(scratch, ranksStart() + 2 * level);
+    long rank = getLong(scratch, RANKS + 2 * level);
     long next = rank + direction;
     if(next < 0 || next >= size) {
-      return false;
+      return NO_STEP;
     }
     while(true) {
       int length = scratch[lengthsStart() + level];
-      Group[] levelGroups = groups[level][length];
-      Group group = find(levelGroups, rank);
+      Group group = find(groups[level][length], rank);
       if(next < group.offset || next >= group.offset + group.size) {
         rewrite(state, scratch, level, next);
-        return true;
+        return REWRITTEN;
       }
       long move = group.move(rank - group.offset, next - group.offset);
-      putLong(scratch, ranksStart() + 2 * level, next);
+      putLong(scratch, RANKS + 2 * level, next);
       if(move >= 0) {
         long positions = bitStrings.swap(move, group.j, length - group.j);
-        swap(state, scratch, level, (int)(positions >>> 32), (int)positions);
-        return true;
+        return swap(state, level, (int)(positions >>> 32), (int)positions);
       }
       if(move == Group.ROW_UP || move == Group.ROW_DOWN) {
         level--;
-        rank = getLong(scratch, ranksStart() + 2 * level);
+        rank = getLong(scratch, RANKS + 2 * level);
         next = move == Group.ROW_UP ? rank + 1 : rank - 1;
         continue;
       }
       rewrite(state, scratch, level, next);
-      return true;
+      return REWRITTEN;
     }
   }
 
   /**
    * Swaps the elements at two positions of the word over levels 0 to {@code level}, which
-   * are the positions of the state that hold those levels.
+   * are the positions of the state that hold those levels, and returns the two positions
+   * of the state, the smaller in the high half.
    */
-  private void swap(int[] state, int[] scratch, int level, int first, int second) {
+  private long swap(int[] state, int level, int first, int second) {
     int minValue = distinct - 1 - level;
     int index = 0;
     int firstPosition = -1;
-    for(int p = 0; p < k; p++) {
+    for(int p = 0;; p++) {
       if(state[p] >= minValue) {
         if(index == first) {
           firstPosition = p;
@@ -716,9 +756,7 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
           int value = state[firstPosition];
           state[firstPosition] = state[p];
           state[p] = value;
-          scratch[STATE + firstPosition] = state[firstPosition];
-          scratch[STATE + p] = state[p];
-          return;
+          return ((long)firstPosition << 32) | p;
         }
         index++;
       }
@@ -727,55 +765,46 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
 
   /**
    * Writes the word over levels 0 to {@code level} at a rank into the positions of the
-   * state that hold those levels, and caches the ranks and lengths of the levels below.
+   * state that hold those levels, and writes the rank and length of the word over levels
+   * 0 to each level up to {@code level} into the scratch array.  The word keeps the length
+   * that the scratch array has for {@code level}.
    */
   private void rewrite(int[] state, int[] scratch, int level, long rank) {
-    long[] ranks = new long[level + 1];
-    int[] lengths = new int[level + 1];
-    rewrite(state, level, rank, scratch[lengthsStart() + level], ranks, lengths);
-    for(int l = 0; l <= level; l++) {
-      putLong(scratch, ranksStart() + 2 * l, ranks[l]);
-      scratch[lengthsStart() + l] = lengths[l];
-    }
-    System.arraycopy(state, 0, scratch, STATE, k);
-  }
-
-  /**
-   * Writes the word of a length over levels 0 to {@code level} at a rank into the positions
-   * of the state that hold those levels, and writes the rank and length of the word over
-   * levels 0 to each level up to {@code level}.
-   */
-  private void rewrite(int[] state, int level, long rank, int length, long[] ranks, int[] lengths) {
-    int[] copies = new int[level + 1];
-    long[] bitStringRanks = new long[level + 1];
+    int lengths = lengthsStart();
+    int copies = copiesStart();
+    int bitStringRanks = bitStringRanksStart();
+    int word = wordStart();
+    int bits = bitsStart();
+    int length = scratch[lengths + level];
     for(int l = level; l >= 1; l--) {
-      lengths[l] = length;
-      ranks[l] = rank;
+      scratch[lengths + l] = length;
+      putLong(scratch, RANKS + 2 * l, rank);
       Group group = find(groups[l][length], rank);
       long x = rank - group.offset;
-      copies[l] = group.j;
-      bitStringRanks[l] = group.bitString(x);
+      scratch[copies + l] = group.j;
+      putLong(scratch, bitStringRanks + 2 * l, group.bitString(x));
       rank = group.row(x);
       length -= group.j;
     }
-    ranks[0] = 0;
-    lengths[0] = length;
-    int[] word = new int[lengths[level]];
-    int[] bits = new int[lengths[level]];
+    putLong(scratch, RANKS, 0);
+    scratch[lengths] = length;
+    // the word over level 0 is copies of level 0; each level merges its copies in, from the back.
+    Arrays.fill(scratch, word, word + length, 0);
     for(int l = 1; l <= level; l++) {
-      int next = lengths[l];
-      bitStrings.unrank(bitStringRanks[l], bits, 0, copies[l], next - copies[l]);
-      int q = length;
+      int next = scratch[lengths + l];
+      int j = scratch[copies + l];
+      bitStrings.unrank(getLong(scratch, bitStringRanks + 2 * l), scratch, bits, j, next - j);
+      int q = word + length;
       for(int p = next - 1; p >= 0; p--) {
-        word[p] = bits[p] == 0 ? l : word[--q];
+        scratch[word + p] = scratch[bits + p] == 0 ? l : scratch[--q];
       }
       length = next;
     }
     int minValue = distinct - 1 - level;
-    int index = 0;
+    int index = word;
     for(int p = 0; p < k; p++) {
       if(state[p] >= minValue) {
-        state[p] = distinct - 1 - word[index++];
+        state[p] = distinct - 1 - scratch[index++];
       }
     }
   }
@@ -784,9 +813,8 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
    * {@inheritDoc}
    *
    * <p>
-   * This walk keeps the rank and length of the word over each level in local arrays, so it
-   * does not check a cache against the state.  It reports the interchange of a column move
-   * directly, and the change over the state when a step writes a word again.
+   * This walk takes each change from the step that makes it: it reports the interchange of
+   * a column move directly, and the change over the state when a step writes a word again.
    */
   @Override
   protected void walk(long fromIndex, long toIndex, Visitor<? super T> visitor) {
@@ -798,64 +826,24 @@ final class TwoChangePermutations<T> extends AbstractIndexedCombinatoric<T> {
     if(toIndex - fromIndex == 1) {
       return;
     }
-    long[] ranks = new long[distinct];
-    int[] lengths = new int[distinct];
-    rank(state, ranks, lengths);
+    int[] scratch = newScratch();
+    cache(state, scratch);
     int[] previous = state.clone();
     int[] changed = new int[k];
     for(long index = fromIndex + 1; index < toIndex; index++) {
-      int level = distinct - 1;
-      long rank = ranks[level];
-      long next = rank + 1;
-      while(true) {
-        int length = lengths[level];
-        Group group = find(groups[level][length], rank);
-        if(next < group.offset || next >= group.offset + group.size) {
-          rewrite(state, level, next, length, ranks, lengths);
-          ChangeWalker.report(previous, state, 0, k, values, element, changed, visitor);
-          break;
-        }
-        long move = group.move(rank - group.offset, next - group.offset);
-        ranks[level] = next;
-        if(move >= 0) {
-          // a column move swaps a copy of this level's value with a lower level element.
-          long positions = bitStrings.swap(move, group.j, length - group.j);
-          int first = (int)(positions >>> 32);
-          int second = (int)positions;
-          int minValue = distinct - 1 - level;
-          int a = -1;
-          int b = -1;
-          for(int p = 0, bit = 0; b < 0; p++) {
-            if(state[p] >= minValue) {
-              if(bit == first) {
-                a = p;
-              }
-              else if(bit == second) {
-                b = p;
-              }
-              bit++;
-            }
-          }
-          int t = state[a];
-          state[a] = state[b];
-          state[b] = t;
-          previous[a] = state[a];
-          previous[b] = state[b];
-          T value = element[a];
-          element[a] = element[b];
-          element[b] = value;
-          visitor.interchange(a, b);
-          break;
-        }
-        if(move == Group.ROW_UP || move == Group.ROW_DOWN) {
-          level--;
-          rank = ranks[level];
-          next = move == Group.ROW_UP ? rank + 1 : rank - 1;
-          continue;
-        }
-        rewrite(state, level, next, length, ranks, lengths);
+      long change = advance(state, scratch, 1);
+      if(change == REWRITTEN) {
         ChangeWalker.report(previous, state, 0, k, values, element, changed, visitor);
-        break;
+      }
+      else {
+        int a = (int)(change >>> 32);
+        int b = (int)change;
+        previous[a] = state[a];
+        previous[b] = state[b];
+        T value = element[a];
+        element[a] = element[b];
+        element[b] = value;
+        visitor.interchange(a, b);
       }
       visitor.visit();
     }
