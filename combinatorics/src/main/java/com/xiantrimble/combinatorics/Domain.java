@@ -15,6 +15,7 @@
   */
 package com.xiantrimble.combinatorics;
 
+import java.lang.reflect.Modifier;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,8 +58,16 @@ import java.util.stream.Collectors;
  * {@link Integer#MAX_VALUE} without the domain holding a copy for each time it appears.
  *
  * <p>
+ * The component type is the class of the arrays that the combinations and permutations
+ * return.  {@link #of(Object...)} takes it from the class of its array argument, so it is
+ * only as specific as the compiler knows at the call: in generic code, where the values
+ * are of a type variable, the array is an {@code Object[]}.  Name the class with
+ * {@link #copyOf(Class, Collection)} or {@link #toDomain(Class)} whenever the results must
+ * be arrays of a particular type.
+ *
+ * <p>
  * Domains are immutable.  Two domains are equal when they have the same entries in the same
- * order and the same component type, the class of the arrays their combinations return.
+ * order and the same component type.
  *
  * @author Christian Trimble
  *
@@ -106,6 +115,13 @@ public final class Domain<E> {
    * combinations and permutations are arrays of the same class as {@code values}.
    *
    * <p>
+   * The compiler makes that array from the static type of the arguments.  Where that type
+   * is a type variable, as in {@code <T> Domain<T> make(T a, T b) { return Domain.of(a, b); }},
+   * the array is an {@code Object[]}, the compiler warns of an unchecked generic array
+   * creation, and the results are {@code Object[]} arrays that cannot be cast to
+   * {@code T[]}.  Pass a class there instead: {@code Domain.copyOf(type, List.of(a, b))}.
+   *
+   * <p>
    * To make a domain from the values in a collection, use {@link #copyOf(Collection)}.
    * Passing a single collection here is rejected, because it would make a domain with one
    * value, the collection itself.
@@ -116,8 +132,10 @@ public final class Domain<E> {
    * @throws NullPointerException if a value is null.
    * @throws IllegalArgumentException if the only value is a collection.
    */
-  @SafeVarargs
+  @SuppressWarnings("unchecked")
   public static <E> Domain<E> of(final E... values) {
+    // not @SafeVarargs, so that a call from generic code warns of the Object[] it makes; the
+    // suppression above only silences the warning on this declaration.
     if(values.length == 1 && values[0] instanceof Collection) {
       throw new IllegalArgumentException("Domain.of was given one collection, which would make a domain"
           + " with the collection as its only value; use Domain.copyOf(collection) for its elements");
@@ -127,9 +145,18 @@ public final class Domain<E> {
 
   /**
    * Creates a domain from the values in a collection, each appearing once, grouped as in
-   * {@link #of(Object...)}.  The component type, the class of the arrays that results over
-   * this domain use, is the most specific class of all the values, or {@code Object} for an
-   * empty collection.  Use {@link #copyOf(Class, Collection)} to name it.
+   * {@link #of(Object...)}.
+   *
+   * <p>
+   * The collection does not say what type its elements are declared as, so the component
+   * type, the class of the arrays that results over this domain use, is only taken from the
+   * values when that is safe: when every value has the same class and that class is a public
+   * class that code outside its module can name.  In every other case the component type is
+   * {@code Object}: when the values have different classes (a {@code List<CharSequence>}
+   * holding a {@code String} and a {@code StringBuilder}), when their class is private,
+   * anonymous, synthetic or hidden (the lists that {@code List.of} returns, or an enum
+   * constant with a body), and when the collection is empty.  Use
+   * {@link #copyOf(Class, Collection)} to name the component type.
    *
    * @param <E> the type of the values.
    * @param values the values that make up this domain.
@@ -139,21 +166,43 @@ public final class Domain<E> {
   @SuppressWarnings("unchecked")
   public static <E> Domain<E> copyOf(final Collection<? extends E> values) {
     Class<?> common = null;
+    boolean same = true;
     for(E value : values) {
       Class<?> type = Objects.requireNonNull(value, "domain values must not be null").getClass();
       if(common == null) {
         common = type;
       }
-      while(!common.isAssignableFrom(type)) {
-        common = common.getSuperclass();
+      else if(common != type) {
+        same = false;
       }
     }
-    return copyOf((Class<E>)(common == null ? Object.class : common), values);
+    return copyOf((Class<E>)(same && common != null && isNameable(common) ? common : Object.class), values);
+  }
+
+  /**
+   * Returns true if code anywhere can name a class: it and every class that encloses it are
+   * public, it is not synthetic or hidden, and its module exports its package.
+   */
+  private static boolean isNameable(final Class<?> type) {
+    for(Class<?> c = type; c != null; c = c.getEnclosingClass()) {
+      if(!Modifier.isPublic(c.getModifiers()) || c.isAnonymousClass() || c.isLocalClass() || c.isSynthetic()
+          || c.isHidden()) {
+        return false;
+      }
+    }
+    Class<?> named = type;
+    while(named.isArray()) {
+      named = named.getComponentType();
+    }
+    return named.isPrimitive() || named.getModule().isExported(named.getPackageName());
   }
 
   /**
    * Creates a domain from the values in a collection, each appearing once, grouped as in
-   * {@link #of(Object...)}.
+   * {@link #of(Object...)}, whose results are arrays of the specified class.  This is the
+   * way to get typed results in generic code, and from a collection whose values have
+   * different classes: {@code Domain.copyOf(CharSequence.class, List.of("a", new StringBuilder("b")))}
+   * returns {@code CharSequence[]} arrays.
    *
    * @param <E> the type of the values.
    * @param componentType the class of the arrays that results over this domain use.
@@ -172,7 +221,10 @@ public final class Domain<E> {
   /**
    * Returns a collector that builds a domain from the elements of a stream, each appearing
    * once, as {@link #copyOf(Collection)} does.  For example,
-   * {@code Stream.of(1, 1, 2, 3).collect(Domain.toDomain())}.
+   * {@code Stream.of(1, 1, 2, 3).collect(Domain.toDomain())}.  The component type is
+   * inferred from the elements as {@link #copyOf(Collection)} infers it, and is
+   * {@code Object} unless they all have the same public class; use
+   * {@link #toDomain(Class)} to name it.
    *
    * @param <E> the type of the values.
    * @return a collector that builds a domain.
@@ -183,7 +235,9 @@ public final class Domain<E> {
 
   /**
    * Returns a collector that builds a domain from the elements of a stream, each appearing
-   * once, as {@link #copyOf(Class, Collection)} does.
+   * once, as {@link #copyOf(Class, Collection)} does, so its results are arrays of the
+   * specified class.  For example,
+   * {@code Stream.of("a", "b").collect(Domain.toDomain(CharSequence.class))}.
    *
    * @param <E> the type of the values.
    * @param componentType the class of the arrays that results over the domain use.
