@@ -108,7 +108,8 @@ public class OrderingOracleTest {
       return MyrvoldRuskeyPermutationsTest.oracle(domain, k);
     }
     if(order == PermutationOrder.MULTISET_SWAP) {
-      return GrayCodeOracle.swap(domain);
+      // the swap order is defined for the full length; k = 0 and k > n have one and no results.
+      return k == domain.totalSize() ? GrayCodeOracle.swap(domain) : CombinatoricContract.enumerate(domain, k, true);
     }
     if(order == PermutationOrder.STEINHAUS_JOHNSON_TROTTER) {
       return SteinhausJohnsonTrotterOracle.order(domain, k);
