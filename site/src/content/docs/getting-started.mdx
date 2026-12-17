@@ -1,21 +1,52 @@
 ---
 title: Getting started
-description: Build Java Combinatorics from source, add it to a build, and list your first combinations and permutations.
+description: Add Java Combinatorics to a build and list your first combinations and permutations.
 ---
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Java Combinatorics needs **Java 17 or later** and has no runtime dependencies.
 
-## Build and install it
+## Add the dependency
 
-No release of this version is on Maven Central yet. Central only has versions 0.1.0 and 0.2.0, from 2013, which
-predate this API. Until a release is published, build the library from source and install it into your local Maven
-repository.
+The library is on Maven Central.
+
+<Tabs syncKey="build">
+  <TabItem label="Maven">
+    ```xml
+    <dependency>
+      <groupId>com.xiantrimble.combinatorics</groupId>
+      <artifactId>combinatorics</artifactId>
+      <version>0.3.0</version>
+    </dependency>
+    ```
+  </TabItem>
+  <TabItem label="Gradle">
+    ```kotlin
+    repositories {
+      mavenCentral()
+    }
+
+    dependencies {
+      implementation("com.xiantrimble.combinatorics:combinatorics:0.3.0")
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+Versions 0.1.0 and 0.2.0, from 2013, predate this API.
+
+The jar is a named module, `com.xiantrimble.combinatorics`. If your code is a module too, add
+`requires com.xiantrimble.combinatorics;` to its `module-info.java`. On the class path it works as an ordinary jar.
+
+## Build it from source
+
+To try the current development version, build it and install it into your local Maven repository. Building needs
+Maven 3.9.12 or later, and the repository's Maven wrapper, `./mvnw`, downloads that version for you.
 
 <Steps>
 
-1. Clone the repository. Building it needs Maven 3.9.12 or later.
+1. Clone the repository.
 
    ```sh
    git clone https://github.com/ctrimble/combinatorics.git
@@ -25,39 +56,13 @@ repository.
 2. Build and install the library and the `comb` command line tool into your local Maven repository.
 
    ```sh
-   mvn clean install
+   ./mvnw clean install
    ```
 
 </Steps>
 
-## Add the dependency
-
-Depend on the version you installed, which is the `<version>` in the repository's `pom.xml`, `0.3.0-SNAPSHOT` at the
-time of writing. Maven finds it in your local repository; Gradle needs `mavenLocal()`.
-
-<Tabs syncKey="build">
-  <TabItem label="Maven">
-    ```xml
-    <dependency>
-      <groupId>com.xiantrimble.combinatorics</groupId>
-      <artifactId>combinatorics</artifactId>
-      <version>0.3.0-SNAPSHOT</version>
-    </dependency>
-    ```
-  </TabItem>
-  <TabItem label="Gradle">
-    ```kotlin
-    repositories {
-      mavenLocal()
-      mavenCentral()
-    }
-
-    dependencies {
-      implementation("com.xiantrimble.combinatorics:combinatorics:0.3.0-SNAPSHOT")
-    }
-    ```
-  </TabItem>
-</Tabs>
+Then depend on the `<version>` in the repository's `pom.xml`, which ends in `-SNAPSHOT`. Maven finds it in your local
+repository; Gradle needs `mavenLocal()` in its `repositories`.
 
 ## Your first combinations
 

@@ -6,8 +6,8 @@
 - **CLI Tool**: `/combinatorics-cli/` (command-line interface)
 - **Docs site**: `/site/` (Astro project, published to GitHub Pages by `.github/workflows/site.yml`)
 - **Build System**: Maven 3.9.12, run through the Maven wrapper (`./mvnw`), with Java 17+.
-The enforcer rule fails the build on any other Maven version, so use `./mvnw` rather
-than a `mvn` on the PATH.
+The enforcer rule fails the build on any Maven older than 3.9.12, so use `./mvnw`
+rather than an older `mvn` on the PATH.
 
 ## Key Commands
 - Build project: `./mvnw clean install`

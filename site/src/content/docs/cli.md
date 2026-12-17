@@ -205,14 +205,14 @@ xattr -d com.apple.quarantine comb
 From the root of the repository:
 
 ```sh
-mvn install                                   # library and CLI, with tests
+./mvnw install                                # library and CLI, with tests
 java -jar combinatorics-cli/target/comb.jar p a b c
 ```
 
 To build the native executable, use a [GraalVM](https://www.graalvm.org/downloads/) for JDK 25 as `JAVA_HOME`:
 
 ```sh
-mvn -Pnative -pl combinatorics-cli -am package
+./mvnw -Pnative -pl combinatorics-cli -am package
 combinatorics-cli/target/comb p a b c
 ```
 
