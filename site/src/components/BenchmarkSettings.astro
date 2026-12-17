@@ -1,0 +1,63 @@
+---
+/**
+ * Names the JMH version and settings of a benchmark class, from
+ * src/data/benchmarks.json, which BenchmarkDocs in the library's tests writes
+ * from the class's annotations. Renders inline text such as "JMH 1.37 with one
+ * fork, 2 warmup and 5 measured iterations of one second".
+ */
+import data from '../data/benchmarks.json';
+
+interface Iteration {
+  iterations: number | null;
+  time: number | null;
+  timeUnit: string | null;
+}
+
+interface Settings {
+  mode: string;
+  forks: number | null;
+  warmup: Iteration;
+  measurement: Iteration;
+  outputTimeUnit: string;
+}
+
+interface Props {
+  /** Simple name of the benchmark class, such as "PermutationRankBenchmark". */
+  benchmark: string;
+}
+
+const { benchmark } = Astro.props;
+const settings = (data.benchmarks as Record<string, Settings>)[benchmark];
+if (!settings) throw new Error(`No benchmark named ${benchmark} in benchmarks.json`);
+const { forks, warmup, measurement } = settings;
+if (forks === null || warmup.iterations === null || measurement.iterations === null) {
+  throw new Error(`${benchmark} leaves its forks or iterations to JMH's defaults`);
+}
+
+const count = (n: number) => (n === 1 ? 'one' : String(n));
+const plural = (n: number, word: string) => `${count(n)} ${word}${n === 1 ? '' : 's'}`;
+const units: Record<string, string> = {
+  NANOSECONDS: 'nanosecond',
+  MICROSECONDS: 'microsecond',
+  MILLISECONDS: 'millisecond',
+  SECONDS: 'second',
+  MINUTES: 'minute',
+  HOURS: 'hour',
+};
+const duration = (i: Iteration) =>
+  i.time === null || i.timeUnit === null ? '' : ` of ${plural(i.time, units[i.timeUnit] ?? i.timeUnit.toLowerCase())}`;
+
+const kind = settings.mode === 'SingleShotTime' ? 'single-shot ' : '';
+const noun = (n: number) => `${kind}iteration${n === 1 ? '' : 's'}`;
+const warmupTime = duration(warmup);
+const measurementTime = duration(measurement);
+const iterations =
+  warmupTime === measurementTime
+    ? `${count(warmup.iterations)} warmup and ${count(measurement.iterations)} measured ` +
+      `${noun(measurement.iterations)}${measurementTime}`
+    : `${count(warmup.iterations)} warmup ${noun(warmup.iterations)}${warmupTime} and ` +
+      `${count(measurement.iterations)} measured ${noun(measurement.iterations)}${measurementTime}`;
+const sentence = `JMH ${data.jmh} with ${plural(forks, 'fork')}, ${iterations}`;
+---
+
+{sentence}

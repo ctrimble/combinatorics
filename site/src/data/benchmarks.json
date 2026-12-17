@@ -1,0 +1,19 @@
+{
+  "jmh": "1.37",
+  "benchmarks": {
+    "PermutationRankBenchmark": {
+      "mode": "AverageTime",
+      "forks": 1,
+      "warmup": { "iterations": 2, "time": 1, "timeUnit": "SECONDS" },
+      "measurement": { "iterations": 5, "time": 1, "timeUnit": "SECONDS" },
+      "outputTimeUnit": "NANOSECONDS"
+    },
+    "TwoChangeBenchmark": {
+      "mode": "SingleShotTime",
+      "forks": 1,
+      "warmup": { "iterations": 1, "time": null, "timeUnit": null },
+      "measurement": { "iterations": 3, "time": null, "timeUnit": null },
+      "outputTimeUnit": "MILLISECONDS"
+    }
+  }
+}

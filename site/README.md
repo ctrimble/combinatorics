@@ -53,6 +53,19 @@ java -cp combinatorics/target/test-classes:combinatorics/target/classes com.xian
 `ReadmeOrdersTest` fails the build until they are regenerated, and checks that the examples in `orders.json` are
 supported exactly where the model says.
 
+## Benchmark settings
+
+The JMH settings that the Performance sections name come from the annotations of the benchmark classes, through
+`BenchmarkDocs` in the library's test sources, which writes `src/data/benchmarks.json`; the pages show them with the
+`BenchmarkSettings` component. After changing a cited benchmark's annotations, regenerate it from the repository root:
+
+```sh
+./mvnw -q -pl combinatorics test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/test-classpath.txt
+java -cp "combinatorics/target/test-classes:combinatorics/target/classes:$(cat combinatorics/target/test-classpath.txt)" com.xiantrimble.combinatorics.BenchmarkDocs
+```
+
+`BenchmarkDocsTest` fails the build until it is regenerated.
+
 ## Code samples
 
 Every `java` code block in the pages and in the repository's README runs in the library's build, in

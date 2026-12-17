@@ -5,6 +5,7 @@ sidebar:
   order: 4
 ---
 
+import BenchmarkSettings from '../../../../components/BenchmarkSettings.astro';
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
@@ -40,7 +41,7 @@ What the order guarantees comes from exhaustive checks, not a proof. `GrayCodeTe
 
 ## Performance
 
-`TwoChangeBenchmark` in the library's tests compares two-change order with lexicographic order. These times are from JMH 1.37 with one fork, 2 warmup and 3 measured iterations, on JDK 21 on a 4-core Intel Xeon cloud machine:
+`TwoChangeBenchmark` in the library's tests compares two-change order with lexicographic order. These times are from <BenchmarkSettings benchmark="TwoChangeBenchmark" />, on JDK 21 on a 4-core Intel Xeon cloud machine:
 
 | Benchmark | Two-change | Lexicographic |
 |-----------|------------|---------------|
