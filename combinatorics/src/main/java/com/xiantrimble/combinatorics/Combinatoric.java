@@ -18,6 +18,7 @@ package com.xiantrimble.combinatorics;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Spliterator;
+import java.util.Spliterators;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -84,7 +85,9 @@ public interface Combinatoric<T> extends Iterable<T[]> {
 
   /**
    * The exact number of elements in this combinatoric collection, even when there are
-   * more than {@link Long#MAX_VALUE}.
+   * more than {@link Long#MAX_VALUE}.  The default returns {@link #longSize()}, so a
+   * collection that can hold more than {@link Long#MAX_VALUE} elements overrides it; the
+   * other default methods use it to tell when ranks do not fit in a {@code long}.
    *
    * @return the number of elements in this combinatoric collection.
    */
@@ -98,7 +101,7 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    * @return true if this combinatoric collection has no elements.
    */
   default boolean isEmpty() {
-    return longSize() == 0;
+    return bigSize().signum() == 0;
   }
 
   /**
@@ -213,6 +216,10 @@ public interface Combinatoric<T> extends Iterable<T[]> {
    */
   @Override
   default Spliterator<T[]> spliterator() {
+    if(bigSize().bitLength() >= Long.SIZE) {
+      return Spliterators.spliteratorUnknownSize(iterator(),
+          Spliterator.ORDERED | Spliterator.IMMUTABLE | Spliterator.NONNULL);
+    }
     return new CombinatoricSpliterator<T>(this, 0, longSize());
   }
 

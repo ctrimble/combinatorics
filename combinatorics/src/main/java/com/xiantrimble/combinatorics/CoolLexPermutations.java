@@ -50,7 +50,8 @@ import java.util.Arrays;
  * order followed by {@code x}.  Finding where each block starts walks the smaller values,
  * so ranking and unranking take {@code O(n^2 d)} steps in the worst case for {@code n}
  * elements and {@code d} unique values, rather than the {@code O(n d)} steps of
- * {@link LexicographicPermutations}.
+ * {@link MultisetSwapPermutations}.  {@link LexicographicPermutations} takes
+ * {@code O(k^2 d^2 m)} steps for up to {@code m} copies of each value.
  *
  * <p>
  * Reference: A. Williams, <i>Loopless generation of multiset permutations using a
