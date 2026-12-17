@@ -5,6 +5,7 @@ sidebar:
   order: 8
 ---
 
+import BenchmarkSettings from '../../../../components/BenchmarkSettings.astro';
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
@@ -38,7 +39,7 @@ Pick this order when your algorithm jumps to permutations by rank, for example t
 
 ## Performance
 
-`PermutationRankBenchmark` in the library's tests measures one call on the permutations of 20 distinct values (`nk=20:20`), for random ranks drawn from a fixed seed. These times are from JMH 1.37 with one fork, 2 warmup and 3 measured iterations of one second, on JDK 21 on a 4-core Intel Xeon cloud machine:
+`PermutationRankBenchmark` in the library's tests measures one call on the permutations of 20 distinct values (`nk=20:20`), for random ranks drawn from a fixed seed. These times are from <BenchmarkSettings benchmark="PermutationRankBenchmark" />, on JDK 21 on a 4-core Intel Xeon cloud machine:
 
 | Call | Myrvold–Ruskey | Lexicographic |
 |------|----------------|---------------|

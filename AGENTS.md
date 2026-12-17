@@ -68,4 +68,7 @@ order tables and `site/src/data/order-claims.json`; regenerate them with
 `./mvnw -q -pl combinatorics -am test-compile` and then
 `java -cp combinatorics/target/test-classes:combinatorics/target/classes com.xiantrimble.combinatorics.SupportModelDocs`
 (see `site/README.md`)
+- `BenchmarkDocs` in the library's test sources writes the JMH settings of the benchmarks the site cites to
+`site/src/data/benchmarks.json`, from their annotations; after changing a cited benchmark's annotations, build the test
+classpath as for the benchmarks above and run `com.xiantrimble.combinatorics.BenchmarkDocs` instead of `org.openjdk.jmh.Main`
 - CI runs on GitHub Actions (`.github/workflows`)
