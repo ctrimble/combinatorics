@@ -35,7 +35,7 @@ Domain.of(1, 2, 3, 4).arrange(4)
     });
 ```
 
-Plain changes report a single `interchange` per result, so the visitor above could keep a running total, a hash or a
+Plain changes of a whole domain report a single `interchange` per result, so the visitor above could keep a running total, a hash or a
 cost in constant time per permutation.
 
 An `interchange` names the two positions, smaller first, and a `replace` names the position with its old and new

@@ -1,6 +1,6 @@
 ---
 title: "Steinhaus–Johnson–Trotter"
-description: "Plain changes: each permutation swaps two neighbouring positions of the one before it."
+description: "Plain changes: each permutation swaps two neighbouring positions of the one before it, or replaces one value in shorter permutations."
 sidebar:
   order: 5
 ---
@@ -8,9 +8,9 @@ sidebar:
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
-`PermutationOrder.STEINHAUS_JOHNSON_TROTTER` is plain changes, the order bell ringers have used for centuries. Each permutation differs from the one before it by swapping two neighbouring positions.
+`PermutationOrder.STEINHAUS_JOHNSON_TROTTER` is plain changes, the order bell ringers have used for centuries. Each permutation differs from the one before it by swapping two neighbouring positions. Shorter permutations, with `k` less than the size of the domain, sometimes replace one value instead.
 
-- **Each step:** swaps two neighbouring positions
+- **Each step:** swaps two neighbouring positions; shorter permutations swap or replace one value
 - **Domains:** no repeated values; any length
 - **Cost:** ranking and unranking take `O(k² + k log n)`; each step takes `O(k)` amortised
 

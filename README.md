@@ -107,8 +107,8 @@ results `TWO_CHANGE` is rejected too, because it ranks every step.
 | [`REFLECTED`](https://ctrimble.github.io/combinatorics/orders/permutations/reflected/) | no repeated values, or unrestricted repetition | changes one position, or swaps two |
 | [`MULTISET_SWAP`](https://ctrimble.github.io/combinatorics/orders/permutations/multiset-swap/) | any repeated values, permutations of the whole domain | swaps two positions |
 | [`COOL_LEX`](https://ctrimble.github.io/combinatorics/orders/permutations/cool-lex/) | any repeated values, permutations of the whole domain | moves one value to the front |
-| [`STEINHAUS_JOHNSON_TROTTER`](https://ctrimble.github.io/combinatorics/orders/permutations/steinhaus-johnson-trotter/) | no repeated values | swaps two neighbouring positions |
-| [`HEAP`](https://ctrimble.github.io/combinatorics/orders/permutations/heap/) | no repeated values | swaps two positions |
+| [`STEINHAUS_JOHNSON_TROTTER`](https://ctrimble.github.io/combinatorics/orders/permutations/steinhaus-johnson-trotter/) | no repeated values | swaps two neighbouring positions, or replaces one value when k < n |
+| [`HEAP`](https://ctrimble.github.io/combinatorics/orders/permutations/heap/) | no repeated values | swaps two positions, or replaces one value when k < n |
 | [`MYRVOLD_RUSKEY`](https://ctrimble.github.io/combinatorics/orders/permutations/myrvold-ruskey/) | no repeated values | not a minimal change order; ranks and unranks in linear time |
 
 <!-- End of the generated order tables. -->

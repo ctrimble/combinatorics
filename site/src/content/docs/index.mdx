@@ -1,6 +1,6 @@
 ---
 title: Java Combinatorics
-description: Combinations and permutations for Java, with fast iteration, ranking and unranking, streams, and a dozen orders including Gray codes.
+description: Combinations and permutations for Java, with fast iteration, ranking and unranking, streams, and 14 orders including Gray codes.
 template: splash
 hero:
   tagline: Combinations and permutations for Java. Iterate them fast, jump to any one by rank, stream them in parallel, and list them in the order your algorithm needs.
@@ -38,7 +38,7 @@ pairs.parallelStream();  // splits by rank range
 <div class="stat-row">
   <div><strong>14</strong><span>orders: 6 for combinations and 8 for permutations</span></div>
   <div><strong>7</strong><span>of them are Gray codes, where each result makes one change from the one before</span></div>
-  <div><strong>2<sup>63</sup></strong><span>results per list, indexed by <code>long</code> ranks</span></div>
+  <div><strong>2<sup>63</sup> − 1</strong><span>results per list with <code>long</code> ranks; larger lists can still be counted and listed</span></div>
   <div><strong>0</strong><span>runtime dependencies</span></div>
 </div>
 
@@ -57,7 +57,7 @@ pairs.parallelStream();  // splits by rank range
   </Card>
   <Card title="Streams" icon="rocket">
     Spliterators are sized and split by rank range, so `parallelStream()` starts each split at its rank without
-    buffering, and `count()` never iterates.
+    buffering, and `count()` returns the size without iterating, up to `Long.MAX_VALUE` results.
   </Card>
 </CardGrid>
 

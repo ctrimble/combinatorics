@@ -20,9 +20,10 @@ count rules out most multisets where fewer than two values repeat an odd number 
 
 ## Changing one position
 
-The 3-permutations of `{1, 1, 1, 2}` (`111`, `112`, `121`, `211`) have no Gray code where each step only changes the
-value of one position, because `112`, `121` and `211` each differ from the others in two positions. Swaps are needed
-too.
+Permutations of a whole domain never have a Gray code where each step only changes the value of one position,
+because two different arrangements of the same values always differ in at least two positions. Among shorter
+permutations, the smallest domain without one is the 3-permutations of `{1, 1, 1, 2}` (`111`, `112`, `121`, `211`),
+because `112`, `121` and `211` each differ from the others in two positions. Swaps are needed too.
 
 ## Reflected order
 
