@@ -2,7 +2,7 @@ name: Release
 
 # Releases the version a v* tag points at: builds the comb native executables,
 # signs the library and publishes it to Maven Central, then creates a GitHub
-# Release for the tag with the executables attached.
+# Release for the tag with the executables and the CLI jar attached.
 #
 # To release 1.2.3, commit the POMs at version 1.2.3 (no -SNAPSHOT), tag that
 # commit v1.2.3 and push the tag. The tag must match the POM version.
@@ -63,6 +63,14 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: ./mvnw -B -ntp clean deploy -Prelease
 
+      # The deploy builds the CLI jar too; it runs anywhere Java 17 does, so it
+      # covers the platforms without a native executable.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comb-jar
+          path: combinatorics-cli/target/comb.jar
+          if-no-files-found: error
+
   github-release:
     name: GitHub Release
     needs: [native, maven-central]
@@ -79,7 +87,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          sha256sum comb-*.tar.gz > SHA256SUMS
+          sha256sum comb-*.tar.gz comb.jar > SHA256SUMS
           cat SHA256SUMS
 
       - name: Create the release

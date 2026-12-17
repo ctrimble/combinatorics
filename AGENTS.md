@@ -45,7 +45,7 @@ the build when `./mvnw format` would change something:
 version to the release version (no `-SNAPSHOT`) and `project.build.outputTimestamp`
 in `/pom.xml` to the release date, commit, tag the commit `v<version>` and push the tag. The workflow builds the native executables, publishes the library
 to Maven Central with `./mvnw deploy -Prelease`, and creates a GitHub Release with
-the executables attached. The CLI is not published to Maven Central.
+the executables and `comb.jar` attached. The CLI is not published to Maven Central.
 - `./mvnw deploy -Prelease -DskipUpload=true` builds and signs the Central bundle
 under `target/central-publishing` without uploading it (signing needs `MAVEN_GPG_KEY`
 and `MAVEN_GPG_PASSPHRASE`).
