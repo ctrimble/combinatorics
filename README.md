@@ -128,6 +128,7 @@ where a kind of Gray code cannot exist.
 - [Choosing an order](https://ctrimble.github.io/combinatorics/orders/), with a page for every order.
 - [The `comb` command](https://ctrimble.github.io/combinatorics/cli/): combinations and permutations from the shell.
 - [Javadoc](https://ctrimble.github.io/combinatorics/apidocs/).
+- [Changelog](CHANGELOG.md): what changed in each release, and how to upgrade from 0.2.0.
 
 The site's sources are in [`site/`](site/). Every Java sample in this README and on the site runs in the build, in
 `DocSamplesTest`, and `ReadmeOrdersTest` checks the tables above against the order enums, the site's order tables and
