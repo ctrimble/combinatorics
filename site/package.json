@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "share-image": "node scripts/share-image.mjs",
     "examples": "cd .. && jshell --class-path combinatorics/target/classes site/scripts/orders.jsh > site/src/data/orders.json"
   },
   "dependencies": {

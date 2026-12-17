@@ -2,10 +2,18 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
+const site = 'https://ctrimble.github.io';
 const base = '/combinatorics';
 
+// Link previews. Starlight already writes each page's og:title, og:description,
+// og:url, canonical link and a summary_large_image card; these add the picture.
+// Redraw the image with `npm run share-image` in site/.
+const shareImage = `${site}${base}/og.png`;
+const shareImageAlt =
+  'Java Combinatorics: combinations and permutations for Java, beside a list of permutations of 1 to 4 in Steinhaus–Johnson–Trotter order.';
+
 export default defineConfig({
-  site: 'https://ctrimble.github.io',
+  site,
   base,
   trailingSlash: 'always',
   redirects: {
@@ -18,6 +26,16 @@ export default defineConfig({
         'Combinations and permutations for Java: fast iteration, ranking and unranking, streams, and a dozen orders including Gray codes.',
       logo: { src: './src/assets/logo.svg', replacesTitle: false },
       favicon: '/favicon.svg',
+      head: [
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}/apple-touch-icon.png` } },
+        { tag: 'meta', attrs: { property: 'og:image', content: shareImage } },
+        { tag: 'meta', attrs: { property: 'og:image:type', content: 'image/png' } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: shareImageAlt } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: shareImage } },
+        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: shareImageAlt } },
+      ],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/ctrimble/combinatorics' },
       ],

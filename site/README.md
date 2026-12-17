@@ -79,6 +79,19 @@ hand, from the repository root after building the library:
 java --class-path combinatorics/target/classes site/scripts/DocSamples.java      # add -v to see what they print
 ```
 
+## Link previews
+
+Each page's preview title and description come from its frontmatter. The preview image and the Apple touch icon,
+`public/og.png` and `public/apple-touch-icon.png`, are drawn by `scripts/share-image.mjs` in the site's colours, with
+the first permutations of `orders.json` in Steinhaus–Johnson–Trotter order. The text is set in Inter and DejaVu Sans
+Mono, so install both before redrawing them:
+
+```sh
+cd site && npm run share-image
+```
+
+The image tags themselves are in the `head` setting of `astro.config.mjs`.
+
 ## Javadoc locally
 
 ```sh
