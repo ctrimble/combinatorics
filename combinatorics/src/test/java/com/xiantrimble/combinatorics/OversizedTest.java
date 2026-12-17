@@ -295,4 +295,60 @@ public class OversizedTest {
     }
     assertTrue(checked > 300);
   }
+
+  /**
+   * A collection written outside the library that only overrides {@code bigSize()} still
+   * gets an {@code isEmpty()}, spliterator and stream that work past {@link Long#MAX_VALUE}.
+   */
+  @Test
+  public void defaultMethodsWorkPastLongMaxValue() {
+    Combinatoric<Integer> oversized = distinct(21).arrange(21);
+    Combinatoric<Integer> custom = new Combinatoric<Integer>() {
+      public int k() {
+        return oversized.k();
+      }
+
+      public Domain<Integer> domain() {
+        return oversized.domain();
+      }
+
+      public long longSize() {
+        return oversized.longSize();
+      }
+
+      public BigInteger bigSize() {
+        return oversized.bigSize();
+      }
+
+      public boolean contains(Integer[] element) {
+        return oversized.contains(element);
+      }
+
+      public long rank(Integer[] element) {
+        return oversized.rank(element);
+      }
+
+      public Integer[] unrank(long index) {
+        return oversized.unrank(index);
+      }
+
+      public CombinatoricIterator<Integer> iterator() {
+        return oversized.iterator();
+      }
+
+      public CombinatoricIterator<Integer> listIterator(long index) {
+        return oversized.listIterator(index);
+      }
+
+      public Combinatoric<Integer> subList(long fromIndex, long toIndex) {
+        return oversized.subList(fromIndex, toIndex);
+      }
+    };
+
+    assertFalse(custom.isEmpty());
+    assertFalse(custom.spliterator().hasCharacteristics(Spliterator.SIZED));
+    List<Integer[]> first = custom.stream().limit(3).collect(Collectors.toList());
+    assertEquals(3, first.size());
+    assertArrayEquals(oversized.iterator().next(), first.get(0));
+  }
 }
