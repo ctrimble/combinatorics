@@ -183,15 +183,27 @@ $ comb p $(seq 1 21) | head -2
 
 ## Getting the executable
 
-The [CLI native executables](https://github.com/ctrimble/combinatorics/actions/workflows/cli-native.yml) workflow
-builds `comb` for Linux (x86_64), macOS on Intel (x86_64) and macOS on Apple silicon (arm64). Download the
-`comb-<platform>` artifact from a successful run, then:
+Each [GitHub Release](https://github.com/ctrimble/combinatorics/releases) has `comb` as a native executable for Linux
+(x86_64), macOS on Intel (x86_64) and macOS on Apple silicon (arm64), as `comb-<platform>.tar.gz`. It also has
+`comb.jar`, which runs anywhere Java 17 or later does, including Windows, and a `SHA256SUMS` file.
+
+Download the archive for your platform and `SHA256SUMS`, check the download, then unpack it:
 
 ```sh
-unzip comb-<platform>.zip            # GitHub wraps each artifact in a zip
+sha256sum --check --ignore-missing SHA256SUMS   # on macOS: shasum -a 256 --check --ignore-missing SHA256SUMS
 tar -xzf comb-<platform>.tar.gz
 ./comb --version
 ```
+
+On other platforms, run the jar instead:
+
+```sh
+java -jar comb.jar --version
+```
+
+To try an unreleased build, the [CLI native executables](https://github.com/ctrimble/combinatorics/actions/workflows/cli-native.yml)
+workflow keeps the same archives for each run as artifacts. GitHub wraps each one in a zip, so unzip it before
+unpacking the archive.
 
 The macOS executables are not signed. If macOS blocks one that was downloaded with a browser, clear its quarantine
 flag:
