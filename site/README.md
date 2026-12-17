@@ -28,7 +28,7 @@ the library itself, through `scripts/orders.jsh`, which writes
 regenerate them from the repository root:
 
 ```sh
-mvn -pl combinatorics -am compile
+./mvnw -pl combinatorics -am compile
 cd site && npm run examples
 ```
 
@@ -69,7 +69,7 @@ java --class-path combinatorics/target/classes site/scripts/DocSamples.java     
 ## Javadoc locally
 
 ```sh
-mvn -pl combinatorics -am compile javadoc:javadoc
+./mvnw -pl combinatorics -am compile javadoc:javadoc
 cp -R combinatorics/target/reports/apidocs site/public/apidocs
 ```
 

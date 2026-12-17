@@ -16,29 +16,36 @@ The documentation, with a page for every order, is at <https://ctrimble.github.i
 ## Requirements
 
 - Java 17 or later
-- Maven 3.9.12 or later, to build it
 
-## Build and install
+## Add the dependency
 
-No release of this version is on Maven Central yet: Central only has versions 0.1.0 and 0.2.0, from 2013, which
-predate this API. Until a release is published, build the library from source and install it into your local Maven
-repository:
-
-```sh
-git clone https://github.com/ctrimble/combinatorics.git
-cd combinatorics
-mvn clean install
-```
-
-Then depend on the version you installed, the `<version>` in `pom.xml`:
+The library is on Maven Central:
 
 ```xml
 <dependency>
   <groupId>com.xiantrimble.combinatorics</groupId>
   <artifactId>combinatorics</artifactId>
-  <version>0.3.0-SNAPSHOT</version>
+  <version>0.3.0</version>
 </dependency>
 ```
+
+With Gradle, add `implementation("com.xiantrimble.combinatorics:combinatorics:0.3.0")`. Versions 0.1.0 and 0.2.0, from
+2013, predate this API.
+
+The jar is a named module, `com.xiantrimble.combinatorics`. If your code is a module too, add
+`requires com.xiantrimble.combinatorics;` to its `module-info.java`.
+
+## Build from source
+
+Building needs Maven 3.9.12 or later. The repository's Maven wrapper downloads that version for you:
+
+```sh
+git clone https://github.com/ctrimble/combinatorics.git
+cd combinatorics
+./mvnw clean install
+```
+
+This installs the current development version, the `<version>` in `pom.xml`, into your local Maven repository.
 
 ## Quick start
 
