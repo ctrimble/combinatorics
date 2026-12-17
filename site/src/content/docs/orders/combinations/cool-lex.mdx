@@ -34,7 +34,7 @@ With unrestricted repetition.
 
 ## How it works
 
-The bit strings with `s` zeros and `t` ones follow `M(s, t) = M(s−1, t) 0, rot(M(s, t−1)) 1`, where `rot` moves the first string of a list to its end. Each string after the first rotates its shortest prefix that ends in `010` or `011` one place to the right. Like colexicographic order, the combinations of the first values of a domain come first.
+The bit strings with `s` zeros and `t` ones follow `M(s, t) = M(s−1, t) 0, rot(M(s, t−1)) 1`, where `rot` moves the first string of a list to its end. Each string after the first rotates its shortest prefix that ends in `010` or `011` one place to the right. The first string, ones then zeros, has no such prefix, so the first step rotates the whole string. Like colexicographic order, the combinations of the first values of a domain come first.
 
 ## Further reading
 

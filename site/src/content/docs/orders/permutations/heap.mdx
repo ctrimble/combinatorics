@@ -1,6 +1,6 @@
 ---
 title: "Heap's algorithm"
-description: "The order of Heap's algorithm: each permutation swaps two positions of the one before it."
+description: "The order of Heap's algorithm: each permutation swaps two positions of the one before it, or replaces one value in shorter permutations."
 sidebar:
   order: 6
 ---
@@ -8,7 +8,7 @@ sidebar:
 import OrderExample from '../../../../components/OrderExample.astro';
 import OrderSupport from '../../../../components/OrderSupport.astro';
 
-`PermutationOrder.HEAP` is the order of Heap's algorithm, in the form of Sedgewick's survey. Each permutation differs from the one before it by swapping two positions, and the first permutation lists the domain in order.
+`PermutationOrder.HEAP` is the order of Heap's algorithm, in the form of Sedgewick's survey. Each permutation differs from the one before it by swapping two positions, and the first permutation lists the domain in order. Shorter permutations, with `k` less than the size of the domain, often replace one value instead.
 
 - **Each step:** swaps two positions; shorter permutations swap or replace one value
 - **Domains:** no repeated values; any length
@@ -34,7 +34,7 @@ Shorter permutations of four values.
 
 ## How it works
 
-Heap's algorithm lists the arrangements of the first `m` positions by listing the arrangements of the first `m − 1` positions `m` times, swapping position `m − 1` with another position between those blocks: with position `j` after block `j` when `m` is even, and with position 0 when `m` is odd. The rank of a permutation is the number of blocks completed at each level of the recursion, read in the factorial base. For `k < n`, the `k`-permutations are the last `k` positions at every `(n − k)!`-th arrangement.
+Heap's algorithm lists the arrangements of the first `m` positions by listing the arrangements of the first `m − 1` positions `m` times, swapping position `m − 1` with another position between those blocks: with position `j` after block `j` when `m` is even, and with position 0 when `m` is odd. The rank of a permutation is the number of blocks completed at each level of the recursion, read in the factorial base. For `k < n`, the arrangement starts with the other `n − k` values in domain order followed by the first `k` values, so for `{1, 2, 3, 4}` and `k = 2` it starts as `3 4 1 2`. The `k`-permutations are the last `k` positions at every `(n − k)!`-th arrangement, so the first one is the first `k` values in domain order.
 
 ## Further reading
 
